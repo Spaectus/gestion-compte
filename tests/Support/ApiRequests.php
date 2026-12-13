@@ -69,4 +69,22 @@ trait ApiRequests
 
         return is_array($decoded) ? $decoded : [];
     }
+
+    /**
+     * A POST request with a JSON body and the token.
+     *
+     * @param array<string, mixed>|string $body an array (encoded as JSON) or a raw body
+     *
+     * @return array<string, mixed> the decoded JSON body of the answer
+     */
+    protected function post(KernelBrowser $client, string $token, string $path, $body): array
+    {
+        static::entityManager()->clear();
+
+        $client->request('POST', $path, [], [], ['HTTP_AUTHORIZATION' => 'Bearer ' . $token, 'CONTENT_TYPE' => 'application/json'], is_string($body) ? $body : json_encode($body));
+
+        $decoded = json_decode($client->getResponse()->getContent(), true);
+
+        return is_array($decoded) ? $decoded : [];
+    }
 }
