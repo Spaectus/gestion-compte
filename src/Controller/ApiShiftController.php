@@ -2,8 +2,12 @@
 
 namespace App\Controller;
 
+use App\Entity\Beneficiary;
 use App\Entity\Shift;
+use App\Entity\User;
 use App\Repository\ShiftRepository;
+use App\Service\ShiftBookingService;
+use App\Service\ShiftService;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -97,6 +101,105 @@ class ApiShiftController extends AbstractApiController
         }
 
         return new JsonResponse($this->normalize($shift));
+    }
+
+    /**
+     * Book the shift for a beneficiary, with the rules of the application:
+     * the shift must be free, not past nor locked, the beneficiary able to
+     * take it (formation, overlap, quota of the cycle, exemption...). The
+     * booker is the user of the token.
+     *
+     * Body: {"beneficiaryId": 16, "fixed": false} ("fixed" is optional).
+     *
+     * @Route("/shifts/{id}/book", name="api_v1_shift_book", methods={"POST"}, requirements={"id"="\d{1,10}"})
+     *
+     * @Security("is_granted('ROLE_SHIFT_MANAGER')")
+     */
+    public function bookAction(int $id, Request $request, ShiftService $shiftService, ShiftBookingService $bookingService): JsonResponse
+    {
+        $shift = $this->findShift($id);
+        if (null === $shift) {
+            return $this->error(404, 'shift_not_found', 'No shift with this id.');
+        }
+
+        $body = $this->readJsonBody($request);
+        $beneficiaryId = $body['beneficiaryId'] ?? null;
+        $fixed = $body['fixed'] ?? false;
+        if (null === $body || !is_int($beneficiaryId) || $beneficiaryId < 1 || !is_bool($fixed)) {
+            return $this->error(422, 'invalid_body', 'The body must be a JSON object with an integer "beneficiaryId" and, optionally, a boolean "fixed".');
+        }
+
+        /** @var null|Beneficiary $beneficiary */
+        $beneficiary = $this->getDoctrine()->getRepository(Beneficiary::class)->find($beneficiaryId);
+        if (null === $beneficiary) {
+            return $this->error(404, 'beneficiary_not_found', 'No beneficiary with this id.');
+        }
+
+        if (!$shiftService->isShiftBookable($shift, $beneficiary)) {
+            return $this->error(409, 'shift_not_bookable', 'This shift cannot be booked by this beneficiary.');
+        }
+
+        /** @var User $booker */
+        $booker = $this->getUser();
+        $bookingService->book($shift, $beneficiary, $booker, $fixed, false);
+
+        return new JsonResponse($this->normalize($shift));
+    }
+
+    /**
+     * Record that the shifter of the shift was there or not.
+     *
+     * Body: {"wasCarriedOut": true}. The time log follows, as when a manager
+     * validates the shift in the application.
+     *
+     * @Route("/shifts/{id}/validate", name="api_v1_shift_validate", methods={"POST"}, requirements={"id"="\d{1,10}"})
+     *
+     * @Security("is_granted('ROLE_SHIFT_MANAGER')")
+     */
+    public function validateAction(int $id, Request $request, ShiftBookingService $bookingService): JsonResponse
+    {
+        $shift = $this->findShift($id);
+        if (null === $shift) {
+            return $this->error(404, 'shift_not_found', 'No shift with this id.');
+        }
+
+        $body = $this->readJsonBody($request);
+        $wasCarriedOut = $body['wasCarriedOut'] ?? null;
+        if (null === $body || !is_bool($wasCarriedOut)) {
+            return $this->error(422, 'invalid_body', 'The body must be a JSON object with a boolean "wasCarriedOut".');
+        }
+
+        if (null === $shift->getShifter()) {
+            return $this->error(409, 'no_shifter', 'Nobody is booked on this shift.');
+        }
+        if ($wasCarriedOut === (bool) $shift->getWasCarriedOut()) {
+            return $wasCarriedOut
+                ? $this->error(409, 'already_validated', 'The participation was already validated.')
+                : $this->error(409, 'already_invalidated', 'The participation was already invalidated.');
+        }
+
+        $bookingService->setParticipation($shift, $wasCarriedOut);
+
+        return new JsonResponse($this->normalize($shift));
+    }
+
+    private function findShift(int $id): ?Shift
+    {
+        $shift = $this->getDoctrine()->getRepository(Shift::class)->find($id);
+
+        return $shift instanceof Shift ? $shift : null;
+    }
+
+    /**
+     * The body of the request as an array (a JSON object), or null.
+     *
+     * @return null|array<string, mixed>
+     */
+    private function readJsonBody(Request $request): ?array
+    {
+        $decoded = json_decode($request->getContent(), true);
+
+        return is_array($decoded) && ([] === $decoded || array_keys($decoded) !== range(0, count($decoded) - 1)) ? $decoded : null;
     }
 
     /**
