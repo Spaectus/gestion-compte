@@ -159,3 +159,47 @@ Types (`TimeLog::TYPE_*`) :
 
 Erreurs : `404` `membership_not_found` (aucun membre avec ce numéro), `400` `invalid_period` (`from` ou `to` invalide,
 ou `from` ≥ `to`), `400` `invalid_parameter` (`type`, `page` ou `limit` incorrect).
+
+## Adhésions
+
+Rôle requis : `ROLE_USER_VIEWER`.
+
+### `GET /api/v1/memberships`
+
+La situation des adhésions sous forme de chiffres, pour des statistiques d'ensemble. Triées par numéro d'adhérent. Aucune
+donnée personnelle (nom, email, téléphone, adresse) n'est donnée.
+
+| Paramètre | Obligatoire | Description |
+|---|---|---|
+| `status` | non | `active` (défaut : adhésions non retirées), `withdrawn` (retirées), `frozen` (non retirées et gelées) ou `all` |
+| `page`, `limit` | non | Pagination |
+
+Exemple de réponse :
+
+```json
+{
+  "items": [
+    {
+      "memberNumber": 1234,
+      "withdrawn": false,
+      "frozen": false,
+      "shiftTimeCount": -120,
+      "firstShiftDate": "2025-02-03",
+      "lastRegistrationDate": "2026-03-10T00:00:00+01:00",
+      "beneficiariesCount": 2
+    }
+  ],
+  "page": 1,
+  "limit": 100,
+  "total": 1
+}
+```
+
+* `shiftTimeCount` est le compteur de temps, en minutes : la somme des lignes du journal de temps, sauf celles du
+  compteur d'épargne (type 20). C'est le même chiffre que celui de l'application. Il est négatif quand le membre est en
+  retard sur ses créneaux.
+* `firstShiftDate` vaut `null` tant que le membre n'a pas réservé de créneau, et `lastRegistrationDate` s'il n'a aucune
+  inscription.
+* `beneficiariesCount` est le nombre de bénéficiaires de l'adhésion.
+
+Erreur `400` `invalid_parameter` : `status`, `page` ou `limit` incorrect.
