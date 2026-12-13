@@ -100,3 +100,62 @@ Un créneau, au même format que ci-dessus. `{id}` est un entier positif de dix 
 
 `404` avec le code `shift_not_found` si aucun créneau ne porte cet identifiant. Un identifiant qui n'a pas ce format ne
 correspond à aucune route : la réponse est le `404` `not_found` commun.
+
+## Temps des membres
+
+Rôle requis : `ROLE_USER_VIEWER` (celui des gestionnaires de créneaux, `ROLE_SHIFT_MANAGER`, ne suffit pas : le
+temps d'un membre est une donnée plus sensible que les créneaux).
+
+### `GET /api/v1/memberships/{memberNumber}/time-logs`
+
+L'historique du compteur de temps d'un membre, du plus ancien au plus récent : chaque ligne est un événement qui a fait
+bouger le compteur (créneau validé, fin de cycle, épargne...). Le membre est désigné par son **numéro d'adhérent** (celui
+de la carte), pas par son identifiant interne.
+
+| Paramètre | Obligatoire | Description |
+|---|---|---|
+| `from`, `to` | non | Bornes sur la date de création. `from` est inclus et `to` exclu. Une date seule vaut minuit ; pour `to`, elle inclut la journée entière. |
+| `type` | non | Un ou plusieurs types (`type=1` ou `type=1,10`), voir ci-dessous. Sans ce paramètre, tous les types. |
+| `page`, `limit` | non | Pagination |
+
+Exemple de réponse :
+
+```json
+{
+  "items": [
+    {
+      "id": 4521,
+      "createdAt": "2031-03-10T12:35:00+01:00",
+      "time": 180,
+      "type": 1,
+      "description": "Créneau validé",
+      "shiftId": 8512
+    }
+  ],
+  "page": 1,
+  "limit": 100,
+  "total": 1
+}
+```
+
+`time` est une durée en minutes, signée : positive quand le membre gagne du temps, négative quand il en perd. `shiftId`
+vaut `null` quand la ligne ne concerne pas un créneau.
+
+Types (`TimeLog::TYPE_*`) :
+
+| `type` | Sens |
+|---|---|
+| 0 | Ajustement manuel (la `description` est libre) |
+| 1 | Créneau validé |
+| 10 | Créneau invalidé |
+| 2 | Début de cycle |
+| 3 | Début de cycle, compte gelé |
+| 4 | Début de cycle, inscription expirée |
+| 6 | Début de cycle, compte exempté de créneau |
+| 7 | Début de cycle, compteur de temps incrémenté grâce au compteur épargne |
+| 5 | Régulation du bénévolat facultatif |
+| 20 | Compteur épargne incrémenté ou décrémenté (il s'agit du compteur d'épargne, pas du compteur de temps) |
+| 21 | Créneau libéré, compteur de temps incrémenté grâce au compteur épargne |
+
+Erreurs : `404` `membership_not_found` (aucun membre avec ce numéro), `400` `invalid_period` (`from` ou `to` invalide,
+ou `from` ≥ `to`), `400` `invalid_parameter` (`type`, `page` ou `limit` incorrect).
