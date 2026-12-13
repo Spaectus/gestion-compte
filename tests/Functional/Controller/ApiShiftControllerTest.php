@@ -55,6 +55,19 @@ class ApiShiftControllerTest extends FunctionalTestCase
         $this->assertArrayNotHasKey('email', $shifter, 'No contact details.');
     }
 
+    public function testDatesWithFractionsOfSecondsAreAccepted(): void
+    {
+        $client = static::createClient();
+        $token = $this->aTokenFor($this->aUser('ROLE_SHIFT_MANAGER'));
+        $shift = $this->aShift('09:00');
+
+        // what Python (datetime.isoformat) and JavaScript (toISOString) write
+        $body = $this->get($client, $token, '/api/v1/shifts', ['from' => self::DAY . 'T08:00:00.123456+00:00', 'to' => self::DAY . 'T18:00:00.000Z']);
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode(), $client->getResponse()->getContent());
+        $this->assertContains($shift->getId(), array_column($body['items'], 'id'));
+    }
+
     public function testTheStatusKeepsTheFreeOrTheBookedShifts(): void
     {
         $client = static::createClient();

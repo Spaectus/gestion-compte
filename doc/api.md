@@ -34,7 +34,8 @@ Une demande sans `scope` (grants `password` et `client_credentials`) reçoit les
 
 ## Format
 
-* Les dates sont au format ISO 8601, avec le fuseau horaire (`2031-03-10T09:00:00+01:00`).
+* Les dates sont au format ISO 8601, avec le fuseau horaire (`2031-03-10T09:00:00+01:00`). En entrée, les fractions de
+  seconde (`2031-03-10T09:00:00.123Z`) sont acceptées.
 * Les erreurs ont la forme `{"error": {"code": "<code>", "message": "<texte>"}}`. Le code est stable, le message est
   destiné au développeur. Les erreurs communes à toutes les routes : `403` `forbidden` (rôle manquant), `404` `not_found`
   (aucune route ne correspond au chemin, par exemple un identifiant mal formé), `405` `method_not_allowed` (méthode HTTP
