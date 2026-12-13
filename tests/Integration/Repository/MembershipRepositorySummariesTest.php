@@ -58,6 +58,19 @@ class MembershipRepositorySummariesTest extends KernelTestCase
         );
     }
 
+    public function testOneMembershipIsSummarizedByItsNumberAndAnUnknownOneIsNull(): void
+    {
+        $membership = static::persist(MembershipBuilder::aMembership()->withMemberNumber(777021)->build());
+        $this->aTimeLog($membership, 90, TimeLog::TYPE_SHIFT_VALIDATED);
+        $this->aTimeLog($membership, 500, TimeLog::TYPE_SAVING);
+
+        $row = $this->repository()->findSummaryByMemberNumber(777021);
+
+        $this->assertSame(777021, (int) $row['memberNumber']);
+        $this->assertSame(90, (int) $row['shiftTimeCount'], 'Same figure as in the list: no savings');
+        $this->assertNull($this->repository()->findSummaryByMemberNumber(777999));
+    }
+
     public function testAPageCostsASingleQueryWhateverItsSize(): void
     {
         foreach ([777011, 777012, 777013] as $number) {

@@ -201,17 +201,42 @@ class MembershipRepository extends EntityRepository
      */
     public function findSummariesByStatus(string $status, int $limit = 100, int $offset = 0): array
     {
-        return $this->filteredByStatus($status)
-            ->select(['m.member_number AS memberNumber', 'm.withdrawn AS withdrawn', 'm.frozen AS frozen', 'm.firstShiftDate AS firstShiftDate'])
-            ->addSelect('(SELECT COALESCE(SUM(tl.time), 0) FROM App\Entity\TimeLog tl WHERE tl.membership = m AND tl.type <> :saving) AS shiftTimeCount')
-            ->addSelect('(SELECT MAX(r.date) FROM App\Entity\Registration r WHERE r.membership = m) AS lastRegistrationDate')
-            ->addSelect('(SELECT COUNT(b.id) FROM App\Entity\Beneficiary b WHERE b.membership = m) AS beneficiariesCount')
-            ->setParameter('saving', TimeLog::TYPE_SAVING)
+        return $this->withSummaryColumns($this->filteredByStatus($status))
             ->orderBy('m.member_number', 'ASC')
             ->setFirstResult($offset)
             ->setMaxResults($limit)
             ->getQuery()
             ->getScalarResult()
+        ;
+    }
+
+    /**
+     * The summary of one membership, as findSummariesByStatus() gives it, or
+     * null when there is no membership with this number.
+     *
+     * @return null|array{memberNumber: string, withdrawn: bool, frozen: bool, firstShiftDate: null|string, shiftTimeCount: string, lastRegistrationDate: null|string, beneficiariesCount: string}
+     */
+    public function findSummaryByMemberNumber(int $memberNumber): ?array
+    {
+        $rows = $this->withSummaryColumns($this->createQueryBuilder('m'))
+            ->where('m.member_number = :number')
+            ->setParameter('number', $memberNumber)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getScalarResult()
+        ;
+
+        return $rows[0] ?? null;
+    }
+
+    private function withSummaryColumns(QueryBuilder $qb): QueryBuilder
+    {
+        return $qb
+            ->select(['m.member_number AS memberNumber', 'm.withdrawn AS withdrawn', 'm.frozen AS frozen', 'm.firstShiftDate AS firstShiftDate'])
+            ->addSelect('(SELECT COALESCE(SUM(tl.time), 0) FROM App\Entity\TimeLog tl WHERE tl.membership = m AND tl.type <> :saving) AS shiftTimeCount')
+            ->addSelect('(SELECT MAX(r.date) FROM App\Entity\Registration r WHERE r.membership = m) AS lastRegistrationDate')
+            ->addSelect('(SELECT COUNT(b.id) FROM App\Entity\Beneficiary b WHERE b.membership = m) AS beneficiariesCount')
+            ->setParameter('saving', TimeLog::TYPE_SAVING)
         ;
     }
 
