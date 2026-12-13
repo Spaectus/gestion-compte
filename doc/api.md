@@ -220,3 +220,24 @@ l'application.
 * `cycleDays` : nombre de jours d'un cycle.
 * `dueDurationByCycle` : minutes dues par cycle.
 * `minShiftDuration` : durée, en minutes, du plus court des créneaux.
+
+## Utilisateur du jeton
+
+### `GET /api/v1/me`
+
+Rôle requis : `ROLE_USER` (tout jeton valide). Dit à qui appartient le jeton : un outil qui connecte un membre avec le
+grant `password` appelle cette route pour savoir qui il est et ce qu'il a le droit de faire. Seules les coordonnées de
+l'utilisateur du jeton sont données.
+
+```json
+{
+  "userId": 7,
+  "username": "camille",
+  "email": "camille@example.org",
+  "roles": ["ROLE_USER"],
+  "beneficiary": {"id": 16, "firstname": "Camille", "lastname": "DURAND"},
+  "membership": {"id": 9, "memberNumber": 1234, "withdrawn": false, "frozen": false}
+}
+```
+
+`beneficiary` et `membership` valent `null` pour un compte sans adhésion.
