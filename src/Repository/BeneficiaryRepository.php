@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Beneficiary;
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 
 /**
  * BeneficiaryRepository.
@@ -139,5 +140,35 @@ class BeneficiaryRepository extends EntityRepository
             ->getQuery()
             ->getResult()
         ;
+    }
+
+    /**
+     * The beneficiaries of the memberships that are not withdrawn whose names
+     * or member number match the search, for an autocomplete: every word of
+     * the search must be the beginning of the first name, of the last name or
+     * of the member number. By last name, first name, then id.
+     *
+     * @return Paginator<Beneficiary>
+     */
+    public function searchActivePaginated(string $search, int $limit, int $offset): Paginator
+    {
+        $qb = $this->createQueryBuilder('b')
+            ->addSelect('m')
+            ->innerJoin('b.membership', 'm')
+            ->where('m.withdrawn = false')
+            ->orderBy('b.lastname', 'ASC')
+            ->addOrderBy('b.firstname', 'ASC')
+            ->addOrderBy('b.id', 'ASC')
+            ->setFirstResult($offset)
+            ->setMaxResults($limit)
+        ;
+
+        foreach (preg_split('/\s+/', trim($search), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $i => $word) {
+            $qb->andWhere(sprintf('(b.firstname LIKE :w%1$d OR b.lastname LIKE :w%1$d OR m.member_number LIKE :w%1$d)', $i))
+                ->setParameter('w' . $i, addcslashes($word, '%_\\') . '%')
+            ;
+        }
+
+        return new Paginator($qb, false);
     }
 }
