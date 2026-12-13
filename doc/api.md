@@ -203,3 +203,20 @@ Exemple de réponse :
 * `beneficiariesCount` est le nombre de bénéficiaires de l'adhésion.
 
 Erreur `400` `invalid_parameter` : `status`, `page` ou `limit` incorrect.
+
+## Configuration
+
+### `GET /api/v1/config/cycle`
+
+Rôle requis : `ROLE_USER` (tout jeton valide). Les réglages qu'il faut pour lire les compteurs de temps comme le fait
+l'application.
+
+```json
+{"cycleType": "abcd", "cycleDays": 28, "dueDurationByCycle": 180, "minShiftDuration": 90}
+```
+
+* `cycleType` : `abcd` (cycles de quatre semaines alignés sur les semaines A à D, les mêmes pour tous) ou une autre
+  valeur (le cycle de chaque adhésion commence à sa première date de créneau).
+* `cycleDays` : nombre de jours d'un cycle.
+* `dueDurationByCycle` : minutes dues par cycle.
+* `minShiftDuration` : durée, en minutes, du plus court des créneaux.
