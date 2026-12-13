@@ -207,7 +207,7 @@ parameters:
 		-
 			message: '#^Method Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface\:\:dispatch\(\) invoked with 2 parameters, 1 required\.$#'
 			identifier: arguments.count
-			count: 9
+			count: 5
 			path: src/Controller/ShiftController.php
 
 		-
@@ -401,3 +401,9 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: src/Validator/Constraints/UniqueEmailValidator.php
+
+		-
+			message: '#^Method Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface\:\:dispatch\(\) invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 3
+			path: src/Service/ShiftBookingService.php
