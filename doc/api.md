@@ -230,6 +230,21 @@ bénéficiaires (le principal en premier) et les bornes de ses cycles précéden
 `GET /api/v1/config/cycle`) pour une adhésion qui n'a pas encore de première date de créneau. Erreur `404`
 `membership_not_found`.
 
+## Bénéficiaires
+
+### `GET /api/v1/beneficiaries?search=`
+
+Rôle requis : `ROLE_USER_VIEWER`. Recherche pour une saisie semi-automatique, parmi les bénéficiaires des adhésions non
+retirées. `search` est obligatoire (au moins 2 caractères) : chaque mot doit être le début du prénom, du nom ou du
+numéro d'adhérent, dans n'importe quel ordre, sans tenir compte des majuscules. Triés par nom, prénom. Pagination
+`page` / `limit`.
+
+```json
+{"items": [{"id": 16, "firstname": "Camille", "lastname": "DURAND", "memberNumber": 1234}], "page": 1, "limit": 100, "total": 1}
+```
+
+Erreur `422` `invalid_parameter` : `search` absent ou trop court, `page` ou `limit` incorrect.
+
 ## Configuration
 
 ### `GET /api/v1/config/cycle`
