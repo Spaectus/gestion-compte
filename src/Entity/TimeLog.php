@@ -213,7 +213,7 @@ class TimeLog
     /**
      * Get shift.
      *
-     * @return Shift
+     * @return null|Shift null for a log that is not about a shift
      */
     public function getShift()
     {
