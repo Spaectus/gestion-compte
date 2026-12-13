@@ -195,6 +195,74 @@ class ApiMembershipControllerTest extends FunctionalTestCase
         $this->assertSame(401, $client->getResponse()->getStatusCode());
     }
 
+    public function testOneMembershipIsDescribedWithItsBeneficiariesAndCycles(): void
+    {
+        $client = static::createClient();
+        [$token] = $this->aViewer();
+        $membership = static::persist(
+            MembershipBuilder::aMembership()
+                ->withMemberNumber(5101)
+                ->withBeneficiary(BeneficiaryBuilder::aBeneficiary())
+                ->withFirstShiftDate(new \DateTime('2030-05-02'))
+                ->build()
+        );
+        $this->aTimeLog($membership, 120, TimeLog::TYPE_SHIFT_VALIDATED);
+        $main = $membership->getMainBeneficiary();
+
+        $body = $this->get($client, $token, self::PATH . '/5101');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode(), $client->getResponse()->getContent());
+        $this->assertSame(5101, $body['memberNumber']);
+        $this->assertSame(120, $body['shiftTimeCount']);
+        $this->assertSame(2, $body['beneficiariesCount']);
+        $this->assertCount(2, $body['beneficiaries']);
+        $this->assertSame(
+            ['id' => $main->getId(), 'firstname' => $main->getFirstname(), 'lastname' => $main->getLastname()],
+            $body['beneficiaries'][0],
+            'The main beneficiary first, names only'
+        );
+        foreach (['previous', 'current'] as $cycle) {
+            $this->assertNotFalse(\DateTime::createFromFormat(\DateTime::ATOM, $body['cycles'][$cycle]['start']));
+            $this->assertNotFalse(\DateTime::createFromFormat(\DateTime::ATOM, $body['cycles'][$cycle]['end']));
+        }
+        $this->assertSame(
+            (new \DateTime($body['cycles']['previous']['end']))->modify('+1 second')->format(\DateTime::ATOM),
+            $body['cycles']['current']['start'],
+            'The current cycle begins when the previous one ends'
+        );
+    }
+
+    public function testAnUnknownMembershipIs404(): void
+    {
+        $client = static::createClient();
+        [$token] = $this->aViewer();
+
+        $body = $this->get($client, $token, self::PATH . '/999999');
+
+        $this->assertSame(404, $client->getResponse()->getStatusCode());
+        $this->assertSame('membership_not_found', $body['error']['code']);
+    }
+
+    public function testAHugeMemberNumberIs404NotAnError(): void
+    {
+        $client = static::createClient();
+        [$token] = $this->aViewer();
+
+        $this->get($client, $token, self::PATH . '/99999999999999999999999');
+
+        $this->assertSame(404, $client->getResponse()->getStatusCode());
+    }
+
+    public function testWithoutTheRightOneMembershipIsRefused(): void
+    {
+        $client = static::createClient();
+        $token = $this->aTokenFor($this->aUser('ROLE_SHIFT_MANAGER'));
+
+        $this->get($client, $token, self::PATH . '/1');
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+    }
+
     public function testTheSessionCookieDoesNotOpenTheApi(): void
     {
         static::createClient();

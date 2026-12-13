@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Membership;
 use App\Repository\MembershipRepository;
+use App\Service\MembershipService;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -61,6 +62,52 @@ class ApiMembershipController extends AbstractApiController
         }
 
         return $this->paginated($items, $page, $limit, $repository->countByStatus($status));
+    }
+
+    /**
+     * One membership: the figures of the list, its beneficiaries (names only)
+     * and the bounds of its previous and current cycles.
+     *
+     * The cycles are null when they cannot be told: the cycles of a
+     * membership that begin at its first shift date, before it has one.
+     *
+     * @Route("/memberships/{memberNumber}", name="api_v1_membership", methods={"GET"}, requirements={"memberNumber": "\d{1,10}"})
+     *
+     * @Security("is_granted('ROLE_USER_VIEWER')")
+     */
+    public function showAction(int $memberNumber, MembershipService $membershipService): JsonResponse
+    {
+        /** @var MembershipRepository $repository */
+        $repository = $this->getDoctrine()->getRepository(Membership::class);
+        $row = $repository->findSummaryByMemberNumber($memberNumber);
+
+        /** @var null|Membership $membership */
+        $membership = $repository->findOneBy(['member_number' => $memberNumber]);
+        if (null === $row || null === $membership) {
+            return $this->error(404, 'membership_not_found', 'No membership with this member number.');
+        }
+
+        $beneficiaries = [];
+        foreach ($membership->getBeneficiariesWithMainInFirstPosition() as $beneficiary) {
+            $beneficiaries[] = [
+                'id' => $beneficiary->getId(),
+                'firstname' => $beneficiary->getFirstname(),
+                'lastname' => $beneficiary->getLastname(),
+            ];
+        }
+
+        $cycles = null;
+        if ('abcd' === $this->getParameter('cycle_type') || null !== $row['firstShiftDate']) {
+            $bounds = function (int $offset) use ($membershipService, $membership): array {
+                return [
+                    'start' => $membershipService->getStartOfCycle($membership, $offset)->format(\DateTime::ATOM),
+                    'end' => $membershipService->getEndOfCycle($membership, $offset)->format(\DateTime::ATOM),
+                ];
+            };
+            $cycles = ['previous' => $bounds(-1), 'current' => $bounds(0)];
+        }
+
+        return new JsonResponse($this->normalize($row) + ['beneficiaries' => $beneficiaries, 'cycles' => $cycles]);
     }
 
     /**
