@@ -4,7 +4,9 @@ namespace App\Repository;
 
 use App\Entity\Membership;
 use App\Entity\Shift;
+use App\Entity\TimeLog;
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 
 /**
  * TimeLogRepository.
@@ -48,5 +50,45 @@ class TimeLogRepository extends EntityRepository
             ->getQuery()
             ->getResult()
         ;
+    }
+
+    /**
+     * One page of the time log of a membership, oldest first.
+     *
+     * @param null|\DateTimeInterface $from  only the logs created at or after this date
+     * @param null|\DateTimeInterface $to    only the logs created before this date
+     * @param int[]                   $types only the logs of these types (all of them when empty)
+     *
+     * @return Paginator<TimeLog> iterates over the page's logs; count() is the total of the whole selection
+     */
+    public function findOfMembershipPaginated(
+        Membership $membership,
+        ?\DateTimeInterface $from = null,
+        ?\DateTimeInterface $to = null,
+        array $types = [],
+        int $limit = 100,
+        int $offset = 0
+    ): Paginator {
+        $qb = $this->createQueryBuilder('tl')
+            ->where('tl.membership = :membership')
+            ->setParameter('membership', $membership)
+            ->orderBy('tl.createdAt', 'ASC')
+            ->addOrderBy('tl.id', 'ASC')
+            ->setFirstResult($offset)
+            ->setMaxResults($limit)
+        ;
+
+        if (null !== $from) {
+            $qb->andWhere('tl.createdAt >= :from')->setParameter('from', $from);
+        }
+        if (null !== $to) {
+            $qb->andWhere('tl.createdAt < :to')->setParameter('to', $to);
+        }
+        if ([] !== $types) {
+            $qb->andWhere('tl.type IN (:types)')->setParameter('types', $types);
+        }
+
+        // No collection join: no need for the paginator's extra subquery
+        return new Paginator($qb->getQuery(), false);
     }
 }
