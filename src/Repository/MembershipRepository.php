@@ -2,9 +2,11 @@
 
 namespace App\Repository;
 
+use App\Entity\TimeLog;
 use App\Service\WeekCycleService;
-use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\Query\Expr\Join;
+use Doctrine\ORM\QueryBuilder;
 
 /**
  * MembershipRepository.
@@ -14,6 +16,11 @@ use Doctrine\ORM\EntityRepository;
  */
 class MembershipRepository extends EntityRepository
 {
+    public const STATUS_ACTIVE = 'active';
+    public const STATUS_WITHDRAWN = 'withdrawn';
+    public const STATUS_FROZEN = 'frozen';
+    public const STATUS_ALL = 'all';
+
     /**
      * findOneFromAutoComplete.
      *
@@ -168,5 +175,58 @@ class MembershipRepository extends EntityRepository
             ->getQuery()
             ->getResult()
         ;
+    }
+
+    /**
+     * How many memberships have this status (see the STATUS_* constants).
+     */
+    public function countByStatus(string $status): int
+    {
+        return (int) $this->filteredByStatus($status)
+            ->select('COUNT(m.id)')
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+    }
+
+    /**
+     * One page of the memberships with this status, by member number, as
+     * figures only (no personal data), read in a single query.
+     *
+     * The time count is the one of Membership::getShiftTimeCount() (the time
+     * logs but the savings), computed by the database instead of loading all
+     * the logs of each membership.
+     *
+     * @return array<int, array{memberNumber: string, withdrawn: bool, frozen: bool, firstShiftDate: null|string, shiftTimeCount: string, lastRegistrationDate: null|string, beneficiariesCount: string}>
+     */
+    public function findSummariesByStatus(string $status, int $limit = 100, int $offset = 0): array
+    {
+        return $this->filteredByStatus($status)
+            ->select(['m.member_number AS memberNumber', 'm.withdrawn AS withdrawn', 'm.frozen AS frozen', 'm.firstShiftDate AS firstShiftDate'])
+            ->addSelect('(SELECT COALESCE(SUM(tl.time), 0) FROM App\Entity\TimeLog tl WHERE tl.membership = m AND tl.type <> :saving) AS shiftTimeCount')
+            ->addSelect('(SELECT MAX(r.date) FROM App\Entity\Registration r WHERE r.membership = m) AS lastRegistrationDate')
+            ->addSelect('(SELECT COUNT(b.id) FROM App\Entity\Beneficiary b WHERE b.membership = m) AS beneficiariesCount')
+            ->setParameter('saving', TimeLog::TYPE_SAVING)
+            ->orderBy('m.member_number', 'ASC')
+            ->setFirstResult($offset)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getScalarResult()
+        ;
+    }
+
+    private function filteredByStatus(string $status): QueryBuilder
+    {
+        $qb = $this->createQueryBuilder('m');
+
+        if (self::STATUS_ACTIVE === $status) {
+            $qb->where('m.withdrawn = false');
+        } elseif (self::STATUS_WITHDRAWN === $status) {
+            $qb->where('m.withdrawn = true');
+        } elseif (self::STATUS_FROZEN === $status) {
+            $qb->where('m.withdrawn = false')->andWhere('m.frozen = true');
+        }
+
+        return $qb;
     }
 }
