@@ -262,6 +262,29 @@ l'application.
 * `dueDurationByCycle` : minutes dues par cycle.
 * `minShiftDuration` : durée, en minutes, du plus court des créneaux.
 
+### `POST /api/v1/shifts/{id}/book`
+
+Rôle requis : `ROLE_SHIFT_MANAGER`. Réserve le créneau pour un bénéficiaire, avec les règles de l'application : créneau
+libre, non passé, non verrouillé, formation requise, quota du cycle, chevauchement, exemption, adhésion retirée ou gelée.
+Le réservant est l'utilisateur du jeton. Comme dans l'application, la première réservation fixe la date du premier
+créneau de l'adhésion et le temps est inscrit au journal.
+
+Corps JSON : `{"beneficiaryId": 16, "fixed": false}` (`fixed` est facultatif, faux par défaut).
+
+Réponse `200` : le créneau (même format que `GET /api/v1/shifts/{id}`). Erreurs : `404` `shift_not_found` ou
+`beneficiary_not_found`, `409` `shift_not_bookable`, `422` `invalid_body`.
+
+### `POST /api/v1/shifts/{id}/validate`
+
+Rôle requis : `ROLE_SHIFT_MANAGER`. Enregistre que la personne inscrite au créneau était là ou non.
+
+Corps JSON : `{"wasCarriedOut": true}` (vrai : présente ; faux : absente). Les écritures du journal de temps qui en
+résultent sont celles de l'application (elles dépendent de la configuration de la coopérative, par exemple du lecteur
+de cartes).
+
+Réponse `200` : le créneau. Erreurs : `404` `shift_not_found`, `409` `no_shifter` (personne n'est inscrit),
+`already_validated` ou `already_invalidated` (le créneau est déjà dans cet état), `422` `invalid_body`.
+
 ## Utilisateur du jeton
 
 ### `GET /api/v1/me`
