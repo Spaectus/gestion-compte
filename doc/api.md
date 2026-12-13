@@ -204,6 +204,32 @@ Exemple de réponse :
 
 Erreur `400` `invalid_parameter` : `status`, `page` ou `limit` incorrect.
 
+### `GET /api/v1/memberships/{memberNumber}`
+
+Rôle requis : `ROLE_USER_VIEWER`. Une adhésion : les champs de la liste ci-dessus, plus les prénoms et noms de ses
+bénéficiaires (le principal en premier) et les bornes de ses cycles précédent et courant.
+
+```json
+{
+  "memberNumber": 1234,
+  "withdrawn": false,
+  "frozen": false,
+  "shiftTimeCount": -120,
+  "firstShiftDate": "2025-02-03",
+  "lastRegistrationDate": "2026-03-10T00:00:00+01:00",
+  "beneficiariesCount": 1,
+  "beneficiaries": [{"id": 16, "firstname": "Camille", "lastname": "DURAND"}],
+  "cycles": {
+    "previous": {"start": "2026-11-16T00:00:00+01:00", "end": "2026-12-13T23:59:59+01:00"},
+    "current": {"start": "2026-12-14T00:00:00+01:00", "end": "2027-01-10T23:59:59+01:00"}
+  }
+}
+```
+
+`cycles` vaut `null` quand les cycles ne peuvent pas être connus : cycles propres à chaque adhésion (voir
+`GET /api/v1/config/cycle`) pour une adhésion qui n'a pas encore de première date de créneau. Erreur `404`
+`membership_not_found`.
+
 ## Configuration
 
 ### `GET /api/v1/config/cycle`
