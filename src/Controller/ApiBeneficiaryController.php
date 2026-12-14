@@ -10,8 +10,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 
 /**
- * Search of the beneficiaries, for the autocomplete of the tools. Gives only
- * the names and the member number. See AbstractApiController for the format
+ * Search of the beneficiaries, for the autocomplete of the tools (the names and
+ * the member number only), and their contact details on request. See AbstractApiController for the format
  * of the answers.
  *
  * @Route("api/v1")
@@ -19,6 +19,7 @@ use Symfony\Component\Routing\Annotation\Route;
 class ApiBeneficiaryController extends AbstractApiController
 {
     private const MIN_SEARCH_LENGTH = 2;
+    private const MAX_CONTACT_IDS = 200;
 
     /**
      * The beneficiaries of the memberships that are not withdrawn who match
@@ -57,5 +58,37 @@ class ApiBeneficiaryController extends AbstractApiController
         }
 
         return $this->paginated($items, $page, $limit, count($result));
+    }
+
+    /**
+     * The contact details (email, phone) of beneficiaries, given by id. The
+     * tools that show them are expected to hide them until the user asks.
+     * The unknown ids are left out.
+     *
+     * Query: ids, comma separated (at most MAX_CONTACT_IDS).
+     *
+     * @Route("/beneficiaries/contacts", name="api_v1_beneficiaries_contacts", methods={"GET"})
+     *
+     * @Security("is_granted('ROLE_USER_VIEWER')")
+     */
+    public function contactsAction(Request $request): JsonResponse
+    {
+        $raw = $request->query->get('ids');
+        $ids = is_string($raw) && '' !== $raw ? explode(',', $raw) : [];
+        if (0 === count($ids) || count($ids) > self::MAX_CONTACT_IDS || count($ids) !== count(preg_grep('/^\d{1,10}$/', $ids))) {
+            return $this->error(422, 'invalid_parameter', sprintf('"ids" is required: between 1 and %d ids, comma separated.', self::MAX_CONTACT_IDS));
+        }
+
+        $items = [];
+        $beneficiaries = $this->getDoctrine()->getRepository(Beneficiary::class)->findBy(['id' => array_map('intval', $ids)], ['id' => 'ASC']);
+        foreach ($beneficiaries as $beneficiary) {
+            $items[] = [
+                'id' => $beneficiary->getId(),
+                'email' => $beneficiary->getEmail(),
+                'phone' => $beneficiary->getPhone(),
+            ];
+        }
+
+        return new JsonResponse(['items' => $items]);
     }
 }

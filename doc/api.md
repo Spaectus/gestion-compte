@@ -246,6 +246,18 @@ numéro d'adhérent, dans n'importe quel ordre, sans tenir compte des majuscules
 
 Erreur `400` `invalid_parameter` : `search` absent ou trop court, `page` ou `limit` incorrect.
 
+### `GET /api/v1/beneficiaries/contacts?ids=`
+
+Rôle requis : `ROLE_USER_VIEWER`. Coordonnées de bénéficiaires, par identifiant (`ids` : de 1 à 200 identifiants séparés
+par des virgules). Les identifiants inconnus sont ignorés. Ce sont des données personnelles : un outil qui les affiche doit
+les masquer tant que l'utilisateur ne les demande pas.
+
+```json
+{"items": [{"id": 16, "email": "camille@example.org", "phone": "0612345678"}]}
+```
+
+`email` et `phone` valent `null` s'ils ne sont pas renseignés. Erreur `422` `invalid_parameter` : `ids` absent, mal formé ou trop long.
+
 ## Configuration
 
 ### `GET /api/v1/config/cycle`
