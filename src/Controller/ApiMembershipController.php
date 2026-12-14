@@ -3,8 +3,10 @@
 namespace App\Controller;
 
 use App\Entity\Membership;
+use App\Entity\TimeLog;
 use App\Repository\MembershipRepository;
 use App\Service\MembershipService;
+use Doctrine\ORM\EntityManagerInterface;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -62,6 +64,127 @@ class ApiMembershipController extends AbstractApiController
         }
 
         return $this->paginated($items, $page, $limit, $repository->countByStatus($status));
+    }
+
+    /**
+     * The time of the shifts of the memberships that take part in the cycles
+     * (not withdrawn, with a first shift date), for the statistics of the
+     * participation. Figures only, in minutes, of the shifts with a shifter:
+     *  - previous: the previous cycle, "none" (the membership has no previous
+     *    cycle yet), "frozen" (it was frozen, nothing is expected) or
+     *    "counted" with the minutes of the shifts of that cycle;
+     *  - current: the minutes of the shifts already over ("doneMinutes") and
+     *    of those still to come ("plannedMinutes") in the current cycle.
+     *
+     * Query: page and limit.
+     *
+     * @Route("/memberships/participation", name="api_v1_memberships_participation", methods={"GET"})
+     *
+     * @Security("is_granted('ROLE_USER_VIEWER')")
+     */
+    public function participationAction(Request $request, MembershipService $membershipService): JsonResponse
+    {
+        $pagination = $this->readPage($request->query);
+        if (null === $pagination) {
+            return $this->error(422, 'invalid_parameter', sprintf('"page" and "limit" must be positive integers ("limit" up to %d).', self::MAX_LIMIT));
+        }
+        [$page, $limit] = $pagination;
+
+        /** @var MembershipRepository $repository */
+        $repository = $this->getDoctrine()->getRepository(Membership::class);
+        $memberships = $repository->findInCyclesPaginated($limit, ($page - 1) * $limit);
+
+        $now = new \DateTime('now');
+        $cycles = [];
+        foreach ($memberships as $membership) {
+            $cycles[$membership->getId()] = [
+                'previousStart' => $membershipService->getStartOfCycle($membership, -1),
+                'start' => $membershipService->getStartOfCycle($membership, 0),
+                'end' => $membershipService->getEndOfCycle($membership, 0),
+            ];
+        }
+
+        $shifts = [];
+        $frozenLogs = [];
+        if ([] !== $cycles) {
+            $ids = array_keys($cycles);
+            $from = min(array_column($cycles, 'previousStart'));
+            $to = max(array_column($cycles, 'end'));
+
+            /** @var EntityManagerInterface $em */
+            $em = $this->getDoctrine()->getManager();
+            $shifts = $em->createQuery('SELECT IDENTITY(b.membership) AS membershipId, s.start AS start, s.end AS end FROM App\Entity\Shift s JOIN s.shifter b WHERE IDENTITY(b.membership) IN (:ids) AND s.end >= :from AND s.start <= :to')
+                ->setParameter('ids', $ids)
+                ->setParameter('from', $from)
+                ->setParameter('to', $to)
+                ->getScalarResult()
+            ;
+            $frozenLogs = $em->createQuery('SELECT IDENTITY(tl.membership) AS membershipId, tl.createdAt AS createdAt FROM App\Entity\TimeLog tl WHERE tl.type = :type AND IDENTITY(tl.membership) IN (:ids) AND tl.createdAt >= :from')
+                ->setParameter('type', TimeLog::TYPE_CYCLE_END_FROZEN)
+                ->setParameter('ids', $ids)
+                ->setParameter('from', min(array_column($cycles, 'start')))
+                ->getScalarResult()
+            ;
+        }
+
+        $frozenAt = [];
+        foreach ($frozenLogs as $log) {
+            $frozenAt[(int) $log['membershipId']][] = new \DateTime($log['createdAt']);
+        }
+        $shiftsOf = [];
+        foreach ($shifts as $shift) {
+            $shiftsOf[(int) $shift['membershipId']][] = [new \DateTime($shift['start']), new \DateTime($shift['end'])];
+        }
+
+        $items = [];
+        foreach ($memberships as $membership) {
+            $id = $membership->getId();
+            $bounds = $cycles[$id];
+            $previousMinutes = 0;
+            $done = 0;
+            $planned = 0;
+            foreach ($shiftsOf[$id] ?? [] as [$start, $end]) {
+                $minutes = intdiv($end->getTimestamp() - $start->getTimestamp(), 60);
+                if ($start >= $bounds['previousStart'] && $end < $bounds['start']) {
+                    $previousMinutes += $minutes;
+                } elseif ($start >= $bounds['start'] && $end <= $now) {
+                    $done += $minutes;
+                } elseif ($end > $now && $end <= $bounds['end']) {
+                    $planned += $minutes;
+                }
+            }
+
+            if ($membership->getFirstShiftDate() >= $bounds['start']) {
+                $previous = ['state' => 'none', 'minutes' => 0];
+            } elseif ($this->hasLogSince($frozenAt[$id] ?? [], $bounds['start'])) {
+                $previous = ['state' => 'frozen', 'minutes' => 0];
+            } else {
+                $previous = ['state' => 'counted', 'minutes' => $previousMinutes];
+            }
+
+            $items[] = [
+                'memberNumber' => (int) $membership->getMemberNumber(), // a bigint column: a string for Doctrine
+                'frozen' => (bool) $membership->getFrozen(),
+                'previous' => $previous,
+                'current' => ['doneMinutes' => $done, 'plannedMinutes' => $planned],
+            ];
+        }
+
+        return $this->paginated($items, $page, $limit, $repository->countInCycles());
+    }
+
+    /**
+     * @param \DateTime[] $dates
+     */
+    private function hasLogSince(array $dates, \DateTime $since): bool
+    {
+        foreach ($dates as $date) {
+            if ($date >= $since) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

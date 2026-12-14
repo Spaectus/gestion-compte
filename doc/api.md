@@ -205,6 +205,26 @@ Exemple de réponse :
 
 Erreur `400` `invalid_parameter` : `status`, `page` ou `limit` incorrect.
 
+### `GET /api/v1/memberships/participation`
+
+Pour les statistiques de participation : les minutes de créneaux (avec un inscrit) de chaque
+adhésion non retirée qui a une date de premier créneau. Rôle `ROLE_USER_VIEWER`, paginé
+(`page`, `limit`). Aucune donnée personnelle : ni nom, ni email, ni téléphone.
+
+```json
+{"items": [{
+  "memberNumber": 1234,
+  "frozen": false,
+  "previous": {"state": "counted", "minutes": 180},
+  "current": {"doneMinutes": 60, "plannedMinutes": 120}
+}], "page": 1, "limit": 100, "total": 1}
+```
+
+- `previous.state` : `none` (pas encore de cycle précédent), `frozen` (cycle précédent gelé : rien
+  n'était attendu) ou `counted` (`minutes` : créneaux de ce cycle).
+- `current` : minutes des créneaux déjà passés (`doneMinutes`) et à venir (`plannedMinutes`) dans le
+  cycle en cours.
+
 ### `GET /api/v1/memberships/{memberNumber}`
 
 Rôle requis : `ROLE_USER_VIEWER`, portée `api_memberships_read`. Une adhésion : les champs de la liste ci-dessus, plus les prénoms et noms de ses

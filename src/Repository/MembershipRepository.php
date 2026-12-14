@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\Membership;
 use App\Entity\TimeLog;
 use App\Service\WeekCycleService;
 use Doctrine\ORM\EntityRepository;
@@ -237,6 +238,36 @@ class MembershipRepository extends EntityRepository
             ->addSelect('(SELECT MAX(r.date) FROM App\Entity\Registration r WHERE r.membership = m) AS lastRegistrationDate')
             ->addSelect('(SELECT COUNT(b.id) FROM App\Entity\Beneficiary b WHERE b.membership = m) AS beneficiariesCount')
             ->setParameter('saving', TimeLog::TYPE_SAVING)
+        ;
+    }
+
+    /**
+     * One page of the memberships that take part in the cycles: not withdrawn
+     * and with a first shift date, by member number.
+     *
+     * @return Membership[]
+     */
+    public function findInCyclesPaginated(int $limit, int $offset): array
+    {
+        return $this->inCycles()
+            ->orderBy('m.member_number', 'ASC')
+            ->setFirstResult($offset)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
+    public function countInCycles(): int
+    {
+        return (int) $this->inCycles()->select('COUNT(m.id)')->getQuery()->getSingleScalarResult();
+    }
+
+    private function inCycles(): QueryBuilder
+    {
+        return $this->createQueryBuilder('m')
+            ->where('m.withdrawn = false')
+            ->andWhere('m.firstShiftDate IS NOT NULL')
         ;
     }
 
