@@ -3,6 +3,8 @@
 namespace App\Tests\Functional\Controller;
 
 use App\Entity\Membership;
+use App\Entity\MembershipShiftExemption;
+use App\Entity\ShiftExemption;
 use App\Entity\TimeLog;
 use App\Tests\Functional\FunctionalTestCase;
 use App\Tests\Support\ApiRequests;
@@ -232,6 +234,40 @@ class ApiMembershipControllerTest extends FunctionalTestCase
         );
     }
 
+    public function testTheExemptionsOfTheCyclesAreGivenWithoutTheirReason(): void
+    {
+        $client = static::createClient();
+        [$token] = $this->aViewer();
+        $membership = static::persist(
+            MembershipBuilder::aMembership()->withMemberNumber(5111)->withFirstShiftDate(new \DateTime('2020-01-06'))->build()
+        );
+        $kind = static::persist((new ShiftExemption())->setName('Exemption de test 5111'));
+        $this->anExemption($membership, $kind, '-2 years', '-1 year');  // long over: left out
+        $this->anExemption($membership, $kind, '+40 days', '+60 days');
+        $this->anExemption($membership, $kind, '-10 days', '+20 days');
+
+        $body = $this->get($client, $token, self::PATH . '/5111');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode(), $client->getResponse()->getContent());
+        $this->assertSame(
+            [
+                ['start' => (new \DateTime('-10 days'))->format('Y-m-d'), 'end' => (new \DateTime('+20 days'))->format('Y-m-d')],
+                ['start' => (new \DateTime('+40 days'))->format('Y-m-d'), 'end' => (new \DateTime('+60 days'))->format('Y-m-d')],
+            ],
+            $body['exemptions'],
+            'The ones that matter for the cycles, by start date, and only the dates'
+        );
+    }
+
+    public function testAMembershipWithoutExemptionHasAnEmptyList(): void
+    {
+        $client = static::createClient();
+        [$token] = $this->aViewer();
+        static::persist(MembershipBuilder::aMembership()->withMemberNumber(5112)->build());
+
+        $this->assertSame([], $this->get($client, $token, self::PATH . '/5112')['exemptions']);
+    }
+
     public function testAnUnknownMembershipIs404(): void
     {
         $client = static::createClient();
@@ -288,6 +324,17 @@ class ApiMembershipControllerTest extends FunctionalTestCase
     private function aMembership(int $memberNumber, bool $withdrawn = false, bool $frozen = false): Membership
     {
         return static::persist(MembershipBuilder::aMembership()->withMemberNumber($memberNumber)->withdrawn($withdrawn)->frozen($frozen)->build());
+    }
+
+    private function anExemption(Membership $membership, ShiftExemption $kind, string $start, string $end): void
+    {
+        $exemption = new MembershipShiftExemption();
+        $exemption->setMembership($membership);
+        $exemption->setShiftExemption($kind);
+        $exemption->setDescription('Motif privé');
+        $exemption->setStart(new \DateTime($start));
+        $exemption->setEnd(new \DateTime($end));
+        static::persist($exemption);
     }
 
     private function aTimeLog(Membership $membership, int $time, int $type): TimeLog

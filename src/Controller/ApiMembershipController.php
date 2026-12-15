@@ -230,7 +230,35 @@ class ApiMembershipController extends AbstractApiController
             $cycles = ['previous' => $bounds(-1), 'current' => $bounds(0)];
         }
 
-        return new JsonResponse($this->normalize($row) + ['beneficiaries' => $beneficiaries, 'cycles' => $cycles]);
+        return new JsonResponse($this->normalize($row) + ['beneficiaries' => $beneficiaries, 'cycles' => $cycles, 'exemptions' => $this->exemptions($membership, $cycles)]);
+    }
+
+    /**
+     * The shift exemptions of the membership that matter for the cycles: those
+     * which end on or after the first day of the previous cycle (or today
+     * when the cycles are not known). Only the dates: the reason is free text
+     * that can be private.
+     *
+     * @param null|array{previous: array{start: string}} $cycles
+     *
+     * @return array<int, array{start: string, end: string}>
+     */
+    private function exemptions(Membership $membership, ?array $cycles): array
+    {
+        $since = new \DateTime($cycles['previous']['start'] ?? 'today');
+        $since->setTime(0, 0);
+
+        $exemptions = [];
+        foreach ($membership->getMembershipShiftExemptions() as $exemption) {
+            if ($exemption->getEnd() >= $since) {
+                $exemptions[] = ['start' => $exemption->getStart()->format('Y-m-d'), 'end' => $exemption->getEnd()->format('Y-m-d')];
+            }
+        }
+        usort($exemptions, function (array $a, array $b): int {
+            return strcmp($a['start'], $b['start']);
+        });
+
+        return $exemptions;
     }
 
     /**

@@ -243,9 +243,13 @@ bénéficiaires (le principal en premier) et les bornes de ses cycles précéden
   "cycles": {
     "previous": {"start": "2026-11-16T00:00:00+01:00", "end": "2026-12-13T23:59:59+01:00"},
     "current": {"start": "2026-12-14T00:00:00+01:00", "end": "2027-01-10T23:59:59+01:00"}
-  }
+  },
+  "exemptions": [{"start": "2026-12-01", "end": "2027-02-28"}]
 }
 ```
+
+`exemptions` : les exemptions de créneaux de l'adhésion qui se terminent au plus tôt le premier jour du cycle précédent
+(ou aujourd'hui quand `cycles` est `null`), par date de début. Dates incluses, sans le motif (texte libre, parfois privé).
 
 `cycles` vaut `null` quand les cycles ne peuvent pas être connus : cycles propres à chaque adhésion (voir
 `GET /api/v1/config/cycle`) pour une adhésion qui n'a pas encore de première date de créneau. Erreur `404`
