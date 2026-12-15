@@ -78,7 +78,7 @@ class ApiBeneficiaryControllerTest extends FunctionalTestCase
 
         $this->assertSame([6051], $this->numbers($client, $token, '1234567890128'));
         $this->assertSame([6052], $this->numbers($client, $token, '0234567890129'));
-        $this->assertSame([6052], $this->numbers($client, $token, '234567890129'), 'The scanner dropped the leading zero');
+        $this->assertSame([], $this->numbers($client, $token, '234567890129'), '12 digits: the client puts the leading zero back');
         $this->assertSame([], $this->numbers($client, $token, '1234567890129'), 'Wrong check digit');
         $this->assertSame([], $this->numbers($client, $token, '9999999999994'), 'Unknown card');
     }

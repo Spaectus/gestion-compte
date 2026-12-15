@@ -148,7 +148,7 @@ class BeneficiaryRepository extends EntityRepository
      * or member number match the search, for an autocomplete: every word of
      * the search must be the beginning of the first name, of the last name or
      * of the member number. By last name, first name, then id. A search that
-     * is the scan of a card (12 or 13 digits, a valid EAN-13) finds the
+     * is the scan of a card (13 digits, a valid EAN-13) finds the
      * beneficiary of that enabled card instead.
      *
      * @return Paginator<Beneficiary>

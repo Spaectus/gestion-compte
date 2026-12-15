@@ -260,8 +260,8 @@ retirées. `search` est obligatoire (au moins 2 caractères) : chaque mot doit �
 numéro d'adhérent, dans n'importe quel ordre, sans tenir compte des majuscules. Triés par nom, prénom. Pagination
 `page` / `limit`.
 
-Si `search` est le scan d'un badge (13 chiffres avec un EAN-13 valide, ou 12 chiffres quand le lecteur a perdu le 0
-de tête), la réponse contient le bénéficiaire de ce badge, s'il est activé (au plus un résultat).
+Si `search` est le scan d'un badge (13 chiffres, avec un EAN-13 valide ; si le lecteur perd le 0 de tête, c'est au
+client de le remettre), la réponse contient le bénéficiaire de ce badge, s'il est activé (au plus un résultat).
 
 ```json
 {"items": [{"id": 16, "firstname": "Camille", "lastname": "DURAND", "memberNumber": 1234}], "page": 1, "limit": 100, "total": 1}

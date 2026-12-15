@@ -256,18 +256,14 @@ class SwipeCard
 
     /**
      * The code of the card (the 12 digits stored, without the check digit)
-     * that a scan stands for, or null when the scan is not a valid EAN-13.
-     * Some scanners drop the leading zero of the 13 digits: 12 digits are
-     * accepted too when they are valid with that zero put back.
+     * that a scan stands for, or null when the scan is not a valid EAN-13
+     * (13 digits).
      */
     public static function codeFromScan(string $scan): ?string
     {
         $scan = trim($scan);
-        if (1 !== preg_match('/^\d{12,13}$/', $scan)) {
+        if (1 !== preg_match('/^\d{13}$/', $scan)) {
             return null;
-        }
-        if (12 === strlen($scan)) {
-            $scan = '0' . $scan;
         }
 
         return self::checkEAN13($scan) ? substr($scan, 0, 12) : null;
