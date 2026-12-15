@@ -32,6 +32,14 @@ class TimeLog
     public const TYPE_SAVING = 20;
 
     /**
+     * The time logs that count in the shift time (the counter of the member),
+     * as a DQL condition on a TimeLog aliased "tl": every log but the savings.
+     * It is the same rule as isShiftTimeType(), for the queries that sum the
+     * counter in the database; keep them together.
+     */
+    public const SHIFT_TIME_DQL_CONDITION = 'tl.type <> ' . self::TYPE_SAVING;
+
+    /**
      * @var int
      *
      * @ORM\Column(name="id", type="integer")
@@ -258,6 +266,15 @@ class TimeLog
     public function setType(int $type): void
     {
         $this->type = $type;
+    }
+
+    /**
+     * Whether a log of this type counts in the shift time (every type but the
+     * savings). See SHIFT_TIME_DQL_CONDITION for the same rule in DQL.
+     */
+    public static function isShiftTimeType(?int $type): bool
+    {
+        return self::TYPE_SAVING !== $type;
     }
 
     public function getRequestRoute(): ?string

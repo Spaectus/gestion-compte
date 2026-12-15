@@ -195,8 +195,8 @@ class MembershipRepository extends EntityRepository
      * figures only (no personal data), read in a single query.
      *
      * The time count is the one of Membership::getShiftTimeCount() (the time
-     * logs but the savings), computed by the database instead of loading all
-     * the logs of each membership.
+     * logs but the savings, TimeLog::SHIFT_TIME_DQL_CONDITION), computed by
+     * the database instead of loading all the logs of each membership.
      *
      * @return array<int, array{memberNumber: string, withdrawn: bool, frozen: bool, firstShiftDate: null|string, shiftTimeCount: string, lastRegistrationDate: null|string, beneficiariesCount: string}>
      */
@@ -234,10 +234,9 @@ class MembershipRepository extends EntityRepository
     {
         return $qb
             ->select(['m.member_number AS memberNumber', 'm.withdrawn AS withdrawn', 'm.frozen AS frozen', 'm.firstShiftDate AS firstShiftDate'])
-            ->addSelect('(SELECT COALESCE(SUM(tl.time), 0) FROM App\Entity\TimeLog tl WHERE tl.membership = m AND tl.type <> :saving) AS shiftTimeCount')
+            ->addSelect('(SELECT COALESCE(SUM(tl.time), 0) FROM App\Entity\TimeLog tl WHERE tl.membership = m AND ' . TimeLog::SHIFT_TIME_DQL_CONDITION . ') AS shiftTimeCount')
             ->addSelect('(SELECT MAX(r.date) FROM App\Entity\Registration r WHERE r.membership = m) AS lastRegistrationDate')
             ->addSelect('(SELECT COUNT(b.id) FROM App\Entity\Beneficiary b WHERE b.membership = m) AS beneficiariesCount')
-            ->setParameter('saving', TimeLog::TYPE_SAVING)
         ;
     }
 

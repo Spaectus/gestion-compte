@@ -688,7 +688,7 @@ class Membership
     public function getShiftTimeLogs()
     {
         return $this->timeLogs->filter(function (TimeLog $log) {
-            return $log->getType() != TimeLog::TYPE_SAVING;
+            return TimeLog::isShiftTimeType($log->getType());
         });
     }
 
