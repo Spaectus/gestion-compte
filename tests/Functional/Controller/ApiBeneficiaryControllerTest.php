@@ -7,6 +7,7 @@ use App\Tests\Support\ApiRequests;
 use App\Tests\Support\Builder\BeneficiaryBuilder;
 use App\Tests\Support\Builder\MembershipBuilder;
 use App\Entity\Membership;
+use App\Entity\SwipeCard;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
@@ -66,6 +67,36 @@ class ApiBeneficiaryControllerTest extends FunctionalTestCase
         );
 
         $this->assertSame([], $this->numbers($client, $token, 'retiree'));
+    }
+
+    public function testAScanOfAnEnabledCardFindsItsBeneficiary(): void
+    {
+        $client = static::createClient();
+        $token = $this->aTokenFor($this->aUser('ROLE_USER_VIEWER'));
+        $this->aCard($this->aMember(6051, 'Camille', 'Badge'), '123456789012', true);
+        $this->aCard($this->aMember(6052, 'Autre', 'Badge'), '023456789012', true);
+
+        $this->assertSame([6051], $this->numbers($client, $token, '1234567890128'));
+        $this->assertSame([6052], $this->numbers($client, $token, '0234567890129'));
+        $this->assertSame([6052], $this->numbers($client, $token, '234567890129'), 'The scanner dropped the leading zero');
+        $this->assertSame([], $this->numbers($client, $token, '1234567890129'), 'Wrong check digit');
+        $this->assertSame([], $this->numbers($client, $token, '9999999999994'), 'Unknown card');
+    }
+
+    public function testADisabledCardOrAWithdrawnMembershipIsNotFound(): void
+    {
+        $client = static::createClient();
+        $token = $this->aTokenFor($this->aUser('ROLE_USER_VIEWER'));
+        $this->aCard($this->aMember(6061, 'Camille', 'Perdue'), '345678901234', false);
+        $withdrawn = static::persist(
+            MembershipBuilder::aMembership()->withMemberNumber(6062)->withdrawn()
+                ->withMainBeneficiary(BeneficiaryBuilder::aBeneficiary()->named('Retiree', 'Badge'))
+                ->build()
+        );
+        $this->aCard($withdrawn, '456789012345', true);
+
+        $this->assertSame([], $this->numbers($client, $token, '3456789012340'));
+        $this->assertSame([], $this->numbers($client, $token, '4567890123456'));
     }
 
     public function testAnItemHasOnlyTheNamesAndTheMemberNumber(): void
@@ -158,6 +189,16 @@ class ApiBeneficiaryControllerTest extends FunctionalTestCase
                 ->withMainBeneficiary(BeneficiaryBuilder::aBeneficiary()->named($firstname, $lastname))
                 ->build()
         );
+    }
+
+    private function aCard(Membership $membership, string $code, bool $enabled): void
+    {
+        $card = new SwipeCard();
+        $card->setBeneficiary($membership->getMainBeneficiary());
+        $card->setCode($code);
+        $card->setNumber(1);
+        $card->setEnable($enabled);
+        static::persist($card);
     }
 
     /**

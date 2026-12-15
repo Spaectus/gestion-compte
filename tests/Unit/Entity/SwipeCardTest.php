@@ -55,4 +55,27 @@ class SwipeCardTest extends TestCase
             'empty' => ['', false],
         ];
     }
+
+    /**
+     * @dataProvider scans
+     */
+    public function testCodeFromScan(string $scan, ?string $expected): void
+    {
+        $this->assertSame($expected, SwipeCard::codeFromScan($scan));
+    }
+
+    public function scans(): array
+    {
+        return [
+            '13 digits, valid' => ['1234567890128', '123456789012'],
+            'with spaces around' => [" 1234567890128\n", '123456789012'],
+            '13 digits, wrong check digit' => ['1234567890129', null],
+            'leading zero dropped by the scanner' => ['234567890129', '023456789012'],
+            '12 digits, not valid even with the zero' => ['234567890128', null],
+            'too short' => ['12345678', null],
+            'too long' => ['12345678901288', null],
+            'letters' => ['camille', null],
+            'a name with digits' => ['12345678901x', null],
+        ];
+    }
 }
