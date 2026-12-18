@@ -48,7 +48,7 @@ class ApiBeneficiaryContactsTest extends FunctionalTestCase
 
         $body = $this->get($client, $token, self::PATH, null === $ids ? [] : ['ids' => $ids]);
 
-        $this->assertSame(422, $client->getResponse()->getStatusCode());
+        $this->assertSame(400, $client->getResponse()->getStatusCode());
         $this->assertSame('invalid_parameter', $body['error']['code']);
     }
 

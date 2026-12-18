@@ -256,7 +256,7 @@ les masquer tant que l'utilisateur ne les demande pas.
 {"items": [{"id": 16, "email": "camille@example.org", "phone": "0612345678"}]}
 ```
 
-`email` et `phone` valent `null` s'ils ne sont pas renseignés. Erreur `422` `invalid_parameter` : `ids` absent, mal formé ou trop long.
+`email` et `phone` valent `null` s'ils ne sont pas renseignés. Erreur `400` `invalid_parameter` : `ids` absent, mal formé ou trop long.
 
 ## Configuration
 

@@ -76,7 +76,7 @@ class ApiBeneficiaryController extends AbstractApiController
         $raw = $request->query->get('ids');
         $ids = is_string($raw) && '' !== $raw ? explode(',', $raw) : [];
         if (0 === count($ids) || count($ids) > self::MAX_CONTACT_IDS || count($ids) !== count(preg_grep('/^\d{1,10}$/', $ids))) {
-            return $this->error(422, 'invalid_parameter', sprintf('"ids" is required: between 1 and %d ids, comma separated.', self::MAX_CONTACT_IDS));
+            return $this->error(400, 'invalid_parameter', sprintf('"ids" is required: between 1 and %d ids, comma separated.', self::MAX_CONTACT_IDS));
         }
 
         $items = [];
