@@ -265,7 +265,7 @@ l'application.
 
 ### `POST /api/v1/shifts/{id}/validate`
 
-Rôle requis : `ROLE_SHIFT_MANAGER`. Enregistre que la personne inscrite au créneau était là ou non.
+Rôle requis : `ROLE_SHIFT_MANAGER`, portée `api_shifts_write`. Enregistre que la personne inscrite au créneau était là ou non.
 
 Corps JSON : `{"wasCarriedOut": true}` (vrai : présente ; faux : absente). Une absence peut toujours être enregistrée : gestion-compte ne distingue pas « absent » de « pas encore pointé » (les deux valent `wasCarriedOut: false`). Les écritures du journal de temps qui en
 résultent sont celles de l'application (elles dépendent de la configuration de la coopérative, par exemple du lecteur

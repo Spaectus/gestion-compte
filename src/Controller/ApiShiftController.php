@@ -108,7 +108,7 @@ class ApiShiftController extends AbstractApiController
      *
      * @Route("/shifts/{id}/validate", name="api_v1_shift_validate", methods={"POST"}, requirements={"id"="\d{1,10}"})
      *
-     * @Security("is_granted('ROLE_SHIFT_MANAGER')")
+     * @Security("is_granted('ROLE_SHIFT_MANAGER') and is_granted('ROLE_API_SHIFTS_WRITE')")
      */
     public function validateAction(int $id, Request $request, ShiftBookingService $bookingService): JsonResponse
     {
