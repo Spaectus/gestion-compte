@@ -206,7 +206,7 @@ Erreur `400` `invalid_parameter` : `status`, `page` ou `limit` incorrect.
 
 ### `GET /api/v1/memberships/{memberNumber}`
 
-Rôle requis : `ROLE_USER_VIEWER`. Une adhésion : les champs de la liste ci-dessus, plus les prénoms et noms de ses
+Rôle requis : `ROLE_USER_VIEWER`, portée `api_memberships_read`. Une adhésion : les champs de la liste ci-dessus, plus les prénoms et noms de ses
 bénéficiaires (le principal en premier) et les bornes de ses cycles précédent et courant.
 
 ```json
