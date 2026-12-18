@@ -131,7 +131,7 @@ class ApiTimeLogControllerTest extends FunctionalTestCase
 
         $body = $this->get($client, $token, self::PATH, $query);
 
-        $this->assertSame(422, $client->getResponse()->getStatusCode());
+        $this->assertSame(400, $client->getResponse()->getStatusCode());
         $this->assertSame($code, $body['error']['code']);
     }
 

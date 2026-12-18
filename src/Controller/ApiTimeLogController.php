@@ -52,16 +52,16 @@ class ApiTimeLogController extends AbstractApiController
             $to = $this->parseDate($query->get('to'), true);
         }
         if (($query->has('from') && null === $from) || ($query->has('to') && null === $to)) {
-            return $this->error(422, 'invalid_period', 'The "from" and "to" parameters must be an ISO 8601 date or date-time.');
+            return $this->error(400, 'invalid_period', 'The "from" and "to" parameters must be an ISO 8601 date or date-time.');
         }
         if (null !== $from && null !== $to && $from >= $to) {
-            return $this->error(422, 'invalid_period', 'The "from" date must be before the "to" date.');
+            return $this->error(400, 'invalid_period', 'The "from" date must be before the "to" date.');
         }
 
         $types = $this->readTypes($query->get('type'));
         $pagination = $this->readPage($query);
         if (null === $types || null === $pagination) {
-            return $this->error(422, 'invalid_parameter', sprintf('"type" must be integers separated by commas, "page" and "limit" positive integers ("limit" up to %d).', self::MAX_LIMIT));
+            return $this->error(400, 'invalid_parameter', sprintf('"type" must be integers separated by commas, "page" and "limit" positive integers ("limit" up to %d).', self::MAX_LIMIT));
         }
         [$page, $limit] = $pagination;
 
