@@ -101,7 +101,7 @@ class ApiMembershipParticipationTest extends FunctionalTestCase
         $this->assertSame(1, $body['limit']);
         $this->assertGreaterThanOrEqual(2, $body['total']);
         $this->get($client, $token, self::PATH, ['limit' => '0']);
-        $this->assertSame(422, $client->getResponse()->getStatusCode());
+        $this->assertSame(400, $client->getResponse()->getStatusCode());
     }
 
     public function testWithoutTheUserViewerRoleTheRouteIsRefused(): void

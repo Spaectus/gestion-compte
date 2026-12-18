@@ -86,7 +86,7 @@ class ApiMembershipController extends AbstractApiController
     {
         $pagination = $this->readPage($request->query);
         if (null === $pagination) {
-            return $this->error(422, 'invalid_parameter', sprintf('"page" and "limit" must be positive integers ("limit" up to %d).', self::MAX_LIMIT));
+            return $this->error(400, 'invalid_parameter', sprintf('"page" and "limit" must be positive integers ("limit" up to %d).', self::MAX_LIMIT));
         }
         [$page, $limit] = $pagination;
 
