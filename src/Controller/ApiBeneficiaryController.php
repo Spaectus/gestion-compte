@@ -69,7 +69,7 @@ class ApiBeneficiaryController extends AbstractApiController
      *
      * @Route("/beneficiaries/contacts", name="api_v1_beneficiaries_contacts", methods={"GET"})
      *
-     * @Security("is_granted('ROLE_USER_VIEWER')")
+     * @Security("is_granted('ROLE_USER_VIEWER') and is_granted('ROLE_API_BENEFICIARIES_READ')")
      */
     public function contactsAction(Request $request): JsonResponse
     {
