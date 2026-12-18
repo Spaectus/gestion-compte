@@ -24,7 +24,7 @@ class ApiMeController extends AbstractApiController
     /**
      * @Route("/me", name="api_v1_me", methods={"GET"})
      *
-     * @Security("is_granted('ROLE_USER')")
+     * @Security("is_granted('ROLE_USER') and is_granted('ROLE_API_ME_READ')")
      */
     public function meAction(): JsonResponse
     {

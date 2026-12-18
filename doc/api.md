@@ -225,7 +225,7 @@ l'application.
 
 ### `GET /api/v1/me`
 
-Rôle requis : `ROLE_USER` (tout jeton valide). Dit à qui appartient le jeton : un outil qui connecte un membre avec le
+Rôle requis : `ROLE_USER` (tout utilisateur), portée `api_me_read`. Dit à qui appartient le jeton : un outil qui connecte un membre avec le
 grant `password` appelle cette route pour savoir qui il est et ce qu'il a le droit de faire. Seules les coordonnées de
 l'utilisateur du jeton sont données.
 
