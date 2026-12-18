@@ -43,12 +43,12 @@ class ApiMembershipController extends AbstractApiController
             MembershipRepository::STATUS_ALL,
         ];
         if (!in_array($status, $statuses, true)) {
-            return $this->error(422, 'invalid_parameter', 'The "status" parameter must be ' . implode(', ', $statuses) . '.');
+            return $this->error(400, 'invalid_parameter', 'The "status" parameter must be ' . implode(', ', $statuses) . '.');
         }
 
         $pagination = $this->readPage($query);
         if (null === $pagination) {
-            return $this->error(422, 'invalid_parameter', sprintf('"page" and "limit" must be positive integers ("limit" up to %d).', self::MAX_LIMIT));
+            return $this->error(400, 'invalid_parameter', sprintf('"page" and "limit" must be positive integers ("limit" up to %d).', self::MAX_LIMIT));
         }
         [$page, $limit] = $pagination;
 
