@@ -208,7 +208,7 @@ Erreur `400` `invalid_parameter` : `status`, `page` ou `limit` incorrect.
 ### `GET /api/v1/memberships/participation`
 
 Pour les statistiques de participation : les minutes de créneaux (avec un inscrit) de chaque
-adhésion non retirée qui a une date de premier créneau. Rôle `ROLE_USER_VIEWER`, paginé
+adhésion non retirée qui a une date de premier créneau. Rôle `ROLE_USER_VIEWER`, portée `api_memberships_read`, paginé
 (`page`, `limit`). Aucune donnée personnelle : ni nom, ni email, ni téléphone.
 
 ```json

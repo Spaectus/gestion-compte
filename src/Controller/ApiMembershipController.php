@@ -80,7 +80,7 @@ class ApiMembershipController extends AbstractApiController
      *
      * @Route("/memberships/participation", name="api_v1_memberships_participation", methods={"GET"})
      *
-     * @Security("is_granted('ROLE_USER_VIEWER')")
+     * @Security("is_granted('ROLE_USER_VIEWER') and is_granted('ROLE_API_MEMBERSHIPS_READ')")
      */
     public function participationAction(Request $request, MembershipService $membershipService): JsonResponse
     {

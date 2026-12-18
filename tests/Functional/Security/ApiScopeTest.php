@@ -74,6 +74,7 @@ class ApiScopeTest extends FunctionalTestCase
             'POST /api/v1/shifts/1/validate' => ['POST', '/api/v1/shifts/1/validate', 'ROLE_SHIFT_MANAGER', 'api_shifts_write'],
             'GET /api/v1/memberships/1/time-logs' => ['GET', '/api/v1/memberships/1/time-logs', 'ROLE_USER_VIEWER', 'api_time_logs_read'],
             'GET /api/v1/memberships' => ['GET', '/api/v1/memberships', 'ROLE_USER_VIEWER', 'api_memberships_read'],
+            'GET /api/v1/memberships/participation' => ['GET', '/api/v1/memberships/participation', 'ROLE_USER_VIEWER', 'api_memberships_read'],
             'GET /api/v1/memberships/1' => ['GET', '/api/v1/memberships/1', 'ROLE_USER_VIEWER', 'api_memberships_read'],
             'GET /api/v1/beneficiaries' => ['GET', '/api/v1/beneficiaries', 'ROLE_USER_VIEWER', 'api_beneficiaries_read'],
             'GET /api/v1/beneficiaries/contacts' => ['GET', '/api/v1/beneficiaries/contacts', 'ROLE_USER_VIEWER', 'api_beneficiaries_read'],
