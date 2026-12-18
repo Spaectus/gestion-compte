@@ -30,7 +30,7 @@ class ApiConfigController extends AbstractApiController
      *
      * @Route("/config/cycle", name="api_v1_config_cycle", methods={"GET"})
      *
-     * @Security("is_granted('ROLE_USER')")
+     * @Security("is_granted('ROLE_USER') and is_granted('ROLE_API_CONFIG_READ')")
      */
     public function cycleAction(MembershipService $membershipService): JsonResponse
     {

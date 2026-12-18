@@ -208,7 +208,7 @@ Erreur `400` `invalid_parameter` : `status`, `page` ou `limit` incorrect.
 
 ### `GET /api/v1/config/cycle`
 
-Rôle requis : `ROLE_USER` (tout jeton valide). Les réglages qu'il faut pour lire les compteurs de temps comme le fait
+Rôle requis : `ROLE_USER` (tout utilisateur), portée `api_config_read`. Les réglages qu'il faut pour lire les compteurs de temps comme le fait
 l'application.
 
 ```json
