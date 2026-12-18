@@ -162,7 +162,7 @@ ou `from` ≥ `to`), `400` `invalid_parameter` (`type`, `page` ou `limit` incorr
 
 ## Adhésions
 
-Rôle requis : `ROLE_USER_VIEWER`.
+Rôle requis : `ROLE_USER_VIEWER`. Portée du jeton : `api_memberships_read`.
 
 ### `GET /api/v1/memberships`
 

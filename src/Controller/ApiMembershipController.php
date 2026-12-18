@@ -29,7 +29,7 @@ class ApiMembershipController extends AbstractApiController
      *
      * @Route("/memberships", name="api_v1_memberships", methods={"GET"})
      *
-     * @Security("is_granted('ROLE_USER_VIEWER')")
+     * @Security("is_granted('ROLE_USER_VIEWER') and is_granted('ROLE_API_MEMBERSHIPS_READ')")
      */
     public function listAction(Request $request): JsonResponse
     {
