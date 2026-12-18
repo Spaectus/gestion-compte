@@ -236,7 +236,7 @@ l'utilisateur du jeton sont données.
   "email": "camille@example.org",
   "roles": ["ROLE_USER"],
   "beneficiary": {"id": 16, "firstname": "Camille", "lastname": "DURAND"},
-  "membership": {"id": 9, "memberNumber": 1234, "withdrawn": false, "frozen": false}
+  "membership": {"memberNumber": 1234, "withdrawn": false, "frozen": false}
 }
 ```
 

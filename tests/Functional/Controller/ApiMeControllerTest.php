@@ -48,7 +48,7 @@ class ApiMeControllerTest extends FunctionalTestCase
         $this->assertSame($membership->getMainBeneficiary()->getFirstname(), $body['beneficiary']['firstname']);
         $this->assertSame($membership->getMainBeneficiary()->getLastname(), $body['beneficiary']['lastname']);
         $this->assertSame(
-            ['id' => $membership->getId(), 'memberNumber' => 4242, 'withdrawn' => false, 'frozen' => true],
+            ['memberNumber' => 4242, 'withdrawn' => false, 'frozen' => true],
             $body['membership'],
             'The member number is an integer, as the documentation says'
         );
@@ -75,7 +75,7 @@ class ApiMeControllerTest extends FunctionalTestCase
         $body = $this->get($client, $token, self::PATH);
 
         $this->assertSame($second->getId(), $body['beneficiary']['id']);
-        $this->assertSame($membership->getId(), $body['membership']['id']);
+        $this->assertSame((int) $membership->getMemberNumber(), $body['membership']['memberNumber']);
     }
 
     public function testAnAccountWithoutMembershipHasNullBeneficiaryAndMembership(): void

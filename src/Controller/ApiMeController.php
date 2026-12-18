@@ -48,7 +48,6 @@ class ApiMeController extends AbstractApiController
                 'lastname' => $beneficiary->getLastname(),
             ] : null,
             'membership' => $membership ? [
-                'id' => $membership->getId(),
                 'memberNumber' => (int) $membership->getMemberNumber(), // a bigint column: a string for Doctrine
                 'withdrawn' => (bool) $membership->getWithdrawn(),
                 'frozen' => (bool) $membership->getFrozen(),
