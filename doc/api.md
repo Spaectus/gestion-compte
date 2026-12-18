@@ -234,7 +234,7 @@ bénéficiaires (le principal en premier) et les bornes de ses cycles précéden
 
 ### `GET /api/v1/beneficiaries?search=`
 
-Rôle requis : `ROLE_USER_VIEWER`. Recherche pour une saisie semi-automatique, parmi les bénéficiaires des adhésions non
+Rôle requis : `ROLE_USER_VIEWER`, portée `api_beneficiaries_read`. Recherche pour une saisie semi-automatique, parmi les bénéficiaires des adhésions non
 retirées. `search` est obligatoire (au moins 2 caractères) : chaque mot doit être le début du prénom, du nom ou du
 numéro d'adhérent, dans n'importe quel ordre, sans tenir compte des majuscules. Triés par nom, prénom. Pagination
 `page` / `limit`.
