@@ -114,7 +114,7 @@ class ApiBeneficiaryControllerTest extends FunctionalTestCase
 
         $body = $this->get($client, $token, self::PATH, $query);
 
-        $this->assertSame(422, $client->getResponse()->getStatusCode());
+        $this->assertSame(400, $client->getResponse()->getStatusCode());
         $this->assertSame('invalid_parameter', $body['error']['code']);
     }
 

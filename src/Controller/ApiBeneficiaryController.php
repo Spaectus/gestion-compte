@@ -33,12 +33,12 @@ class ApiBeneficiaryController extends AbstractApiController
     {
         $search = $request->query->get('search');
         if (!is_string($search) || mb_strlen(trim($search)) < self::MIN_SEARCH_LENGTH) {
-            return $this->error(422, 'invalid_parameter', sprintf('The "search" parameter is required, with at least %d characters.', self::MIN_SEARCH_LENGTH));
+            return $this->error(400, 'invalid_parameter', sprintf('The "search" parameter is required, with at least %d characters.', self::MIN_SEARCH_LENGTH));
         }
 
         $pagination = $this->readPage($request->query);
         if (null === $pagination) {
-            return $this->error(422, 'invalid_parameter', sprintf('"page" and "limit" must be positive integers ("limit" up to %d).', self::MAX_LIMIT));
+            return $this->error(400, 'invalid_parameter', sprintf('"page" and "limit" must be positive integers ("limit" up to %d).', self::MAX_LIMIT));
         }
         [$page, $limit] = $pagination;
 

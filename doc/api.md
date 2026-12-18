@@ -243,7 +243,7 @@ numéro d'adhérent, dans n'importe quel ordre, sans tenir compte des majuscules
 {"items": [{"id": 16, "firstname": "Camille", "lastname": "DURAND", "memberNumber": 1234}], "page": 1, "limit": 100, "total": 1}
 ```
 
-Erreur `422` `invalid_parameter` : `search` absent ou trop court, `page` ou `limit` incorrect.
+Erreur `400` `invalid_parameter` : `search` absent ou trop court, `page` ou `limit` incorrect.
 
 ## Configuration
 
