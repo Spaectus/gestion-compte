@@ -32,7 +32,7 @@ class ApiTimeLogController extends AbstractApiController
      *
      * @Route("/memberships/{memberNumber}/time-logs", name="api_v1_membership_time_logs", methods={"GET"}, requirements={"memberNumber"="\d{1,10}"})
      *
-     * @Security("is_granted('ROLE_USER_VIEWER')")
+     * @Security("is_granted('ROLE_USER_VIEWER') and is_granted('ROLE_API_TIME_LOGS_READ')")
      */
     public function listAction(Request $request, int $memberNumber): JsonResponse
     {

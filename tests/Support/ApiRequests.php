@@ -32,9 +32,10 @@ trait ApiRequests
     }
 
     /**
-     * An access token of the user (scope oauth_login), written in the database.
+     * An access token of the user, written in the database: by default the one
+     * of a tool that asked for every scope of the API.
      */
-    protected function aTokenFor(User $user): string
+    protected function aTokenFor(User $user, string $scope = 'api_shifts_read api_time_logs_read'): string
     {
         $client = new Client();
         $client->setRedirectUris(['https://tool.example.test/callback']);
@@ -46,7 +47,7 @@ trait ApiRequests
         $token->setUser($user);
         $token->setToken(bin2hex(random_bytes(16)));
         $token->setExpiresAt(time() + 3600);
-        $token->setScope('oauth_login');
+        $token->setScope($scope);
         static::persist($token);
 
         return $token->getToken();

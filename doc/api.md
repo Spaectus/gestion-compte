@@ -104,7 +104,7 @@ correspond à aucune route : la réponse est le `404` `not_found` commun.
 ## Temps des membres
 
 Rôle requis : `ROLE_USER_VIEWER` (celui des gestionnaires de créneaux, `ROLE_SHIFT_MANAGER`, ne suffit pas : le
-temps d'un membre est une donnée plus sensible que les créneaux).
+temps d'un membre est une donnée plus sensible que les créneaux). Portée du jeton : `api_time_logs_read`.
 
 ### `GET /api/v1/memberships/{memberNumber}/time-logs`
 
