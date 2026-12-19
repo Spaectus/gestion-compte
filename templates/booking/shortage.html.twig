@@ -180,42 +180,48 @@
         {% endif %}
 
         <h5>Statistiques sur la période</h5>
-        {% if weeks %}
+        {% if weekly_chart %}
             <h6>{% if weeks | length == 1 and (weeks | first).days < 7 %}Taux d'occupation sur la période{% else %}Taux d'occupation par semaine{% endif %}</h6>
             <p id="shortage-weekly-help" class="grey-text text-darken-2">
                 Pour chaque semaine de la période (du lundi au dimanche), la part des places de créneau déjà réservées.
-                À 100 %, tous les créneaux de la semaine sont complets ; plus le taux est bas, plus il manque de monde.
+                À 100 %, tous les créneaux de la semaine sont complets ; plus la barre est courte, plus il manque de monde.
                 Une place verrouillée n'est pas comptée comme libre.
             </p>
-            <table id="shortage-weeks" class="striped">
-                <thead>
-                    <tr>
-                        <th scope="col">Du</th>
-                        <th scope="col">Au</th>
-                        <th scope="col" class="right-align">Places libres</th>
-                        <th scope="col" class="right-align">Places</th>
-                        <th scope="col" class="right-align">Taux d'occupation</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for week in weeks %}
+            <div class="shortage-chart" style="height: {{ max(8, (weeks | length) * 3) }}rem">
+                {{ render_chart(weekly_chart, {'id': 'shortage-weekly-chart', 'role': 'img', 'aria-label': 'Taux d’occupation par semaine'}) }}
+            </div>
+            <details>
+                <summary>Voir les chiffres</summary>
+                <table id="shortage-weeks" class="striped">
+                    <thead>
                         <tr>
-                            <td>{{ week.first | date('d/m/Y') }}</td>
-                            <td>{{ week.last | date('d/m/Y') }}</td>
-                            <td class="right-align">{{ week.free }}</td>
-                            <td class="right-align">{{ week.places }}</td>
-                            <td class="right-align">{{ week.rate }}&nbsp;%</td>
+                            <th scope="col">Du</th>
+                            <th scope="col">Au</th>
+                            <th scope="col" class="right-align">Places libres</th>
+                            <th scope="col" class="right-align">Places</th>
+                            <th scope="col" class="right-align">Taux d'occupation</th>
                         </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {% for week in weeks %}
+                            <tr>
+                                <td>{{ week.first | date('d/m/Y') }}</td>
+                                <td>{{ week.last | date('d/m/Y') }}</td>
+                                <td class="right-align">{{ week.free }}</td>
+                                <td class="right-align">{{ week.places }}</td>
+                                <td class="right-align">{{ week.rate }}&nbsp;%</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </details>
         {% endif %}
 
         <h6>Répartition du temps de créneau</h6>
-        {% if distribution.people > 0 %}
+        {% if distribution_chart %}
             <p id="shortage-distribution-help" class="grey-text text-darken-2">
-                Combien de personnes font combien d'heures de créneau sur la période. Chaque ligne regroupe les personnes
-                inscrites pour une même durée totale : « 3h00 » et « 10 » signifient que
+                Combien de personnes font combien d'heures de créneau sur la période. Chaque barre regroupe les personnes
+                inscrites pour une même durée totale : une barre de hauteur 10 au-dessus de « 3h00 » signifie que
                 10 personnes ont réservé 3 heures de créneau en tout sur la période. On voit ainsi si les créneaux reposent
                 sur beaucoup de membres ou sur quelques-uns. Aucun nom n'est affiché.
             </p>
@@ -224,22 +230,28 @@
                 <strong>{{ distribution.shifts }}</strong> créneau{% if distribution.shifts > 1 %}x{% endif %} réservé{% if distribution.shifts > 1 %}s{% endif %}
                 pour un total de <strong>{{ distribution.minutes | duration_from_minutes }}</strong>.
             </p>
-            <table id="shortage-distribution" class="striped">
-                <thead>
-                    <tr>
-                        <th scope="col">Temps de créneau sur la période</th>
-                        <th scope="col" class="right-align">Nombre de personnes</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for minutes, people in distribution.buckets %}
+            <div class="shortage-chart" style="height: 22rem">
+                {{ render_chart(distribution_chart, {'id': 'shortage-distribution-chart', 'role': 'img', 'aria-label': 'Nombre de personnes selon le temps de créneau fait sur la période'}) }}
+            </div>
+            <details>
+                <summary>Voir les chiffres</summary>
+                <table id="shortage-distribution" class="striped">
+                    <thead>
                         <tr>
-                            <td>{{ minutes | duration_from_minutes }}</td>
-                            <td class="right-align">{{ people }}</td>
+                            <th scope="col">Temps de créneau sur la période</th>
+                            <th scope="col" class="right-align">Nombre de personnes</th>
                         </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {% for minutes, people in distribution.buckets %}
+                            <tr>
+                                <td>{{ minutes | duration_from_minutes }}</td>
+                                <td class="right-align">{{ people }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </details>
         {% else %}
             <p id="shortage-nobody">Personne n'est encore inscrit sur cette période.</p>
         {% endif %}

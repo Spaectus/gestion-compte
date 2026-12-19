@@ -5,6 +5,7 @@ namespace App\Twig\Extension;
 use App\Entity\AbstractRegistration;
 use App\Entity\AnonymousBeneficiary;
 use App\Entity\Registration;
+use App\Helper\Duration;
 use App\Helper\SwipeCard;
 use App\Service\Picture\BasePathPicture;
 use App\Entity\Task;
@@ -375,15 +376,7 @@ class AppExtension extends AbstractExtension
 
     public function duration_from_minutes(int $minutes)
     {
-        $hours = intdiv(abs($minutes), 60);
-        $remaining_minutes = sprintf('%02d', abs($minutes) % 60);
-        $formatted = $hours . 'h' . $remaining_minutes;
-        if ($minutes < 0) {
-            return '-' . $formatted;
-        }
-
-        return $formatted;
-
+        return Duration::fromMinutes($minutes);
     }
 
     public function jsonDecode($str)

@@ -108,7 +108,7 @@ class ShiftOccupancyControllerTest extends FunctionalTestCase
         $this->assertCount(1, $crawler->filterXPath('//*[@id="shortage-empty"]'));
     }
 
-    public function testTheStatisticsGiveTheWeeklyRateAndTheDistribution(): void
+    public function testTheStatisticsGiveTheWeeklyRateAndTheDistributionAsChartsAndAsTables(): void
     {
         $client = static::createClient();
         $this->aWeekOfShifts();
@@ -116,9 +116,16 @@ class ShiftOccupancyControllerTest extends FunctionalTestCase
 
         $crawler = $client->request('GET', self::WEEK);
 
+        $weekly = self::chart($crawler, 'shortage-weekly-chart');
+        $this->assertSame('bar', $weekly['type']);
+        $this->assertSame(['Semaine du 03/03'], $weekly['data']['labels']);
+        $this->assertSame([63], $weekly['data']['datasets'][0]['data']);
         $this->assertSame([['03/03/2031', '09/03/2031', '3', '8', '63 %']], self::tableRows($crawler, 'shortage-weeks'));
 
         // Zéphyrine holds 2 shifts of 3 hours, two other members 3 hours each.
+        $distribution = self::chart($crawler, 'shortage-distribution-chart');
+        $this->assertSame(['3h00', '6h00'], $distribution['data']['labels']);
+        $this->assertSame([2, 1], $distribution['data']['datasets'][0]['data']);
         $this->assertSame([['3h00', '2'], ['6h00', '1']], self::tableRows($crawler, 'shortage-distribution'));
         $summary = self::text($crawler, '//*[@id="shortage-distribution-summary"]');
         $this->assertStringContainsString('3 personnes différentes', $summary);
@@ -128,8 +135,8 @@ class ShiftOccupancyControllerTest extends FunctionalTestCase
 
     /**
      * The page is open to every member: whatever the filters, nothing that
-     * names a shifter may leave the server, be it in the text or in an
-     * attribute.
+     * names a shifter may leave the server, be it in the text, in an
+     * attribute or in the data of the charts.
      *
      * @dataProvider everyDisplay
      */
@@ -142,7 +149,7 @@ class ShiftOccupancyControllerTest extends FunctionalTestCase
         $client->request('GET', self::WEEK . $query);
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
-        // As served, and with the HTML entities and the JSON escapes (é) decoded.
+        // As served, and with the HTML entities and the JSON escapes (é) of the chart data decoded.
         $served = $client->getResponse()->getContent();
         $decoded = html_entity_decode($served, ENT_QUOTES | ENT_HTML5);
         $unescaped = preg_replace_callback('/\\\u([0-9a-fA-F]{4})/', static function (array $match): string {
@@ -182,7 +189,7 @@ class ShiftOccupancyControllerTest extends FunctionalTestCase
         $this->assertSame(200, $client->getResponse()->getStatusCode());
         $this->assertStringContainsString($message, self::text($crawler, '//*[@id="shortage-error"]'));
         $this->assertCount(0, $crawler->filterXPath('//table[@id="shortage-slots"]'));
-        $this->assertCount(0, $crawler->filterXPath('//table[@id="shortage-weeks"]'));
+        $this->assertCount(0, $crawler->filterXPath('//canvas'));
     }
 
     /**
@@ -211,7 +218,7 @@ class ShiftOccupancyControllerTest extends FunctionalTestCase
         $this->assertStringContainsString('aucun créneau', self::text($crawler, '//*[@id="shortage-summary"]'));
         $this->assertCount(1, $crawler->filterXPath('//*[@id="shortage-empty"]'));
         $this->assertCount(1, $crawler->filterXPath('//*[@id="shortage-nobody"]'));
-        $this->assertCount(0, $crawler->filterXPath('//table[@id="shortage-distribution"]'));
+        $this->assertCount(0, $crawler->filterXPath('//canvas'));
     }
 
     public function testTheHomePageLinksToThePage(): void
@@ -353,5 +360,19 @@ class ShiftOccupancyControllerTest extends FunctionalTestCase
     private static function normalized(string $text): string
     {
         return trim(preg_replace('/\s+/u', ' ', str_replace("\u{a0}", ' ', $text)));
+    }
+
+    /**
+     * What the Stimulus controller of symfony/ux-chartjs gives to Chart.js.
+     *
+     * @return array{type: string, data: array{labels: string[], datasets: list<array{data: int[]}>}}
+     */
+    private static function chart(Crawler $crawler, string $id): array
+    {
+        $canvas = $crawler->filterXPath(sprintf('//canvas[@id="%s"]', $id));
+        self::assertCount(1, $canvas);
+        self::assertSame('symfony--ux-chartjs--chart', $canvas->attr('data-controller'));
+
+        return json_decode($canvas->attr('data-symfony--ux-chartjs--chart-view-value'), true, 512, JSON_THROW_ON_ERROR);
     }
 }

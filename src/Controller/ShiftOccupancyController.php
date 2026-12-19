@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Shift;
+use App\Service\ShiftOccupancyChartFactory;
 use App\Service\ShiftOccupancyService;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -26,7 +27,7 @@ class ShiftOccupancyController extends AbstractController
      *
      * @Security("is_granted('ROLE_USER')")
      */
-    public function shortageAction(Request $request, ShiftOccupancyService $occupancy): Response
+    public function shortageAction(Request $request, ShiftOccupancyService $occupancy, ShiftOccupancyChartFactory $charts): Response
     {
         $today = new \DateTimeImmutable('today');
         $query = $request->query;
@@ -85,6 +86,8 @@ class ShiftOccupancyController extends AbstractController
             'weeks' => $weeks,
             'week_ending_on' => $weekEndingOn,
             'distribution' => $distribution,
+            'weekly_chart' => [] === $weeks ? null : $charts->weeklyRates($weeks),
+            'distribution_chart' => 0 === $distribution['people'] ? null : $charts->distribution($distribution['buckets']),
         ]));
     }
 
