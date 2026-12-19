@@ -107,6 +107,9 @@ RUN composer install --no-dev --no-scripts --no-autoloader \
 FROM node AS assets
 WORKDIR /app
 COPY package.json package-lock.json ./
+# package.json takes the Stimulus controllers of the Symfony UX packages from
+# vendor/ (file: dependencies), as controllers.json makes Encore read them there
+COPY --from=vendor /var/www/app/vendor/symfony/ux-chartjs/assets ./vendor/symfony/ux-chartjs/assets
 # No Cypress binary: only Encore runs here
 RUN CYPRESS_INSTALL_BINARY=0 npm ci --no-audit --no-fund
 COPY webpack.config.js ./

@@ -55,11 +55,12 @@ jobs:
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
           restore-keys: ${{ runner.os }}-composer-
 
-      - name: Install NPM packages
-        run: make npm-install
-
       - name: Install Composer dependencies
         run: make vendor
+
+      # After Composer: package.json takes the Symfony UX assets from vendor/
+      - name: Install NPM packages
+        run: make npm-install
 
       - name: Build front-end assets
         run: make encore-build

@@ -39,7 +39,7 @@ Migrer : creation du schema
 php bin/console doctrine:migrations:migrate
 ```
 
-Construire les fichiers JavaScript et CSS (Webpack Encore)
+Construire les fichiers JavaScript et CSS (Webpack Encore). À faire après `composer install` : `package.json` prend dans `vendor/` les fichiers JavaScript des paquets Symfony UX (les graphiques de `symfony/ux-chartjs`).
 
 ```shell
 npm ci

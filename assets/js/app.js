@@ -14,6 +14,9 @@ require('@materializecss/materialize/dist/css/materialize.css');
 require('@materializecss/materialize/')
 
 
+// starts Stimulus and the Symfony UX controllers enabled in assets/controllers.json
+require('../bootstrap.js');
+
 require('./barcode.js');
 require('./datepicker.js');
 global.Cookies = require('./js.cookie.js');

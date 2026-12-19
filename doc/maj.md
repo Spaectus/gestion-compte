@@ -48,7 +48,7 @@ composer install
 php bin/console doctrine:migrations:migrate
 ```
 
-3. Construire les fichiers JavaScript et CSS (Webpack Encore, nécessite Node.js)
+3. Construire les fichiers JavaScript et CSS (Webpack Encore, nécessite Node.js). À faire après `composer install` : `package.json` prend dans `vendor/` les fichiers JavaScript des paquets Symfony UX.
 
 ```shell
 npm ci
