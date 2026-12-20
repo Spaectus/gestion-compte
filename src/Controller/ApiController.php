@@ -3,8 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
-use Ornicar\GravatarBundle\GravatarApi;
-use Ornicar\GravatarBundle\Templating\Helper\GravatarHelper;
+use App\Service\GravatarService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Annotation\Route;
@@ -114,7 +113,7 @@ class ApiController extends AbstractController
 
         /** @var User $current_app_user */
         $current_app_user = $response['user'];
-        $gravatar_helper = new GravatarHelper(new GravatarApi());
+        $gravatar = new GravatarService();
 
         return new JsonResponse([
             'id' => $current_app_user->getId(),
@@ -122,7 +121,7 @@ class ApiController extends AbstractController
             'email' => $current_app_user->getEmail(),
             'name' => $current_app_user->getFirstName() . ' ' . $current_app_user->getlastname(),
             'state' => ($current_app_user->isEnabled()) ? 'active' : '',
-            'avatar_url' => $gravatar_helper->getUrl($current_app_user->getEmail()),
+            'avatar_url' => $gravatar->getUrl($current_app_user->getEmail()),
             'web_url' => '',
             'created_at' => '2012-05-23T08:00:58Z',
             'bio' => '',

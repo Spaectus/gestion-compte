@@ -637,10 +637,9 @@ services:
       $display_address_field: '%display_address_field%'
       $phone_required_for_membership: '%phone_required_for_membership%'
 
-
-
-
-
-
-
-
+  # Avatar images of the web interface (gravatar() Twig function).
+  App\Service\GravatarService:
+    arguments:
+      $size: 80
+      $rating: g
+      $default: robohash
