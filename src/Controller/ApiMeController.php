@@ -5,7 +5,7 @@ namespace App\Controller;
 use App\Entity\Beneficiary;
 use App\Entity\Membership;
 use App\Entity\User;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -20,9 +20,8 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route(path: 'api/v1')]
 class ApiMeController extends AbstractApiController
 {
-    /**
-     * @Security("is_granted('ROLE_USER') and is_granted('ROLE_API_ME_READ')")
-     */
+    #[IsGranted('ROLE_USER')]
+    #[IsGranted('ROLE_API_ME_READ')]
     #[Route(path: '/me', name: 'api_v1_me', methods: ['GET'])]
     public function meAction(): JsonResponse
     {

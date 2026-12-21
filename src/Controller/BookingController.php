@@ -31,8 +31,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Form\Form;
+use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * Booking controller.
@@ -62,11 +63,11 @@ class BookingController extends AbstractController
     private $display_name_shifters;
 
     /**
-     * @var \Symfony\Bundle\SecurityBundle\Security
+     * @var Security
      */
     private $security;
 
-    public function __construct(bool $use_fly_and_fixed, bool $display_name_shifters, \Symfony\Bundle\SecurityBundle\Security $security, EntityManagerInterface $entityManager, FormFactoryInterface $formFactory, Environment $twig)
+    public function __construct(bool $use_fly_and_fixed, bool $display_name_shifters, Security $security, EntityManagerInterface $entityManager, FormFactoryInterface $formFactory, Environment $twig)
     {
         $this->entityManager = $entityManager;
         $this->formFactory = $formFactory;
@@ -106,9 +107,7 @@ class BookingController extends AbstractController
         ]);
     }
 
-    /**
-     * @Security("is_granted('ROLE_USER')")
-     */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/', name: 'booking', methods: ['GET', 'POST'])]
     public function indexAction(Request $request, MembershipService $membership_service, ShiftService $shift_service)
     {
@@ -182,9 +181,7 @@ class BookingController extends AbstractController
 
     }
 
-    /**
-     * @Security("is_granted('ROLE_USER')")
-     */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/bucket/{id}/show/for/{beneficiary}/cycle/{cycle}', name: 'bucket_show_for_beneficiary', methods: ['GET'])]
     public function showBucketForBeneficiaryAction(Shift $shift, Beneficiary $beneficiary, int $cycle, ShiftService $shift_service): Response
     {
@@ -387,9 +384,8 @@ class BookingController extends AbstractController
 
     /**
      * main administration page for booking shift.
-     *
-     * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/admin', name: 'booking_admin', methods: ['GET', 'POST'])]
     public function adminAction(Request $request, ShiftService $shift_service): Response
     {
@@ -408,9 +404,7 @@ class BookingController extends AbstractController
         ]);
     }
 
-    /**
-     * @Security("is_granted('ROLE_SHIFT_MANAGER')")
-     */
+    #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/admin/bucket/{id}/show', name: 'admin_bucket_show', methods: ['GET'])]
     public function showBucketForAdminAction(Request $request, Shift $bucket): Response
     {
@@ -445,9 +439,8 @@ class BookingController extends AbstractController
 
     /**
      * When the user click on the 'edit' button on the bucket popup.
-     *
-     * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/bucket/{id}/edit', name: 'bucket_edit', methods: ['GET', 'POST'])]
     public function editBucketAction(Request $request, Shift $shift)
     {
@@ -486,9 +479,8 @@ class BookingController extends AbstractController
     /**
      * lock a bucket, used when the user click on the 'verouiller' button
      * on the bucket popup.
-     *
-     * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/bucket/{id}/lock', name: 'bucket_lock_unlock', methods: ['POST'])]
     public function lockUnlockBucketAction(Request $request, Shift $shift, ShiftService $shift_service)
     {
@@ -545,9 +537,8 @@ class BookingController extends AbstractController
     /**
      * delete all shifts in bucket
      * (used when the user clicks on the 'supprimer' button in the bucket popup).
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/bucket/{id}', name: 'bucket_delete', methods: ['DELETE'])]
     public function deleteBucketAction(Request $request, Shift $bucket, EventDispatcherInterface $event_dispatcher)
     {

@@ -11,7 +11,7 @@ use App\Helper\SwipeCard as SwipeCardHelper;
 use App\Providers\Helloasso\HelloassoClient;
 use App\Providers\Helloasso\HelloassoPaymentHandler;
 use Psr\Http\Client\ClientExceptionInterface;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -44,9 +44,8 @@ class HelloassoController extends AbstractController
 
     /**
      * Helloasso payments list.
-     *
-     * @Security("is_granted('ROLE_FINANCE_MANAGER')")
      */
+    #[IsGranted('ROLE_FINANCE_MANAGER')]
     #[Route(path: '/payments', name: 'helloasso_payments', methods: ['GET'])]
     public function helloassoPaymentsAction(Request $request)
     {
@@ -94,9 +93,8 @@ class HelloassoController extends AbstractController
 
     /**
      * Helloasso browser.
-     *
-     * @Security("is_granted('ROLE_FINANCE_MANAGER')")
      */
+    #[IsGranted('ROLE_FINANCE_MANAGER')]
     #[Route(path: '/browser', name: 'helloasso_browser', methods: ['GET'])]
     public function helloassoBrowserAction(HelloassoClient $helloassoClient)
     {
@@ -111,9 +109,7 @@ class HelloassoController extends AbstractController
         return $this->render('admin/helloasso/browser.html.twig', ['campaigns' => $campaigns]);
     }
 
-    /**
-     * @Security("has_role('ROLE_FINANCE_MANAGER')")
-     */
+    #[IsGranted('ROLE_FINANCE_MANAGER')]
     #[Route(path: '/browser/{formType}/{slug}', name: 'helloasso_campaign_details', methods: ['GET'])]
     public function helloassoCampaignDetailsAction(Request $request, HelloassoClient $helloassoClient, string $formType, string $slug): Response
     {
@@ -138,9 +134,8 @@ class HelloassoController extends AbstractController
 
     /**
      * Helloasso manual paiement add.
-     *
-     * @Security("is_granted('ROLE_FINANCE_MANAGER')")
      */
+    #[IsGranted('ROLE_FINANCE_MANAGER')]
     #[Route(path: '/manualPaimentAdd/{paymentId}', name: 'helloasso_manual_paiement_add', methods: ['POST'])]
     public function helloassoManualPaimentAddAction(Request $request, HelloassoClient $helloassoClient, HelloassoPaymentHandler $paymentHandler, string $paymentId)
     {
@@ -171,9 +166,8 @@ class HelloassoController extends AbstractController
 
     /**
      * remove payment.
-     *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/payments/{id}', name: 'helloasso_payment_remove', methods: ['DELETE'])]
     public function removePaymentAction(Request $request, HelloassoPayment $payment)
     {
@@ -198,9 +192,8 @@ class HelloassoController extends AbstractController
 
     /**
      * edit payment.
-     *
-     * @Security("is_granted('ROLE_FINANCE_MANAGER')")
      */
+    #[IsGranted('ROLE_FINANCE_MANAGER')]
     #[Route(path: '/payment/{id}/edit', name: 'helloasso_payment_edit', methods: ['GET', 'POST'])]
     public function editPaymentAction(Request $request, HelloassoPayment $payment, EventDispatcherInterface $event_dispatcher)
     {
@@ -264,10 +257,9 @@ class HelloassoController extends AbstractController
     /**
      * resolve orphan payment.
      *
-     * @Security("is_granted('ROLE_USER')")
-     *
      * @param mixed $code
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/payment/{id}/resolve_orphan/{code}', name: 'helloasso_resolve_orphan', methods: ['GET'])]
     public function resolveOrphan(HelloassoPayment $payment, $code, SwipeCardHelper $swipeCardHelper)
     {
@@ -292,10 +284,9 @@ class HelloassoController extends AbstractController
     /**
      * confirm resolve orphan payment.
      *
-     * @Security("is_granted('ROLE_USER')")
-     *
      * @param mixed $code
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/payment/{id}/confirm_resolve_orphan/{code}', name: 'helloasso_confirm_resolve_orphan', methods: ['GET'])]
     public function confirmOrphan(HelloassoPayment $payment, $code, EventDispatcherInterface $event_dispatcher, SwipeCardHelper $swipeCardHelper)
     {
@@ -319,10 +310,9 @@ class HelloassoController extends AbstractController
     /**
      * exit app and redirect to resolve.
      *
-     * @Security("is_granted('ROLE_USER')")
-     *
      * @param mixed $code
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/payment/{id}/orphan_exit_and_back/{code}', name: 'helloasso_orphan_exit_and_back', methods: ['GET'])]
     public function orphanExitAndConfirm(Request $request, HelloassoPayment $payment, $code)
     {

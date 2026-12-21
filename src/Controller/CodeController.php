@@ -16,7 +16,7 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Form;
 use Symfony\Component\HttpFoundation\Request;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use App\Entity\User;
 use Symfony\Component\Form\FormInterface;
@@ -63,9 +63,8 @@ class CodeController extends AbstractController
 
     /**
      * Lists all codes.
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/', name: 'codes_list', methods: ['GET'])]
     public function listAction(Request $request)
     {
@@ -97,9 +96,8 @@ class CodeController extends AbstractController
 
     /**
      * add new code.
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/new', name: 'code_edit', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
@@ -151,9 +149,8 @@ class CodeController extends AbstractController
 
     /**
      * generate new code.
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/generate', name: 'code_generate', methods: ['GET', 'POST'])]
     public function generateAction(Request $request, EventDispatcherInterface $event_dispatcher)
     {
@@ -221,9 +218,8 @@ class CodeController extends AbstractController
 
     /**
      * toggle code.
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/{id}/toggle', name: 'code_toggle', methods: ['GET', 'POST'])]
     public function toggleAction(Request $request, Code $code)
     {

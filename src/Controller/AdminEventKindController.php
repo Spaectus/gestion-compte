@@ -8,7 +8,7 @@ use App\Form\EventKindType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Form\FormInterface;
 
 /**
@@ -29,9 +29,8 @@ class AdminEventKindController extends AbstractController
 
     /**
      * Lists all event kinds.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/', name: 'admin_event_kind_list', methods: ['GET'])]
     public function listAction()
     {
@@ -46,9 +45,8 @@ class AdminEventKindController extends AbstractController
 
     /**
      * Add new event kind.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/new', name: 'admin_event_kind_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
@@ -74,9 +72,8 @@ class AdminEventKindController extends AbstractController
 
     /**
      * Edit event kind.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/{id}/edit', name: 'admin_event_kind_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, EventKind $eventKind)
     {
@@ -103,9 +100,8 @@ class AdminEventKindController extends AbstractController
 
     /**
      * Delete event kind.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}', name: 'admin_event_kind_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, EventKind $eventKind)
     {

@@ -5,7 +5,7 @@ namespace App\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Membership;
 use App\Entity\TimeLog;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -39,9 +39,9 @@ class ApiTimeLogController extends AbstractApiController
      * Query: from, to (optional; "from" included, "to" excluded, a date alone
      * means the whole day, "to" included), type (optional; one or more types,
      * separated by commas), page and limit.
-     *
-     * @Security("is_granted('ROLE_USER_VIEWER') and is_granted('ROLE_API_TIME_LOGS_READ')")
      */
+    #[IsGranted('ROLE_USER_VIEWER')]
+    #[IsGranted('ROLE_API_TIME_LOGS_READ')]
     #[Route(path: '/memberships/{memberNumber}/time-logs', name: 'api_v1_membership_time_logs', methods: ['GET'], requirements: ['memberNumber' => '\d{1,10}'])]
     public function listAction(Request $request, int $memberNumber): JsonResponse
     {

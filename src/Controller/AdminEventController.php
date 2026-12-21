@@ -21,7 +21,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Response;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Symfony\Component\Form\FormInterface;
 use App\Entity\EventKind;
@@ -90,9 +90,8 @@ class AdminEventController extends AbstractController
 
     /**
      * Admin event home.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/', name: 'admin_event_index', methods: ['GET'])]
     public function indexAction(Request $request)
     {
@@ -111,9 +110,8 @@ class AdminEventController extends AbstractController
 
     /**
      * Admin event list.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/list', name: 'admin_event_list', methods: ['GET', 'POST'])]
     public function listAction(Request $request)
     {
@@ -157,9 +155,8 @@ class AdminEventController extends AbstractController
 
     /**
      * Event new.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/new', name: 'admin_event_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
@@ -187,9 +184,8 @@ class AdminEventController extends AbstractController
 
     /**
      * Event edit.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/{id}/edit', name: 'admin_event_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, Event $event)
     {
@@ -218,9 +214,8 @@ class AdminEventController extends AbstractController
 
     /**
      * Event delete.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}', name: 'admin_event_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, Event $event)
     {
@@ -241,9 +236,8 @@ class AdminEventController extends AbstractController
 
     /**
      * Lists all proxy.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/proxies', name: 'admin_proxies_list', methods: ['GET'])]
     public function listProxiesAction()
     {
@@ -260,9 +254,8 @@ class AdminEventController extends AbstractController
 
     /**
      * Lists all proxy for one event.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/{id}/proxies', name: 'admin_event_proxies_list', methods: ['GET'])]
     public function listEventProxiesAction(Event $event, Request $request)
     {
@@ -276,9 +269,8 @@ class AdminEventController extends AbstractController
 
     /**
      * Proxy edit.
-     *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}/proxies/{proxy}', name: 'admin_event_proxy_edit', methods: ['GET', 'POST'])]
     public function editEventProxyAction(Event $event, Proxy $proxy, Request $request, EventDispatcherInterface $event_dispatcher)
     {
@@ -375,9 +367,8 @@ class AdminEventController extends AbstractController
 
     /**
      * Proxy delete.
-     *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}/proxies/{proxy}', name: 'admin_event_proxy_delete', methods: ['DELETE'])]
     public function deleteEventProxyAction(Event $event, Proxy $proxy, Request $request)
     {
@@ -400,9 +391,8 @@ class AdminEventController extends AbstractController
      * Generate a printable list Signatures list.
      * Automatically remove the withdrawn members and if a registration_duration is defined,
      * the member with an expired registration.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/{id}/signatures/', name: 'admin_event_signatures', methods: ['GET', 'POST'])]
     public function signaturesListAction(Request $request, Event $event): Response
     {
@@ -441,9 +431,8 @@ class AdminEventController extends AbstractController
 
     /**
      * Event widget generator.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/widget_generator', name: 'admin_event_widget_generator', methods: ['GET', 'POST'])]
     public function widgetGeneratorAction(Request $request)
     {

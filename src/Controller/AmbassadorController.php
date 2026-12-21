@@ -12,7 +12,7 @@ use Doctrine\ORM\Tools\Pagination\Paginator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Form\FormInterface;
@@ -42,12 +42,11 @@ class AmbassadorController extends AbstractController
     /**
      * List all members without a registration.
      *
-     * @Security("is_granted('ROLE_USER_VIEWER')")
-     *
      * @param Request $request , searchuserformhelper $formhelper
      *
      * @return Response
      */
+    #[IsGranted('ROLE_USER_VIEWER')]
     #[Route(path: '/noregistration', name: 'ambassador_noregistration_list', methods: ['GET', 'POST'])]
     public function memberNoRegistrationAction(Request $request, SearchUserFormHelper $formHelper)
     {
@@ -94,12 +93,11 @@ class AmbassadorController extends AbstractController
     /**
      * List all members with a registration date older than one year.
      *
-     * @Security("is_granted('ROLE_USER_VIEWER')")
-     *
      * @param Request $request , searchuserformhelper $formhelper
      *
      * @return Response
      */
+    #[IsGranted('ROLE_USER_VIEWER')]
     #[Route(path: '/lateregistration', name: 'ambassador_lateregistration_list', methods: ['GET', 'POST'])]
     public function memberLateRegistrationAction(Request $request, SearchUserFormHelper $formHelper)
     {
@@ -156,12 +154,11 @@ class AmbassadorController extends AbstractController
     /**
      * List all members with negative shift time count.
      *
-     * @Security("is_granted('ROLE_USER_MANAGER')")
-     *
      * @param Request $request , searchuserformhelper $formhelper
      *
      * @return Response
      */
+    #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/shifttimelog', name: 'ambassador_shifttimelog_list', methods: ['GET', 'POST'])]
     public function memberShiftTimeLogAction(Request $request, SearchUserFormHelper $formHelper)
     {
@@ -250,12 +247,11 @@ class AmbassadorController extends AbstractController
      * List all beneficiaries "fixe" without periodposition
      * Useful for use_fly_and_fixed and fly_and_fixed_entity_flying == 'Beneficiary'.
      *
-     * @Security("is_granted('ROLE_USER_MANAGER')")
-     *
      * @param Request $request , searchuserformhelper $formhelper
      *
      * @return Response
      */
+    #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/beneficiary_fixe_without_periodposition', name: 'ambassador_beneficiary_fixe_without_periodposition_list', methods: ['GET', 'POST'])]
     public function beneficiaryFixeWithoutPeriodPosition(Request $request, SearchUserFormHelper $formHelper)
     {

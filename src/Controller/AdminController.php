@@ -21,13 +21,12 @@ use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Admin controller.
- *
- * @Security("is_granted('ROLE_ADMIN_PANEL')")
  */
+#[IsGranted('ROLE_ADMIN_PANEL')]
 #[Route(path: 'admin')]
 class AdminController extends AbstractController
 {
@@ -49,9 +48,8 @@ class AdminController extends AbstractController
 
     /**
      * Admin panel.
-     *
-     * @Security("is_granted('ROLE_ADMIN_PANEL')")
      */
+    #[IsGranted('ROLE_ADMIN_PANEL')]
     #[Route(path: '/', name: 'admin', methods: ['GET'])]
     public function indexAction(Request $request, SwipeCard $swipeCardHelper)
     {
@@ -66,9 +64,8 @@ class AdminController extends AbstractController
      * @param Request $request, SearchUserFormHelper $formHelper
      *
      * @return Response
-     *
-     * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/users', name: 'user_index', methods: ['GET', 'POST'])]
     public function usersAction(Request $request, SearchUserFormHelper $formHelper)
     {
@@ -176,9 +173,8 @@ class AdminController extends AbstractController
      * Lists all non-member users.
      *
      * @return Response
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/non_member_users', name: 'non_member_users_list', methods: ['GET'])]
     public function nonMemberUsersAction(Request $request)
     {
@@ -195,9 +191,8 @@ class AdminController extends AbstractController
      * Lists all users with ROLE_ADMIN.
      *
      * @return Response
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/admin_users', name: 'admin_users_list', methods: ['GET'])]
     public function adminUsersAction(Request $request)
     {
@@ -223,9 +218,8 @@ class AdminController extends AbstractController
      * Lists all roles.
      *
      * @return Response
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/roles', name: 'roles_list', methods: ['GET'])]
     public function rolesListAction(Request $request)
     {
@@ -254,9 +248,8 @@ class AdminController extends AbstractController
 
     /**
      * Import from CSV.
-     *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/importcsv', name: 'user_import_csv', methods: ['GET', 'POST'])]
     public function csvImportAction(Request $request, KernelInterface $kernel)
     {

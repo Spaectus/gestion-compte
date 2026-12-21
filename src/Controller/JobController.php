@@ -8,7 +8,7 @@ use App\Form\JobType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -70,9 +70,8 @@ class JobController extends AbstractController
 
     /**
      * Lists all jobs.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/', name: 'job_list', methods: ['GET', 'POST'])]
     public function listAction(Request $request)
     {
@@ -97,9 +96,8 @@ class JobController extends AbstractController
 
     /**
      * add new job.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/new', name: 'job_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
@@ -130,9 +128,8 @@ class JobController extends AbstractController
 
     /**
      * Edit job.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}/edit', name: 'job_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, Job $job)
     {
@@ -161,9 +158,8 @@ class JobController extends AbstractController
 
     /**
      * Delete job.
-     *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}', name: 'job_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, Job $job)
     {
@@ -183,9 +179,8 @@ class JobController extends AbstractController
 
     /**
      * Job shifts widget generator.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/widget_generator', name: 'job_widget_generator', methods: ['GET', 'POST'])]
     public function widgetGeneratorAction(Request $request)
     {

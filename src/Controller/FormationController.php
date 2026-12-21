@@ -8,14 +8,13 @@ use App\Form\FormationType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Form\FormInterface;
 
 /**
  * Formation controller.
- *
- * @Security("is_granted('ROLE_ADMIN')")
  */
+#[IsGranted('ROLE_ADMIN')]
 #[Route(path: 'admin/formations')]
 class FormationController extends AbstractController
 {
@@ -31,9 +30,8 @@ class FormationController extends AbstractController
 
     /**
      * Formations list.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/', name: 'formation_list', methods: ['GET'])]
     public function indexAction(Request $request)
     {
@@ -46,9 +44,8 @@ class FormationController extends AbstractController
 
     /**
      * Formation new.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/new', name: 'formation_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
@@ -79,9 +76,8 @@ class FormationController extends AbstractController
 
     /**
      * Formation edit.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}/edit', name: 'formation_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, Formation $formation)
     {
@@ -108,9 +104,8 @@ class FormationController extends AbstractController
 
     /**
      * Formation delete.
-     *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}', name: 'formation_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, Formation $formation)
     {

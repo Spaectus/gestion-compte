@@ -6,7 +6,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Shift;
 use App\Repository\ShiftRepository;
 use App\Service\ShiftBookingService;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -41,9 +41,9 @@ class ApiShiftController extends AbstractApiController
      * Query: from, to (required; a date alone means the whole day, "to"
      * included), status (all, free, booked), job and beneficiary (ids), page
      * and limit.
-     *
-     * @Security("is_granted('ROLE_SHIFT_MANAGER') and is_granted('ROLE_API_SHIFTS_READ')")
      */
+    #[IsGranted('ROLE_SHIFT_MANAGER')]
+    #[IsGranted('ROLE_API_SHIFTS_READ')]
     #[Route(path: '/shifts', name: 'api_v1_shifts', methods: ['GET'])]
     public function listAction(Request $request): JsonResponse
     {
@@ -94,9 +94,9 @@ class ApiShiftController extends AbstractApiController
 
     /**
      * One shift.
-     *
-     * @Security("is_granted('ROLE_SHIFT_MANAGER') and is_granted('ROLE_API_SHIFTS_READ')")
      */
+    #[IsGranted('ROLE_SHIFT_MANAGER')]
+    #[IsGranted('ROLE_API_SHIFTS_READ')]
     #[Route(path: '/shifts/{id}', name: 'api_v1_shift', methods: ['GET'], requirements: ['id' => '\d{1,10}'])]
     public function showAction(int $id): JsonResponse
     {
@@ -113,9 +113,9 @@ class ApiShiftController extends AbstractApiController
      *
      * Body: {"wasCarriedOut": true}. The time log follows, as when a manager
      * validates the shift in the application.
-     *
-     * @Security("is_granted('ROLE_SHIFT_MANAGER') and is_granted('ROLE_API_SHIFTS_WRITE')")
      */
+    #[IsGranted('ROLE_SHIFT_MANAGER')]
+    #[IsGranted('ROLE_API_SHIFTS_WRITE')]
     #[Route(path: '/shifts/{id}/validate', name: 'api_v1_shift_validate', methods: ['POST'], requirements: ['id' => '\d{1,10}'])]
     public function validateAction(int $id, Request $request, ShiftBookingService $bookingService): JsonResponse
     {

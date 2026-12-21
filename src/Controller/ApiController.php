@@ -7,7 +7,7 @@ use App\Service\GravatarService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * User controller.
@@ -35,9 +35,7 @@ class ApiController extends AbstractController
 
     }
 
-    /**
-     * @Security("is_granted('ROLE_OAUTH_LOGIN')")
-     */
+    #[IsGranted('ROLE_OAUTH_LOGIN')]
     #[Route(path: '/swipe/in', name: 'api_swipe_in', methods: ['POST'])]
     public function swipeInAction()
     {
@@ -46,9 +44,7 @@ class ApiController extends AbstractController
         ]);
     }
 
-    /**
-     * @Security("is_granted('ROLE_OAUTH_LOGIN')")
-     */
+    #[IsGranted('ROLE_OAUTH_LOGIN')]
     #[Route(path: '/oauth/user', name: 'api_user', methods: ['GET'])]
     public function userAction()
     {
@@ -66,9 +62,7 @@ class ApiController extends AbstractController
         ]]);
     }
 
-    /**
-     * @Security("is_granted('ROLE_OAUTH_LOGIN')")
-     */
+    #[IsGranted('ROLE_OAUTH_LOGIN')]
     #[Route(path: '/oauth/nextcloud_user', name: 'api_nextcloud_user', methods: ['GET'])]
     public function nextcloudUserAction()
     {

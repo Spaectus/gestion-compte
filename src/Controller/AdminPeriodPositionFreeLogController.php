@@ -7,7 +7,7 @@ use App\Entity\PeriodPositionFreeLog;
 use App\Form\AutocompleteBeneficiaryType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
@@ -81,9 +81,8 @@ class AdminPeriodPositionFreeLogController extends AbstractController
 
     /**
      * Lists all PeriodPositionFreeLog entities.
-     *
-     * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/', name: 'admin_periodpositionfreelog_index', methods: ['GET', 'POST'])]
     public function listAction(Request $request)
     {

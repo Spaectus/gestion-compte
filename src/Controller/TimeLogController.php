@@ -11,7 +11,7 @@ use App\Service\TimeLogService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
@@ -39,9 +39,8 @@ class TimeLogController extends AbstractController
 
     /**
      * Create a new log.
-     *
-     * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/{id}/new', name: 'timelog_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request, Membership $member, TimeLogService $time_log_service)
     {
@@ -79,12 +78,11 @@ class TimeLogController extends AbstractController
     /**
      * Delete time log.
      *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
-     *
      * @param mixed $timelog_id
      *
      * @return RedirectResponse
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}/timelog_delete/{timelog_id}', name: 'member_timelog_delete', methods: ['DELETE'])]
     public function timelogDeleteAction(Membership $member, $timelog_id)
     {

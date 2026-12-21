@@ -34,7 +34,7 @@ use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Attribute\Route;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\Beneficiary;
 use Symfony\Component\Form\Form;
 
@@ -88,9 +88,7 @@ class ShiftController extends AbstractController
         $this->time_log_saving_shift_free_allow_only_if_enough_saving = $time_log_saving_shift_free_allow_only_if_enough_saving;
     }
 
-    /**
-     * @Security("is_granted('ROLE_SHIFT_MANAGER')")
-     */
+    #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/new', name: 'shift_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request, ShiftService $shift_service)
     {
@@ -164,9 +162,8 @@ class ShiftController extends AbstractController
 
     /**
      * Book a shift.
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/{id}/book', name: 'shift_book', methods: ['POST'])]
     public function bookShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher, ShiftBookingService $booking_service): Response
     {
@@ -201,9 +198,8 @@ class ShiftController extends AbstractController
 
     /**
      * Book a shift (admin side).
-     *
-     * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/{id}/book_admin', name: 'shift_book_admin', methods: ['GET', 'POST'])]
     public function bookShiftAdminAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher, BeneficiaryService $beneficiary_service, ShiftBookingService $booking_service)
     {
@@ -276,9 +272,8 @@ class ShiftController extends AbstractController
 
     /**
      * Free a shift.
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/{id}/free', name: 'shift_free', methods: ['POST'])]
     public function freeShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher)
     {
@@ -327,9 +322,8 @@ class ShiftController extends AbstractController
 
     /**
      * Free a shift (admin side).
-     *
-     * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/{id}/free_admin', name: 'shift_free_admin', methods: ['POST'])]
     public function freeShiftAdminAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher)
     {
@@ -417,9 +411,8 @@ class ShiftController extends AbstractController
 
     /**
      * validate / invalidate a shift.
-     *
-     * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/{id}/validate_admin', name: 'shift_validate_admin', methods: ['POST'])]
     public function validateShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher, ShiftBookingService $booking_service)
     {
@@ -560,9 +553,8 @@ class ShiftController extends AbstractController
 
     /**
      * delete a shift.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}', name: 'shift_delete', methods: ['DELETE'])]
     public function deleteShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher)
     {

@@ -9,7 +9,7 @@ use App\Form\RegistrationType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Form\FormInterface;
 
 /**
@@ -30,9 +30,8 @@ class RegistrationsController extends AbstractController
 
     /**
      * Registrations list.
-     *
-     * @Security("is_granted('ROLE_FINANCE_MANAGER')")
      */
+    #[IsGranted('ROLE_FINANCE_MANAGER')]
     #[Route(path: '/', name: 'registrations', methods: ['GET', 'POST'])]
     public function registrationsAction(Request $request)
     {
@@ -172,9 +171,8 @@ WHERE date >= :from ' . (($to) ? 'AND date <= :to' : '') . ';');
 
     /**
      * edit registration.
-     *
-     * @Security("is_granted('ROLE_FINANCE_MANAGER')")
      */
+    #[IsGranted('ROLE_FINANCE_MANAGER')]
     #[Route(path: '/{id}/edit', name: 'registration_edit', methods: ['GET', 'POST'])]
     public function editRegistrationAction(Request $request, Registration $registration)
     {
@@ -194,9 +192,8 @@ WHERE date >= :from ' . (($to) ? 'AND date <= :to' : '') . ';');
 
     /**
      * remove registration.
-     *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}/remove', name: 'registration_remove', methods: ['DELETE'])]
     public function removeRegistrationAction(Request $request, Registration $registration)
     {

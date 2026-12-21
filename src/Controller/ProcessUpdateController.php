@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Form\FormInterface;
 
 /**
@@ -33,9 +33,8 @@ class ProcessUpdateController extends AbstractController
 
     /**
      * Lists all process updates.
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/', name: 'process_update_list', methods: ['GET'])]
     public function listAction(Request $request)
     {
@@ -71,9 +70,8 @@ class ProcessUpdateController extends AbstractController
 
     /**
      * @return JsonResponse|Response
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/count_unread', name: 'process_update_count_unread', methods: ['POST'])]
     public function countUnreadAction(Request $request)
     {
@@ -91,9 +89,8 @@ class ProcessUpdateController extends AbstractController
 
     /**
      * Create a process update.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/new', name: 'process_update_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
@@ -122,9 +119,8 @@ class ProcessUpdateController extends AbstractController
 
     /**
      * Edit a process update.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/{id}/edit', name: 'process_update_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, ProcessUpdate $processUpdate)
     {

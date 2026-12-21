@@ -11,7 +11,7 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Email template controller.
@@ -31,9 +31,8 @@ class EmailTemplateController extends AbstractController
 
     /**
      * Lists all email templates.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/', name: 'email_template_list', methods: ['GET'])]
     public function listAction(Request $request, EditableText $editableText)
     {
@@ -53,9 +52,8 @@ class EmailTemplateController extends AbstractController
 
     /**
      * Create an email template.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/new', name: 'email_template_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request, EditableText $editableText)
     {
@@ -84,9 +82,8 @@ class EmailTemplateController extends AbstractController
 
     /**
      * Edit an email template.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/{id}/edit', name: 'email_template_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, EmailTemplate $emailTemplate, EditableText $editableText)
     {

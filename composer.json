@@ -38,7 +38,6 @@
         "michelf/php-markdown": "^1.9",
         "nesbot/carbon": "^3.16",
         "picqer/php-barcode-generator": "^2.4",
-        "sensio/framework-extra-bundle": "^6.0",
         "spipu/html2pdf": "^5.2.5",
         "stevenmaguire/oauth2-keycloak": "^5.1 || ^6.0",
         "symfony/asset": "6.4.*",

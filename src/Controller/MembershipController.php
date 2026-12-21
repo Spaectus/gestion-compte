@@ -40,7 +40,7 @@ use Symfony\Component\Form\Form;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Form\FormInterface;
@@ -385,10 +385,9 @@ class MembershipController extends AbstractController
     /**
      * Displays a form to edit an existing member entity.
      *
-     * @Security("is_granted('ROLE_USER_VIEWER')")
-     *
      * @return RedirectResponse|Response
      */
+    #[IsGranted('ROLE_USER_VIEWER')]
     #[Route(path: '/edit', name: 'member_edit_firewall', methods: ['GET', 'POST'])]
     public function editFirewallAction(Request $request)
     {
@@ -511,10 +510,9 @@ class MembershipController extends AbstractController
     /**
      * Change flying status member.
      *
-     * @Security("is_granted('ROLE_USER_MANAGER')")
-     *
      * @return RedirectResponse
      */
+    #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/{id}/flying', name: 'member_flying', methods: ['POST'])]
     public function flyingAction(Request $request, Membership $member)
     {
@@ -656,10 +654,9 @@ class MembershipController extends AbstractController
     /**
      * Close/Re-open member.
      *
-     * @Security("is_granted('ROLE_USER_MANAGER')")
-     *
      * @return RedirectResponse
      */
+    #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/{id}/withdrawn', name: 'member_withdrawn', methods: ['POST'])]
     public function withdrawnAction(Request $request, Membership $member)
     {
@@ -705,10 +702,9 @@ class MembershipController extends AbstractController
     /**
      * Delete member.
      *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
-     *
      * @return RedirectResponse
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}', name: 'member_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, Membership $member, BeneficiaryRemovalChecker $removalChecker)
     {
@@ -968,9 +964,8 @@ class MembershipController extends AbstractController
 
     /**
      * Join two members.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/join', name: 'member_join', methods: ['GET', 'POST'])]
     public function joinAction(Request $request)
     {
@@ -1019,9 +1014,8 @@ class MembershipController extends AbstractController
 
     /**
      * Office tools: membership creation & management.
-     *
-     * @Security("is_granted('ROLE_USER_VIEWER')")
      */
+    #[IsGranted('ROLE_USER_VIEWER')]
     #[Route(path: '/office_tools', name: 'user_office_tools', methods: ['GET', 'POST'])]
     public function officeToolsAction(Request $request)
     {
@@ -1078,9 +1072,8 @@ class MembershipController extends AbstractController
 
     /**
      * Export all emails of members (including beneficiary).
-     *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/emails_csv', name: 'admin_emails_csv', methods: ['GET'])]
     public function exportEmails(Request $request, MailerService $mailer_service)
     {

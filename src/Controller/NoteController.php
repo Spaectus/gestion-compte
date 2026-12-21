@@ -11,7 +11,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Form\FormInterface;
 
 /**
@@ -49,9 +49,8 @@ class NoteController extends AbstractController
 
     /**
      * reply to a note.
-     *
-     * @Security("is_granted('ROLE_USER_VIEWER')")
      */
+    #[IsGranted('ROLE_USER_VIEWER')]
     #[Route(path: '/note/{id}/reply', name: 'note_reply', methods: ['POST'])]
     public function noteReplyAction(Request $request, Note $note)
     {

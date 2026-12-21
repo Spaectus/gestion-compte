@@ -8,7 +8,7 @@ use App\Entity\Event;
 use App\Entity\Proxy;
 use App\Event\EventProxyCreatedEvent;
 use App\Form\ProxyType;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -71,9 +71,8 @@ class EventController extends AbstractController
 
     /**
      * Event home.
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/', name: 'event_index', methods: ['GET'])]
     public function indexAction(Request $request)
     {
@@ -105,9 +104,8 @@ class EventController extends AbstractController
 
     /**
      * Proxy new.
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/{id}/proxy/give', name: 'event_proxy_give', methods: ['GET', 'POST'])]
     public function giveProxyAction(Event $event, Request $request, EventDispatcherInterface $event_dispatcher)
     {
@@ -290,9 +288,8 @@ class EventController extends AbstractController
      * - and if a registration_duration is defined, the members with an expired registration.
      *
      * Goes with the Twig template views/beneficiary/find_member_number.html.twig
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/{id}/proxy/find_beneficiary', name: 'event_proxy_find_beneficiary', methods: ['POST'])]
     public function findBeneficiaryAction(Event $event, Request $request)
     {
@@ -371,9 +368,8 @@ class EventController extends AbstractController
 
     /**
      * Proxy remove.
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/{id}/proxy/{proxy}/remove', name: 'event_proxy_lite_delete', methods: ['GET'])]
     public function deleteProxyLiteAction(Event $event, Proxy $proxy, Request $request)
     {
@@ -392,9 +388,8 @@ class EventController extends AbstractController
 
     /**
      * Proxy take.
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/{id}/proxy/take', name: 'event_proxy_take', methods: ['GET', 'POST'])]
     public function acceptProxyAction(Event $event, Request $request, EventDispatcherInterface $event_dispatcher)
     {

@@ -7,7 +7,7 @@ use App\Entity\ShiftExemption;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Form\Form;
 
 /**
@@ -28,9 +28,8 @@ class AdminShiftExemptionController extends AbstractController
 
     /**
      * Lists all shiftExemption entities.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/', name: 'admin_shiftexemption_index', methods: ['GET'])]
     public function indexAction(Request $request)
     {
@@ -45,9 +44,8 @@ class AdminShiftExemptionController extends AbstractController
 
     /**
      * Creates a new shiftExemption entity.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/new', name: 'admin_shiftexemption_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
@@ -74,9 +72,8 @@ class AdminShiftExemptionController extends AbstractController
 
     /**
      * Displays a form to edit an existing shiftExemption entity.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}/edit', name: 'admin_shiftexemption_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, ShiftExemption $shiftExemption)
     {
@@ -102,9 +99,8 @@ class AdminShiftExemptionController extends AbstractController
 
     /**
      * Deletes a shiftExemption entity.
-     *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}', name: 'admin_shiftexemption_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, ShiftExemption $shiftExemption)
     {

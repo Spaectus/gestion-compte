@@ -10,7 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Form\Form;
 use Symfony\Component\HttpFoundation\Request;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
 use Symfony\Component\Form\FormInterface;
 
@@ -37,9 +37,8 @@ class ServiceController extends AbstractController
 
     /**
      * Lists all services.
-     *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/', name: 'service_list', methods: ['GET'])]
     public function listAction(Request $request)
     {
@@ -54,9 +53,8 @@ class ServiceController extends AbstractController
 
     /**
      * Lists all services (header navlist).
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/navlist', name: 'service_navlist', methods: ['GET'])]
     public function navlistAction()
     {
@@ -70,9 +68,8 @@ class ServiceController extends AbstractController
 
     /**
      * add new services.
-     *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/new', name: 'service_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
@@ -103,9 +100,8 @@ class ServiceController extends AbstractController
 
     /**
      * edit service.
-     *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}/edit', name: 'service_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, Service $service)
     {
@@ -135,9 +131,8 @@ class ServiceController extends AbstractController
 
     /**
      * delete service.
-     *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}', name: 'service_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, Service $service)
     {

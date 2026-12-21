@@ -13,7 +13,7 @@ use App\Twig\EditableText;
 use App\Twig\EditableTextException;
 use App\Twig\Extension\AppExtension;
 use Psr\Http\Client\ClientExceptionInterface;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -169,10 +169,9 @@ class DefaultController extends AbstractController
     }
 
     /**
-     * @Security("is_granted('IS_AUTHENTICATED_REMEMBERED', user)")
-     *
      * @return RedirectResponse|Response
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     #[Route(path: '/schedule', name: 'schedule', methods: ['GET', 'POST'])]
     public function scheduleAction(ShiftService $shift_service)
     {

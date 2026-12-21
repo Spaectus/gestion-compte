@@ -5,7 +5,7 @@ namespace App\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\EmailLog;
 use Doctrine\ORM\Tools\Pagination\Paginator;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
@@ -37,9 +37,8 @@ class EmailLogController extends AbstractController
 
     /**
      * Lists the sent mails, newest first.
-     *
-     * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/', name: 'admin_email_log_index', methods: ['GET', 'POST'])]
     public function indexAction(Request $request): Response
     {
@@ -81,9 +80,8 @@ class EmailLogController extends AbstractController
 
     /**
      * The mails sent together (one per recipient of a group).
-     *
-     * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/groupe/{batchId}', name: 'admin_email_log_batch', methods: ['GET'])]
     public function batchAction(Request $request, string $batchId): Response
     {
@@ -113,9 +111,8 @@ class EmailLogController extends AbstractController
 
     /**
      * Details of a sent mail.
-     *
-     * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/{id}', name: 'admin_email_log_show', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function showAction(EmailLog $emailLog): Response
     {

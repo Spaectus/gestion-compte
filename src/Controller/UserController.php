@@ -24,7 +24,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * User controller.
@@ -143,9 +143,8 @@ class UserController extends AbstractController
 
     /**
      * Creates a new user entity.
-     *
-     * @Security("is_granted('ROLE_USER_VIEWER')")
      */
+    #[IsGranted('ROLE_USER_VIEWER')]
     #[Route(path: '/quick_new', name: 'user_quick_new', methods: ['GET', 'POST'])]
     public function quickNewAction(Request $request, MailerInterface $mailer, EventDispatcherInterface $event_dispatcher)
     {
@@ -177,12 +176,11 @@ class UserController extends AbstractController
     /**
      * remove role of user.
      *
-     * @Security("is_granted('ROLE_ADMIN')")
-     *
      * @param mixed $role
      *
      * @return RedirectResponse
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}/removeRole/{role}', name: 'user_remove_role', methods: ['POST'])]
     public function removeRoleAction(Request $request, User $user, $role)
     {
@@ -220,12 +218,11 @@ class UserController extends AbstractController
     /**
      * add role of user.
      *
-     * @Security("is_granted('ROLE_ADMIN')")
-     *
      * @param mixed $role
      *
      * @return RedirectResponse
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}/addRole/{role}', name: 'user_add_role', methods: ['POST'])]
     public function addRoleAction(Request $request, User $user, $role)
     {
@@ -262,9 +259,8 @@ class UserController extends AbstractController
 
     /**
      * self_register.
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/self_register', name: 'user_self_register', methods: ['GET'])]
     public function selfRegistrationAction(MembershipService $membership_service)
     {
@@ -315,10 +311,9 @@ class UserController extends AbstractController
     /**
      * Deletes a user entity.
      *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
-     *
      * @return RedirectResponse
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}/delete', name: 'user_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, User $user)
     {
@@ -339,9 +334,8 @@ class UserController extends AbstractController
 
     /**
      * List all unconfirmed users.
-     *
-     * @Security("is_granted('ROLE_USER_VIEWER')")
      */
+    #[IsGranted('ROLE_USER_VIEWER')]
     #[Route(path: '/pre_users', name: 'pre_user_index', methods: ['GET'])]
     public function preUsersAction()
     {
@@ -358,9 +352,8 @@ class UserController extends AbstractController
 
     /**
      * Recall unconfirmed user.
-     *
-     * @Security("is_granted('ROLE_USER_VIEWER')")
      */
+    #[IsGranted('ROLE_USER_VIEWER')]
     #[Route(path: '/pre_users/{id}/recall', name: 'pre_user_recall', methods: ['GET'])]
     public function quickNewRecallAction(Request $request, AnonymousBeneficiary $anonymousBeneficiary, EventDispatcherInterface $event_dispatcher)
     {
@@ -380,9 +373,8 @@ class UserController extends AbstractController
 
     /**
      * Delete unconfirmed user.
-     *
-     * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/pre_users/{id}/delete', name: 'pre_user_delete', methods: ['GET'])]
     public function preUsersDeleteAction(AnonymousBeneficiary $anonymousBeneficiary, SessionInterface $session)
     {

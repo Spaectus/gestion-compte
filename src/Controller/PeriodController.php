@@ -8,7 +8,7 @@ use App\Service\PeriodFormHelper;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Period Controller ("semaine type" anonyme).
@@ -28,9 +28,8 @@ class PeriodController extends AbstractController
 
     /**
      * Display all the period (available and reserved) anonymized.
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/', name: 'period_index', methods: ['GET', 'POST'])]
     public function indexAction(Request $request, PeriodFormHelper $formHelper)
     {

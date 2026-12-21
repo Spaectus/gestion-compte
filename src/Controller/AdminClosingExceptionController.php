@@ -11,7 +11,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\HttpFoundation\Request;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Form\FormInterface;
 
 /**
@@ -32,9 +32,8 @@ class AdminClosingExceptionController extends AbstractController
 
     /**
      * Admin closing exception home.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/', name: 'admin_closingexception_index', methods: ['GET'])]
     public function indexAction(Request $request)
     {
@@ -61,9 +60,8 @@ class AdminClosingExceptionController extends AbstractController
 
     /**
      * Admin closing exception list.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/list', name: 'admin_closingexception_list', methods: ['GET'])]
     public function listAction(Request $request)
     {
@@ -86,9 +84,8 @@ class AdminClosingExceptionController extends AbstractController
 
     /**
      * Add new closing exception.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/new', name: 'admin_closingexception_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
@@ -118,9 +115,8 @@ class AdminClosingExceptionController extends AbstractController
 
     /**
      * Closing exception delete.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}', name: 'admin_closingexception_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, ClosingException $closingException)
     {
@@ -141,9 +137,8 @@ class AdminClosingExceptionController extends AbstractController
 
     /**
      * Closing exception widget generator.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/widget_generator', name: 'admin_closingexception_widget_generator', methods: ['GET', 'POST'])]
     public function widgetGeneratorAction(Request $request)
     {

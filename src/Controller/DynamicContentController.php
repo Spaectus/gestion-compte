@@ -9,7 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Dynamic content controller.
@@ -29,9 +29,8 @@ class DynamicContentController extends AbstractController
 
     /**
      * Lists all dynamic contents.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/', name: 'dynamic_content_list', methods: ['GET'])]
     public function listAction(Request $request, EditableText $editableText)
     {
@@ -57,9 +56,8 @@ class DynamicContentController extends AbstractController
 
     /**
      * Edit a dynamic content.
-     *
-     * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/{id}/edit', name: 'dynamic_content_edit', methods: ['GET', 'POST'])]
     public function dynamicContentEditAction(Request $request, DynamicContent $dynamicContent, EditableText $editableText)
     {

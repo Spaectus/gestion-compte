@@ -17,7 +17,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Http\Event\InteractiveLoginEvent;
@@ -91,9 +91,8 @@ class SwipeCardController extends AbstractController
 
     /**
      * activate (pair) Swipe Card.
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/activate', name: 'activate_swipe', methods: ['POST'])]
     public function activateSwipeCardAction(Request $request)
     {
@@ -175,9 +174,8 @@ class SwipeCardController extends AbstractController
 
     /**
      * enable existing Swipe Card.
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/enable', name: 'enable_swipe', methods: ['POST'])]
     public function enableSwipeCardAction(Request $request)
     {
@@ -231,9 +229,8 @@ class SwipeCardController extends AbstractController
 
     /**
      * disable Swipe Card.
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/disable', name: 'disable_swipe', methods: ['POST'])]
     public function disableSwipeCardAction(Request $request)
     {
@@ -278,9 +275,8 @@ class SwipeCardController extends AbstractController
 
     /**
      * remove Swipe Card.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/delete', name: 'delete_swipe', methods: ['POST'])]
     public function deleteAction(Request $request)
     {
@@ -313,9 +309,8 @@ class SwipeCardController extends AbstractController
      * show Swipe Card.
      *
      * @return Response A Response instance
-     *
-     * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/{id}/show', name: 'swipe_show', methods: ['GET'])]
     public function showAction(SwipeCardEntity $card)
     {
@@ -330,9 +325,8 @@ class SwipeCardController extends AbstractController
      * @param string $code
      *
      * @return Response A Response instance
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/{code}/qr.png', name: 'swipe_qr', methods: ['GET'])]
     public function qrAction(Request $request, $code)
     {
@@ -363,9 +357,8 @@ class SwipeCardController extends AbstractController
      * @param string $code
      *
      * @return Response A Response instance
-     *
-     * @Security("is_granted('ROLE_USER')")
      */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/{code}/br.png', name: 'swipe_br', methods: ['GET'])]
     public function brAction(Request $request, $code)
     {

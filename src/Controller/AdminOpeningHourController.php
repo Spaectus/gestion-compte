@@ -12,7 +12,7 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\HttpFoundation\Request;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\OpeningHourKind;
 use Symfony\Component\Form\FormInterface;
 
@@ -34,9 +34,8 @@ class AdminOpeningHourController extends AbstractController
 
     /**
      * List all opening hours.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/', name: 'admin_openinghour_index', methods: ['GET'])]
     public function indexAction(Request $request)
     {
@@ -53,9 +52,8 @@ class AdminOpeningHourController extends AbstractController
 
     /**
      * Add new opening hour.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/new', name: 'admin_openinghour_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
@@ -87,9 +85,8 @@ class AdminOpeningHourController extends AbstractController
 
     /**
      * Edit opening hour.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/edit/{id}', name: 'admin_openinghour_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, OpeningHour $openingHour)
     {
@@ -127,9 +124,8 @@ class AdminOpeningHourController extends AbstractController
 
     /**
      * Delete opening hour.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}', name: 'admin_openinghour_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, OpeningHour $openingHour)
     {
@@ -152,9 +148,8 @@ class AdminOpeningHourController extends AbstractController
 
     /**
      * Opening hours widget generator.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/widget_generator', name: 'admin_openinghour_widget_generator', methods: ['GET', 'POST'])]
     public function widgetGeneratorAction(Request $request)
     {

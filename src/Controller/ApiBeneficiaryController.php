@@ -5,7 +5,7 @@ namespace App\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Beneficiary;
 use App\Repository\BeneficiaryRepository;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -35,9 +35,9 @@ class ApiBeneficiaryController extends AbstractApiController
      * The beneficiaries of the memberships that are not withdrawn who match
      * the "search" query: each word must begin the first name, the last name
      * or the member number.
-     *
-     * @Security("is_granted('ROLE_USER_VIEWER') and is_granted('ROLE_API_BENEFICIARIES_READ')")
      */
+    #[IsGranted('ROLE_USER_VIEWER')]
+    #[IsGranted('ROLE_API_BENEFICIARIES_READ')]
     #[Route(path: '/beneficiaries', name: 'api_v1_beneficiaries', methods: ['GET'])]
     public function searchAction(Request $request): JsonResponse
     {
@@ -75,9 +75,9 @@ class ApiBeneficiaryController extends AbstractApiController
      * The unknown ids are left out.
      *
      * Query: ids, comma separated (at most MAX_CONTACT_IDS).
-     *
-     * @Security("is_granted('ROLE_USER_VIEWER') and is_granted('ROLE_API_BENEFICIARIES_READ')")
      */
+    #[IsGranted('ROLE_USER_VIEWER')]
+    #[IsGranted('ROLE_API_BENEFICIARIES_READ')]
     #[Route(path: '/beneficiaries/contacts', name: 'api_v1_beneficiaries_contacts', methods: ['GET'])]
     public function contactsAction(Request $request): JsonResponse
     {

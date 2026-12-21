@@ -3,7 +3,7 @@
 namespace App\Controller;
 
 use App\Service\MembershipService;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -26,9 +26,9 @@ class ApiConfigController extends AbstractApiController
      * - cycleDays: the number of days of a cycle
      * - dueDurationByCycle: the minutes due by cycle
      * - minShiftDuration: the minutes of the shortest shift
-     *
-     * @Security("is_granted('ROLE_USER') and is_granted('ROLE_API_CONFIG_READ')")
      */
+    #[IsGranted('ROLE_USER')]
+    #[IsGranted('ROLE_API_CONFIG_READ')]
     #[Route(path: '/config/cycle', name: 'api_v1_config_cycle', methods: ['GET'])]
     public function cycleAction(MembershipService $membershipService): JsonResponse
     {

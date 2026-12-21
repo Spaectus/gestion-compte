@@ -17,7 +17,7 @@ use App\Twig\EditableText;
 use App\Twig\EditableTextException;
 use Michelf\Markdown;
 use Psr\Log\LoggerInterface;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -33,9 +33,8 @@ use App\Entity\EmailTemplate;
 
 /**
  * Email controller.
- *
- * @Security("is_granted('ROLE_USER_MANAGER')")
  */
+#[IsGranted('ROLE_USER_MANAGER')]
 #[Route(path: 'admin/mail')]
 class MailController extends AbstractController
 {

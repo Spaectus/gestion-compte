@@ -12,7 +12,7 @@ use App\Form\ClientType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Form\FormInterface;
 
 /**
@@ -42,9 +42,8 @@ class ClientController extends AbstractController
 
     /**
      * Lists all clients.
-     *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/', name: 'client_list', methods: ['GET'])]
     public function listAction()
     {
@@ -55,9 +54,8 @@ class ClientController extends AbstractController
 
     /**
      * Add new Client //todo put this auto in service création.
-     *
-     * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/new', name: 'client_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
@@ -93,9 +91,8 @@ class ClientController extends AbstractController
 
     /**
      * edit client.
-     *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}/edit', name: 'client_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, Client $client)
     {
@@ -143,9 +140,8 @@ class ClientController extends AbstractController
 
     /**
      * delete client.
-     *
-     * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}', name: 'client_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, Client $client)
     {

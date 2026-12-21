@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Routing\Attribute\Route;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use App\Entity\ShiftExemption;
 
@@ -82,9 +82,8 @@ class AdminMembershipShiftExemptionController extends AbstractController
 
     /**
      * Lists all membershipShiftExemption entities.
-     *
-     * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/', name: 'admin_membershipshiftexemption_index', methods: ['GET', 'POST'])]
     public function indexAction(Request $request)
     {
@@ -133,9 +132,8 @@ class AdminMembershipShiftExemptionController extends AbstractController
 
     /**
      * Creates a new membershipShiftExemption entity.
-     *
-     * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/new', name: 'admin_membershipshiftexemption_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request, MembershipService $membership_service)
     {
@@ -171,9 +169,8 @@ class AdminMembershipShiftExemptionController extends AbstractController
 
     /**
      * Displays a form to edit an existing membershipShiftExemption entity.
-     *
-     * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/{id}/edit', name: 'admin_membershipshiftexemption_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, MembershipShiftExemption $membershipShiftExemption, MembershipService $membership_service)
     {
@@ -202,9 +199,8 @@ class AdminMembershipShiftExemptionController extends AbstractController
 
     /**
      * Deletes a membershipShiftExemption entity.
-     *
-     * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/{id}', name: 'admin_membershipshiftexemption_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, MembershipShiftExemption $membershipShiftExemption)
     {

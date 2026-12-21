@@ -7,7 +7,7 @@ use App\Entity\TimeLog;
 use App\Repository\MembershipRepository;
 use App\Service\MembershipService;
 use Doctrine\ORM\EntityManagerInterface;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -38,9 +38,9 @@ class ApiMembershipController extends AbstractApiController
      *
      * Query: status (active, the default: not withdrawn; withdrawn; frozen:
      * not withdrawn and frozen; all), page and limit.
-     *
-     * @Security("is_granted('ROLE_USER_VIEWER') and is_granted('ROLE_API_MEMBERSHIPS_READ')")
      */
+    #[IsGranted('ROLE_USER_VIEWER')]
+    #[IsGranted('ROLE_API_MEMBERSHIPS_READ')]
     #[Route(path: '/memberships', name: 'api_v1_memberships', methods: ['GET'])]
     public function listAction(Request $request): JsonResponse
     {
@@ -85,9 +85,9 @@ class ApiMembershipController extends AbstractApiController
      *    of those still to come ("plannedMinutes") in the current cycle.
      *
      * Query: page and limit.
-     *
-     * @Security("is_granted('ROLE_USER_VIEWER') and is_granted('ROLE_API_MEMBERSHIPS_READ')")
      */
+    #[IsGranted('ROLE_USER_VIEWER')]
+    #[IsGranted('ROLE_API_MEMBERSHIPS_READ')]
     #[Route(path: '/memberships/participation', name: 'api_v1_memberships_participation', methods: ['GET'])]
     public function participationAction(Request $request, MembershipService $membershipService): JsonResponse
     {
@@ -200,9 +200,9 @@ class ApiMembershipController extends AbstractApiController
      *
      * The cycles are null when they cannot be told: the cycles of a
      * membership that begin at its first shift date, before it has one.
-     *
-     * @Security("is_granted('ROLE_USER_VIEWER') and is_granted('ROLE_API_MEMBERSHIPS_READ')")
      */
+    #[IsGranted('ROLE_USER_VIEWER')]
+    #[IsGranted('ROLE_API_MEMBERSHIPS_READ')]
     #[Route(path: '/memberships/{memberNumber}', name: 'api_v1_membership', methods: ['GET'], requirements: ['memberNumber' => '\d{1,10}'])]
     public function showAction(int $memberNumber, MembershipService $membershipService): JsonResponse
     {
