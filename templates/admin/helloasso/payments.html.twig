@@ -37,7 +37,7 @@
                     <td>{{ payment.email }}</td>
                     <td>
                         {% if payment.registration and payment.registration.membership %}
-                            {{ payment.registration.membership.beneficiaries | map(b => "<a href=\'#{path('member_show',{'member_number': b.membership.memberNumber})}\'>#{b}</a>") | join('<br/>') | raw }}</td>
+                            {{ payment.registration.membership.beneficiaries | map(b => "<a href='#{path('member_show',{'member_number': b.membership.memberNumber})}'>#{b}</a>") | join('<br/>') | raw }}</td>
                         {% endif %}
                     </td>
                     <td>
