@@ -27,7 +27,7 @@ class LoginPageCacheSubscriber implements EventSubscriberInterface
 
     public function onKernelResponse(ResponseEvent $event): void
     {
-        if (!$event->isMasterRequest()) {
+        if (!$event->isMainRequest()) {
             return;
         }
         if ($event->getRequest()->attributes->get('_route') !== self::LOGIN_ROUTE) {

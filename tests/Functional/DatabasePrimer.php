@@ -7,6 +7,7 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
  * Base class for tests that need a known database state.
@@ -36,10 +37,7 @@ class DatabasePrimer extends WebTestCase
      * connection shared by all kernels (DAMA), so what was persisted stays
      * visible to the new kernel.
      *
-     * @param array $options
-     * @param array $server
-     *
-     * @return \Symfony\Bundle\FrameworkBundle\KernelBrowser
+     * @return KernelBrowser
      */
     protected static function createClient(array $options = [], array $server = [])
     {

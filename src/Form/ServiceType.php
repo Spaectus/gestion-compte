@@ -45,7 +45,7 @@ class ServiceType extends AbstractType
             $form->add('logoFile', VichImageType::class, [
                 'required' => false,
                 'allow_delete' => true,
-                'download_link' => true,
+                'download_uri' => true,
             ]);
             $form->add('public', CheckboxType::class, [
                 'required' => false,

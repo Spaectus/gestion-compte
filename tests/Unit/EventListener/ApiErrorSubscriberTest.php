@@ -97,7 +97,7 @@ class ApiErrorSubscriberTest extends TestCase
         $event = new ExceptionEvent(
             $this->createMock(HttpKernelInterface::class),
             Request::create($path),
-            HttpKernelInterface::MASTER_REQUEST,
+            HttpKernelInterface::MAIN_REQUEST,
             $exception
         );
 

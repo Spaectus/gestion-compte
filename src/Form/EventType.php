@@ -78,7 +78,7 @@ class EventType extends AbstractType
                 ->add('imgFile', VichImageType::class, [
                     'required' => false,
                     'allow_delete' => true,
-                    'download_link' => true,
+                    'download_uri' => true,
                 ])
                 ->add('displayed_home', CheckboxType::class, [
                     'required' => false,
