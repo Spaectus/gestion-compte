@@ -97,11 +97,7 @@ trait ShiftScenarios
      */
     protected static function csrfToken(KernelBrowser $client, string $tokenId): string
     {
-        $container = $client->getContainer();
-        $token = $container->get('security.csrf.token_manager')->getToken($tokenId)->getValue();
-        $container->get('session')->save();
-
-        return $token;
+        return static::issueCsrfToken($client, $tokenId);
     }
 
     /**

@@ -100,8 +100,7 @@ class UserSecurityTest extends FunctionalTestCase
         $target = $this->aMember($initialRole);
 
         $client = static::createAuthenticatedClient($superAdmin);
-        $token = $client->getContainer()->get('security.csrf.token_manager')->getToken('user_role_' . $target->getId() . '_ROLE_USER_MANAGER')->getValue();
-        $client->getContainer()->get('session')->save();
+        $token = static::issueCsrfToken($client, 'user_role_' . $target->getId() . '_ROLE_USER_MANAGER');
         $client->request('POST', sprintf('/user/%d/%s/ROLE_USER_MANAGER', $target->getId(), $action), ['_token' => $token]);
 
         $this->assertTrue($client->getResponse()->isRedirection());

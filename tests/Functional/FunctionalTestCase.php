@@ -6,6 +6,7 @@ use App\Entity\User;
 use App\Tests\Support\PersistsEntities;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\BrowserKit\Cookie;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
@@ -60,8 +61,14 @@ class FunctionalTestCase extends DatabasePrimer
     }
 
     /**
-     * Stores a security token for the given user in the client's session, the
-     * Symfony 4.4 way of doing what KernelBrowser::loginUser() does from 5.1.
+     * Logs the client in as the given user without going through the login
+     * form: a security token for the user is stored in a session, and the
+     * client gets the cookie of that session.
+     *
+     * KernelBrowser::loginUser() is not used: it also sets the token in the
+     * token storage of the first request, whatever the firewall, so a stateless
+     * firewall (the API) would let the client in although a session cookie
+     * must not open it.
      *
      * The token carries the user's roles as they are now: change them before
      * logging in, not after. No login event fires, so listeners on it (the
@@ -71,22 +78,56 @@ class FunctionalTestCase extends DatabasePrimer
      */
     protected static function logIn(KernelBrowser $client, $user): void
     {
-        $container = $client->getContainer();
-
         if (!$user instanceof User) {
             $username = $user;
-            $user = $container->get('fos_user.user_manager')->findUserByUsernameOrEmail($username);
+            $user = $client->getContainer()->get('fos_user.user_manager')->findUserByUsernameOrEmail($username);
             if (!$user instanceof User) {
                 throw new \InvalidArgumentException(sprintf('No user "%s" in the test database.', $username));
             }
         }
 
-        $token = new UsernamePasswordToken($user, null, self::FIREWALL, $user->getRoles());
+        $token = new UsernamePasswordToken($user, self::FIREWALL, $user->getRoles());
 
-        $session = $container->get('session');
+        $session = $client->getContainer()->get('session.factory')->createSession();
         $session->set('_security_' . self::FIREWALL, serialize($token));
         $session->save();
 
         $client->getCookieJar()->set(new Cookie($session->getName(), $session->getId()));
+    }
+
+    /**
+     * A valid CSRF token for the given token id, stored in the session the
+     * client's next request will use (the one of its session cookie, created
+     * when the client has none).
+     *
+     * The session is rebuilt from the cookie and put on a request pushed on the
+     * request stack: the token manager reads the session of the current request.
+     */
+    protected static function issueCsrfToken(KernelBrowser $client, string $tokenId): string
+    {
+        $container = $client->getContainer();
+        $session = $container->get('session.factory')->createSession();
+        $cookie = $client->getCookieJar()->get($session->getName());
+        if (null !== $cookie) {
+            $session->setId($cookie->getValue());
+        }
+        $session->start();
+        if (null === $cookie) {
+            $client->getCookieJar()->set(new Cookie($session->getName(), $session->getId()));
+        }
+
+        $request = new Request();
+        $request->setSession($session);
+        $requestStack = $container->get('request_stack');
+        $requestStack->push($request);
+
+        try {
+            $token = $container->get('security.csrf.token_manager')->getToken($tokenId)->getValue();
+            $session->save();
+        } finally {
+            $requestStack->pop();
+        }
+
+        return $token;
     }
 }

@@ -130,6 +130,8 @@ class ApiShiftOauthFlowTest extends FunctionalTestCase
     /**
      * A client_credentials token belongs to no user, so it has none of the
      * roles of a shift manager: a tool must act as a user (password grant).
+     * Since Symfony 5.3 a token without a user counts as not authenticated for
+     * the security component, so the refusal is a 401 (it was a 403).
      */
     public function testATokenWithoutUserCannotReadTheShifts(): void
     {
@@ -143,7 +145,7 @@ class ApiShiftOauthFlowTest extends FunctionalTestCase
         ]);
         $client->request('GET', '/api/v1/shifts', ['from' => self::DAY, 'to' => self::DAY], [], ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
 
-        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertSame(401, $client->getResponse()->getStatusCode());
     }
 
     private function anOauthClient(string $grantType): Client

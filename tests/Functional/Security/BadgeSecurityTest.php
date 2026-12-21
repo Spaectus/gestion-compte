@@ -211,8 +211,7 @@ class BadgeSecurityTest extends FunctionalTestCase
         $holder = $this->aMember();
         $card = $this->aBadge($holder->getBeneficiary());
         $client = static::createAuthenticatedClient($holder);
-        $token = $client->getContainer()->get('security.csrf.token_manager')->getToken(SwipeCardController::CSRF_TOKEN_ID)->getValue();
-        $client->getContainer()->get('session')->save();
+        $token = static::issueCsrfToken($client, SwipeCardController::CSRF_TOKEN_ID);
         $form = ['code' => self::encode($card->getCode()), 'beneficiary' => $holder->getBeneficiary()->getId(), '_token' => $token];
 
         $client->request('POST', '/sw/disable', $form, [], self::REFERER);
@@ -604,8 +603,7 @@ class BadgeSecurityTest extends FunctionalTestCase
      */
     private static function csrfToken(KernelBrowser $client): string
     {
-        $token = $client->getContainer()->get('security.csrf.token_manager')->getToken(SwipeCardController::CSRF_TOKEN_ID)->getValue();
-        $client->getContainer()->get('session')->save();
+        $token = static::issueCsrfToken($client, SwipeCardController::CSRF_TOKEN_ID);
 
         return $token;
     }
@@ -616,7 +614,7 @@ class BadgeSecurityTest extends FunctionalTestCase
      */
     private static function loggedInUsername(KernelBrowser $client): ?string
     {
-        $token = $client->getContainer()->get('session')->get('_security_main');
+        $token = $client->getRequest()->getSession()->get('_security_main');
 
         return null === $token ? null : unserialize($token)->getUsername();
     }

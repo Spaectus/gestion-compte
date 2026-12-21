@@ -28,6 +28,26 @@ use Symfony\Component\Console\Output\BufferedOutput;
  */
 class DatabasePrimer extends WebTestCase
 {
+    /**
+     * A test often builds its data (through the entity manager of the booted
+     * kernel) before it asks for a client. Symfony 5.4 refuses to create a
+     * client when a kernel is already booted, where 4.4 rebooted silently.
+     * The kernel is shut down first: the per-test transaction lives on the
+     * connection shared by all kernels (DAMA), so what was persisted stays
+     * visible to the new kernel.
+     *
+     * @param array $options
+     * @param array $server
+     *
+     * @return \Symfony\Bundle\FrameworkBundle\KernelBrowser
+     */
+    protected static function createClient(array $options = [], array $server = [])
+    {
+        static::ensureKernelShutdown();
+
+        return parent::createClient($options, $server);
+    }
+
     public static function setUpBeforeClass(): void
     {
         self::bootKernel();

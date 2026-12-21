@@ -48,7 +48,7 @@ class MailControllerSendTest extends FunctionalTestCase
         $this->send($client, ['Alice Queue', 'Bruno Queue']);
 
         $this->assertSame([EmailLog::STATUS_SENT, EmailLog::STATUS_SENT], $this->statuses('Hello queue'));
-        $flashes = $client->getContainer()->get('session')->getFlashBag()->peekAll();
+        $flashes = $client->getRequest()->getSession()->getFlashBag()->peekAll();
         $this->assertSame(['2 messages envoyés'], $flashes['success']);
     }
 
@@ -61,7 +61,7 @@ class MailControllerSendTest extends FunctionalTestCase
         $this->send($client, ['Chloé Queue', 'David Queue', 'Emma Queue']);
 
         $this->assertSame([EmailLog::STATUS_QUEUED, EmailLog::STATUS_QUEUED, EmailLog::STATUS_QUEUED], $this->statuses('Hello queue'));
-        $flashes = $client->getContainer()->get('session')->getFlashBag()->peekAll();
+        $flashes = $client->getRequest()->getSession()->getFlashBag()->peekAll();
         $this->assertStringContainsString('3 messages en file d\'envoi', $flashes['success'][0]);
         $this->assertStringContainsString('<a href="/admin/mails/historique/"', $flashes['success'][0], 'The history is one click away.');
         $this->assertTrue($client->getResponse()->isRedirect('/admin/mail/'));
@@ -79,7 +79,7 @@ class MailControllerSendTest extends FunctionalTestCase
         $this->send($client, ['Karine Queue', 'Louis Queue']);
 
         $this->assertSame([EmailLog::STATUS_SENT, EmailLog::STATUS_SENT], $this->statuses('Hello queue'), 'No run of app:mail:send-pending: nobody would send the queue.');
-        $flashes = $client->getContainer()->get('session')->getFlashBag()->peekAll();
+        $flashes = $client->getRequest()->getSession()->getFlashBag()->peekAll();
         $this->assertSame(['2 messages envoyés'], $flashes['success']);
     }
 

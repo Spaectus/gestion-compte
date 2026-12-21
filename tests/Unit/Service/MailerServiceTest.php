@@ -7,6 +7,7 @@ use Doctrine\ORM\EntityManager;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Routing\Router;
+use Twig\Environment;
 
 /**
  * @internal
@@ -23,7 +24,7 @@ class MailerServiceTest extends TestCase
             $sendableEmails,
             $this->createMock(EntityManager::class),
             $this->createMock(Router::class),
-            new \stdClass()
+            $this->createMock(Environment::class)
         );
     }
 
