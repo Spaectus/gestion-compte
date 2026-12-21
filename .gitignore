@@ -83,3 +83,4 @@ phpstan-dead-code.neon
 ###> league/oauth2-server-bundle ###
 /config/jwt/*.pem
 ###< league/oauth2-server-bundle ###
+/config/reference.php

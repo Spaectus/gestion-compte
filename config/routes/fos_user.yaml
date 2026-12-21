@@ -1,0 +1,71 @@
+# Routes of FOSUserBundle, declared here: the bundle ships them as XML only,
+# a format deprecated since Symfony 7.4 (its all.php is not a routing file).
+fos_user_security_login:
+    path: /login
+    methods: [GET, POST]
+    controller: fos_user.security.controller::loginAction
+
+fos_user_security_check:
+    path: /login_check
+    methods: [POST]
+    controller: fos_user.security.controller::checkAction
+
+fos_user_security_logout:
+    path: /logout
+    methods: [GET, POST]
+    controller: fos_user.security.controller::logoutAction
+
+fos_user_profile_show:
+    path: /profile/
+    methods: [GET]
+    controller: fos_user.profile.controller::showAction
+
+fos_user_profile_edit:
+    path: /profile/edit
+    methods: [GET, POST]
+    controller: fos_user.profile.controller::editAction
+
+fos_user_registration_register:
+    path: /register/
+    methods: [GET, POST]
+    controller: fos_user.registration.controller::registerAction
+
+fos_user_registration_check_email:
+    path: /register/check-email
+    methods: [GET]
+    controller: fos_user.registration.controller::checkEmailAction
+
+fos_user_registration_confirm:
+    path: /register/confirm/{token}
+    methods: [GET]
+    controller: fos_user.registration.controller::confirmAction
+
+fos_user_registration_confirmed:
+    path: /register/confirmed
+    methods: [GET]
+    controller: fos_user.registration.controller::confirmedAction
+
+fos_user_resetting_request:
+    path: /resetting/request
+    methods: [GET]
+    controller: fos_user.resetting.controller::requestAction
+
+fos_user_resetting_send_email:
+    path: /resetting/send-email
+    methods: [POST]
+    controller: fos_user.resetting.controller::sendEmailAction
+
+fos_user_resetting_check_email:
+    path: /resetting/check-email
+    methods: [GET]
+    controller: fos_user.resetting.controller::checkEmailAction
+
+fos_user_resetting_reset:
+    path: /resetting/reset/{token}
+    methods: [GET, POST]
+    controller: fos_user.resetting.controller::resetAction
+
+fos_user_change_password:
+    path: /profile/change-password
+    methods: [GET, POST]
+    controller: fos_user.change_password.controller::changePasswordAction

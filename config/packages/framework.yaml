@@ -1,8 +1,6 @@
 framework:
     translator: { fallbacks: ['%locale%'] }
     secret: '%env(APP_SECRET)%'
-    form:
-        legacy_error_messages: false
     csrf_protection: ~
     default_locale: '%locale%'
     trusted_hosts: ~
@@ -19,3 +17,5 @@ framework:
     assets: ~
     php_errors:
         log: true
+    property_info:
+        with_constructor_extractor: true

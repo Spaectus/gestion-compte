@@ -11,6 +11,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 
 class MembershipVoter extends Voter
 {
@@ -74,7 +75,7 @@ class MembershipVoter extends Voter
         return true;
     }
 
-    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
+    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
         $user = $token->getUser();
 
@@ -163,7 +164,7 @@ class MembershipVoter extends Voter
 
         // a membership opened through /member/edit: the token is only valid in the session that opened it
         $request = $this->container->get('request_stack')->getCurrentRequest();
-        if (null !== $request && $user instanceof User && $this->editToken->isValid($subject, $user, $request->get('token'))) {
+        if (null !== $request && $user instanceof User && $this->editToken->isValid($subject, $user, $request->query->get('token'))) {
             return true;
         }
 

@@ -27,37 +27,36 @@
         "egulias/email-validator": "^3.2",
         "endroid/qr-code": "^4.6",
         "firebase/php-jwt": "^7.0",
-        "friendsofsymfony/user-bundle": "^3.4",
+        "friendsofsymfony/user-bundle": "^4.1",
         "guzzlehttp/guzzle": "^7.10",
-        "incenteev/composer-parameter-handler": "^2.1",
-        "knpuniversity/oauth2-client-bundle": "^2.18",
+        "knpuniversity/oauth2-client-bundle": "^2.20",
         "league/oauth2-client": "^2.8",
         "league/oauth2-server-bundle": "^1.2",
-        "liip/imagine-bundle": "^2.0",
+        "liip/imagine-bundle": "^2.19",
         "michelf/php-markdown": "^1.9",
         "nesbot/carbon": "^3.16",
         "picqer/php-barcode-generator": "^2.4",
         "spipu/html2pdf": "^5.2.5",
         "stevenmaguire/oauth2-keycloak": "^5.1 || ^6.0",
-        "symfony/asset": "6.4.*",
-        "symfony/browser-kit": "6.4.*",
-        "symfony/console": "6.4.*",
-        "symfony/dotenv": "6.4.*",
-        "symfony/expression-language": "6.4.*",
-        "symfony/flex": "^1.17",
-        "symfony/form": "6.4.*",
-        "symfony/framework-bundle": "6.4.*",
-        "symfony/mailer": "6.4.*",
+        "symfony/asset": "7.4.*",
+        "symfony/browser-kit": "7.4.*",
+        "symfony/console": "7.4.*",
+        "symfony/dotenv": "7.4.*",
+        "symfony/expression-language": "7.4.*",
+        "symfony/flex": "^2.4",
+        "symfony/form": "7.4.*",
+        "symfony/framework-bundle": "7.4.*",
+        "symfony/mailer": "7.4.*",
         "symfony/monolog-bundle": "^3.4",
-        "symfony/security-bundle": "6.4.*",
-        "symfony/translation": "6.4.*",
-        "symfony/twig-bundle": "6.4.*",
-        "symfony/validator": "6.4.*",
-        "symfony/web-profiler-bundle": "6.4.*",
-        "symfony/webpack-encore-bundle": "^1.17",
-        "symfony/yaml": "6.4.*",
+        "symfony/security-bundle": "7.4.*",
+        "symfony/translation": "7.4.*",
+        "symfony/twig-bundle": "7.4.*",
+        "symfony/validator": "7.4.*",
+        "symfony/web-profiler-bundle": "7.4.*",
+        "symfony/webpack-encore-bundle": "^2.2",
+        "symfony/yaml": "7.4.*",
         "twig/twig": "^3.14",
-        "vich/uploader-bundle": "^2.4"
+        "vich/uploader-bundle": "^2.10"
     },
     "require-dev": {
         "dama/doctrine-test-bundle": "^8.2",
@@ -67,7 +66,7 @@
         "phpstan/phpstan-symfony": "^2.0",
         "phpunit/phpunit": "^9",
         "rector/rector": "^2.2",
-        "symfony/phpunit-bridge": "6.4.*"
+        "symfony/phpunit-bridge": "7.4.*"
     },
     "scripts": {
         "auto-scripts": {
@@ -106,7 +105,7 @@
     "extra": {
         "symfony": {
             "allow-contrib": true,
-            "require": "6.4.*"
+            "require": "7.4.*"
         }
     }
 }
