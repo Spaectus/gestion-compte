@@ -6145,12 +6145,6 @@ parameters:
 			path: src/Form/DataTransformer/JobToNumberTransformer.php
 
 		-
-			message: '#^Method App\\Form\\DataTransformer\\JobToNumberTransformer\:\:reverseTransform\(\) should return App\\Entity\\Job but empty return statement found\.$#'
-			identifier: return.empty
-			count: 1
-			path: src/Form/DataTransformer/JobToNumberTransformer.php
-
-		-
 			message: '#^Method App\\Form\\DataTransformer\\JobToNumberTransformer\:\:transform\(\) should return string but returns int\.$#'
 			identifier: return.type
 			count: 1
@@ -6237,12 +6231,6 @@ parameters:
 		-
 			message: '#^Class App\\Form\\MarkdownEditorType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Form/MarkdownEditorType.php
-
-		-
-			message: '#^Method App\\Form\\MarkdownEditorType\:\:buildView\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Form/MarkdownEditorType.php
 
