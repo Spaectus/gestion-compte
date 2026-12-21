@@ -13,12 +13,12 @@
 {% set layout = shift_service.layoutBucketsInLines(bucketsByJob) %}
 {% set unit = 100 / ((end - start + 1) * 60) %}{# % of the grid per minute #}
 <div style="position: relative;">
-    {% for index in 0..(layout.lines - 1) if layout.lines > 0 %}
+    {% if layout.lines > 0 %}{% for index in 0..(layout.lines - 1) %}
         {# the padding keeps room for the stagger of the overlapping buckets of the same job #}
         {# the padding-top keeps room for the names of the jobs, above the cards #}
         <div style="position: relative; display: flex; align-items: flex-start; margin-bottom: 4px; padding-top: 16px; padding-bottom: {{ layout.levels[index] * 10 }}px;">
             {% set cursor = 0 %}
-            {% for item in layout.items if item.line == index %}
+            {% for item in layout.items|filter(candidate => candidate.line == index) %}
                 {% set from = (item.bucket.start | date('G') - start) * 60 + item.bucket.start | date('i') %}
                 {% if not item.continues %}
                     <div class="grey-text text-darken-2" title="{{ item.bucket.job.name }}"
@@ -28,7 +28,7 @@
                 {% set cursor = from + item.bucket.duration %}
             {% endfor %}
         </div>
-    {% endfor %}
+    {% endfor %}{% endif %}
     {% if show_pauses is not defined or show_pauses %}
         {% for pause in layout.pauses %}
             {% include "booking/_partial/pause.html.twig" with { from: pause.start, to: pause.end, start: start, unit: unit } %}

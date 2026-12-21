@@ -9,13 +9,17 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
+use App\Entity\Beneficiary;
+use App\Entity\Formation;
+use App\Entity\Job;
+use App\Entity\User;
 
 class ShiftFixtures extends Fixture implements OrderedFixtureInterface, FixtureGroupInterface
 {
     /**
      * @throws \Exception
      */
-    public function load(ObjectManager $manager)
+    public function load(ObjectManager $manager): void
     {
         FixtureTools::seedRandomGenerator(static::class);
 
@@ -27,7 +31,7 @@ class ShiftFixtures extends Fixture implements OrderedFixtureInterface, FixtureG
         for ($i = 1; $i <= $shiftsCount; ++$i) {
 
             $randJobId = rand(1, $enabledJobsCount);
-            $job = $this->getReference('job_' . $randJobId);
+            $job = $this->getReference('job_' . $randJobId, Job::class);
 
             $randomTime = rand(9, 18);
             $startDate = new \DateTime('+' . $i . ' days');
@@ -35,9 +39,9 @@ class ShiftFixtures extends Fixture implements OrderedFixtureInterface, FixtureG
 
             $endDate = (clone $startDate)->add(new \DateInterval('PT' . 2 . 'H'));
 
-            $creator = $this->getReference('admin_' . rand(1, $adminsCount));
+            $creator = $this->getReference('admin_' . rand(1, $adminsCount), User::class);
 
-            $formation = $this->getReference('formation_' . $randJobId);
+            $formation = $this->getReference('formation_' . $randJobId, Formation::class);
 
             // iterate on shifters
             for ($j = 1; $j <= rand(1, 5); ++$j) {
@@ -64,9 +68,9 @@ class ShiftFixtures extends Fixture implements OrderedFixtureInterface, FixtureG
                     $shift->setLocked((bool) rand(0, 1));
                     $shift->setFixe((bool) rand(0, 1));
 
-                    $shift->setBooker($this->getReference('admin_' . rand(1, $adminsCount)));
+                    $shift->setBooker($this->getReference('admin_' . rand(1, $adminsCount), User::class));
 
-                    $beneficiary = $this->getReference('beneficiary_' . rand(1, $usersCount));
+                    $beneficiary = $this->getReference('beneficiary_' . rand(1, $usersCount), Beneficiary::class);
                     $beneficiary->addShift($shift);
                     $shift->setShifter($beneficiary);
 

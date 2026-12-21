@@ -9,10 +9,11 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
+use App\Entity\Beneficiary;
 
 class AddressFixtures extends Fixture implements FixtureGroupInterface, OrderedFixtureInterface
 {
-    public function load(ObjectManager $manager)
+    public function load(ObjectManager $manager): void
     {
         FixtureTools::seedRandomGenerator(static::class);
 
@@ -29,7 +30,7 @@ class AddressFixtures extends Fixture implements FixtureGroupInterface, OrderedF
             $address->setCity('Grenoble');
 
             // set beneficiary
-            $beneficiary = $this->getReference('beneficiary_' . ($i + 1));
+            $beneficiary = $this->getReference('beneficiary_' . ($i + 1), Beneficiary::class);
             $beneficiary->setAddress($address);
             $address->setBeneficiary($beneficiary);
 
@@ -49,7 +50,7 @@ class AddressFixtures extends Fixture implements FixtureGroupInterface, OrderedF
         return ['period'];
     }
 
-    public function getOrder()
+    public function getOrder(): int
     {
         return 16;
     }

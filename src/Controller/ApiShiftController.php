@@ -9,7 +9,7 @@ use App\Service\ShiftBookingService;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * Read access to the shifts, for the tools of the cooperative that need them
@@ -19,9 +19,8 @@ use Symfony\Component\Routing\Annotation\Route;
  * manage the shifts, asked for with the scope api_shifts_read: the token a
  * tool gets to log a member in (scope oauth_login) is refused. Dates are ISO 8601; errors are
  * {"error": {"code": "...", "message": "..."}}.
- *
- * @Route("api/v1")
  */
+#[Route(path: 'api/v1')]
 class ApiShiftController extends AbstractApiController
 {
     /**
@@ -43,10 +42,9 @@ class ApiShiftController extends AbstractApiController
      * included), status (all, free, booked), job and beneficiary (ids), page
      * and limit.
      *
-     * @Route("/shifts", name="api_v1_shifts", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER') and is_granted('ROLE_API_SHIFTS_READ')")
      */
+    #[Route(path: '/shifts', name: 'api_v1_shifts', methods: ['GET'])]
     public function listAction(Request $request): JsonResponse
     {
         $query = $request->query;
@@ -97,10 +95,9 @@ class ApiShiftController extends AbstractApiController
     /**
      * One shift.
      *
-     * @Route("/shifts/{id}", name="api_v1_shift", methods={"GET"}, requirements={"id"="\d{1,10}"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER') and is_granted('ROLE_API_SHIFTS_READ')")
      */
+    #[Route(path: '/shifts/{id}', name: 'api_v1_shift', methods: ['GET'], requirements: ['id' => '\d{1,10}'])]
     public function showAction(int $id): JsonResponse
     {
         $shift = $this->entityManager->getRepository(Shift::class)->find($id);
@@ -117,10 +114,9 @@ class ApiShiftController extends AbstractApiController
      * Body: {"wasCarriedOut": true}. The time log follows, as when a manager
      * validates the shift in the application.
      *
-     * @Route("/shifts/{id}/validate", name="api_v1_shift_validate", methods={"POST"}, requirements={"id"="\d{1,10}"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER') and is_granted('ROLE_API_SHIFTS_WRITE')")
      */
+    #[Route(path: '/shifts/{id}/validate', name: 'api_v1_shift_validate', methods: ['POST'], requirements: ['id' => '\d{1,10}'])]
     public function validateAction(int $id, Request $request, ShiftBookingService $bookingService): JsonResponse
     {
         $shift = $this->findShift($id);

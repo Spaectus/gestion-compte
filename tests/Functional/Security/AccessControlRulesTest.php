@@ -72,7 +72,7 @@ class AccessControlRulesTest extends FunctionalTestCase
     private function rolesRequiredFor(string $path, string $method = 'GET'): ?array
     {
         static::bootKernel();
-        [$roles] = static::$container->get('security.access_map')->getPatterns(Request::create($path, $method));
+        [$roles] = static::getContainer()->get('security.access_map')->getPatterns(Request::create($path, $method));
 
         return $roles;
     }

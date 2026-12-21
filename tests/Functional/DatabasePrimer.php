@@ -36,10 +36,8 @@ class DatabasePrimer extends WebTestCase
      * The kernel is shut down first: the per-test transaction lives on the
      * connection shared by all kernels (DAMA), so what was persisted stays
      * visible to the new kernel.
-     *
-     * @return KernelBrowser
      */
-    protected static function createClient(array $options = [], array $server = [])
+    protected static function createClient(array $options = [], array $server = []): KernelBrowser
     {
         static::ensureKernelShutdown();
 
@@ -49,7 +47,7 @@ class DatabasePrimer extends WebTestCase
     public static function setUpBeforeClass(): void
     {
         self::bootKernel();
-        $entityManager = self::$container->get('doctrine')->getManager();
+        $entityManager = self::getContainer()->get('doctrine')->getManager();
 
         // The purger reports on stdout; keep it out of the test output.
         ob_start();

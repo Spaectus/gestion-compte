@@ -11,16 +11,15 @@ use App\Form\CommissionType;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\Form\FormInterface;
 
 /**
  * User controller.
- *
- * @Route("/commissions")
  */
+#[Route(path: '/commissions')]
 class CommissionController extends AbstractController
 {
     /**
@@ -36,10 +35,9 @@ class CommissionController extends AbstractController
     /**
      * Comissions list.
      *
-     * @Route("/", name="admin_commissions", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/', name: 'admin_commissions', methods: ['GET'])]
     public function indexAction(Request $request)
     {
         $commissions = $this->entityManager->getRepository(Commission::class)->findAll();
@@ -50,10 +48,9 @@ class CommissionController extends AbstractController
     /**
      * Comission new.
      *
-     * @Route("/new", name="commission_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/new', name: 'commission_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
 
@@ -82,10 +79,9 @@ class CommissionController extends AbstractController
     /**
      * Commission edit.
      *
-     * @Route("/{id}/edit", name="commission_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/{id}/edit', name: 'commission_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, Commission $commission)
     {
         $current_app_user = $this->getUser();
@@ -149,10 +145,9 @@ class CommissionController extends AbstractController
     /**
      * Commission add a beneficiary.
      *
-     * @Route("/{id}/add_beneficiary/", name="commission_add_beneficiary", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/{id}/add_beneficiary/', name: 'commission_add_beneficiary', methods: ['POST'])]
     public function addBeneficiaryAction(Request $request, Commission $commission, EventDispatcherInterface $event_dispatcher)
     {
         if (!$this->canManageMembersOf($commission)) {
@@ -196,10 +191,9 @@ class CommissionController extends AbstractController
     /**
      * Commission remove beneficiary.
      *
-     * @Route("/{id}/remove_beneficiary/", name="commission_remove_beneficiary", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/{id}/remove_beneficiary/', name: 'commission_remove_beneficiary', methods: ['POST'])]
     public function removeBeneficiaryAction(Request $request, Commission $commission, EventDispatcherInterface $event_dispatcher)
     {
         if (!$this->canManageMembersOf($commission)) {
@@ -235,10 +229,9 @@ class CommissionController extends AbstractController
     /**
      * Comission delete.
      *
-     * @Route("/{id}", name="commission_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/{id}', name: 'commission_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, Commission $commission)
     {
         $form = $this->getDeleteForm($commission);

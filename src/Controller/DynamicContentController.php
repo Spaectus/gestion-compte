@@ -8,14 +8,13 @@ use App\Twig\EditableText;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 
 /**
  * Dynamic content controller.
- *
- * @Route("content")
  */
+#[Route(path: 'content')]
 class DynamicContentController extends AbstractController
 {
     /**
@@ -31,10 +30,9 @@ class DynamicContentController extends AbstractController
     /**
      * Lists all dynamic contents.
      *
-     * @Route("/", name="dynamic_content_list", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/', name: 'dynamic_content_list', methods: ['GET'])]
     public function listAction(Request $request, EditableText $editableText)
     {
         $em = $this->entityManager;
@@ -60,10 +58,9 @@ class DynamicContentController extends AbstractController
     /**
      * Edit a dynamic content.
      *
-     * @Route("/{id}/edit", name="dynamic_content_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/{id}/edit', name: 'dynamic_content_edit', methods: ['GET', 'POST'])]
     public function dynamicContentEditAction(Request $request, DynamicContent $dynamicContent, EditableText $editableText)
     {
         $em = $this->entityManager;

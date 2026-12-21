@@ -6,8 +6,8 @@ use App\Entity\Membership;
 use App\Entity\TimeLog;
 use App\Repository\MembershipRepository;
 use App\Tests\Support\Builder\MembershipBuilder;
+use App\Tests\Support\QueryLog;
 use App\Tests\Support\PersistsEntities;
-use Doctrine\DBAL\Logging\DebugStack;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -79,11 +79,10 @@ class MembershipRepositorySummariesTest extends KernelTestCase
         }
         $em = static::entityManager();
         $em->clear();
-        $queries = new DebugStack();
-        $em->getConnection()->getConfiguration()->setSQLLogger($queries);
+        $queries = static::getContainer()->get(QueryLog::class);
+        $queries->reset();
 
         $rows = $this->repository()->findSummariesByStatus(MembershipRepository::STATUS_ALL, 50);
-        $em->getConnection()->getConfiguration()->setSQLLogger(null);
 
         $this->assertGreaterThanOrEqual(3, count($rows));
         $this->assertCount(1, $queries->queries, 'Time, registration and beneficiaries are computed in the same query');

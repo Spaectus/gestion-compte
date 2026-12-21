@@ -15,7 +15,9 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use App\Entity\User;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:code:update_igloohome', description: 'Update igloohome code')]
 class UpdateIgloohomeCodeCommand extends Command
 {
     private $em;
@@ -40,8 +42,6 @@ class UpdateIgloohomeCodeCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:code:update_igloohome')
-            ->setDescription('Update igloohome code')
             ->setHelp('This command create an igloohome code using the API and set it the code table')
             ->addArgument('start', InputArgument::REQUIRED, 'Start of code validity (ISO 8601 format)')
             ->addArgument('end', InputArgument::REQUIRED, 'End of code validity (ISO 8601 format)')

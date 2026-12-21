@@ -13,7 +13,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use App\Entity\Membership;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:user:cycle_start', description: 'Freeze/unfreeze members and create cycle start events')]
 class CycleStartCommand extends Command
 {
     private $em;
@@ -40,8 +42,6 @@ class CycleStartCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:user:cycle_start')
-            ->setDescription('Freeze/unfreeze members and create cycle start events')
             // usefull for tests
             ->addOption('date', 'date', InputOption::VALUE_OPTIONAL, 'Date to execute (format yyyy-mm-dd. default is today)', '')
             ->setHelp('This command allows you to send emails to member with a cycle starting today and with shift remaining to book')

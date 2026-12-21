@@ -19,7 +19,7 @@ class SwipeCardEventListener implements EventSubscriberInterface
         $this->em = $em;
     }
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             SwipeCardEvent::SWIPE_CARD_SCANNED => 'onSwipeCardScanned',

@@ -10,13 +10,16 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
+use App\Entity\Formation;
+use App\Entity\Job;
+use App\Entity\User;
 
 class PeriodFixtures extends Fixture implements OrderedFixtureInterface, FixtureGroupInterface
 {
     /**
      * @throws \Exception
      */
-    public function load(ObjectManager $manager)
+    public function load(ObjectManager $manager): void
     {
         FixtureTools::seedRandomGenerator(static::class);
 
@@ -38,10 +41,10 @@ class PeriodFixtures extends Fixture implements OrderedFixtureInterface, Fixture
             $period->setDayOfWeek($i % 7);
 
             $randJobId = rand(1, $enabled_jobs_count);
-            $job = $this->getReference('job_' . $randJobId);
+            $job = $this->getReference('job_' . $randJobId, Job::class);
             $period->setJob($job);
 
-            $creator = $this->getReference('admin_' . rand(1, $adminsCount));
+            $creator = $this->getReference('admin_' . rand(1, $adminsCount), User::class);
             $period->setCreatedBy($creator);
 
 
@@ -53,7 +56,7 @@ class PeriodFixtures extends Fixture implements OrderedFixtureInterface, Fixture
                 for ($k = 0; $k < rand(2, 5); ++$k) {
                     $periodPosition = new PeriodPosition();
                     $periodPosition->setPeriod($period);
-                    $periodPosition->setFormation($this->getReference('formation_' . $randJobId));
+                    $periodPosition->setFormation($this->getReference('formation_' . $randJobId, Formation::class));
                     $periodPosition->setCreatedBy($creator);
                     $periodPosition->setWeekCycle($weekCycle);
                     $period->addPosition($periodPosition);

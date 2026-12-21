@@ -10,7 +10,7 @@ use App\Service\SearchUserFormHelper;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,9 +20,8 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
  * Ambassador controller.
- *
- * @Route("ambassador")
  */
+#[Route(path: 'ambassador')]
 class AmbassadorController extends AbstractController
 {
     /**
@@ -43,14 +42,13 @@ class AmbassadorController extends AbstractController
     /**
      * List all members without a registration.
      *
-     * @Route("/noregistration", name="ambassador_noregistration_list", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER_VIEWER')")
      *
      * @param Request $request , searchuserformhelper $formhelper
      *
      * @return Response
      */
+    #[Route(path: '/noregistration', name: 'ambassador_noregistration_list', methods: ['GET', 'POST'])]
     public function memberNoRegistrationAction(Request $request, SearchUserFormHelper $formHelper)
     {
         $defaults = [
@@ -96,14 +94,13 @@ class AmbassadorController extends AbstractController
     /**
      * List all members with a registration date older than one year.
      *
-     * @Route("/lateregistration", name="ambassador_lateregistration_list", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER_VIEWER')")
      *
      * @param Request $request , searchuserformhelper $formhelper
      *
      * @return Response
      */
+    #[Route(path: '/lateregistration', name: 'ambassador_lateregistration_list', methods: ['GET', 'POST'])]
     public function memberLateRegistrationAction(Request $request, SearchUserFormHelper $formHelper)
     {
         if ($this->registrationEveryCivilYear) {
@@ -159,14 +156,13 @@ class AmbassadorController extends AbstractController
     /**
      * List all members with negative shift time count.
      *
-     * @Route("/shifttimelog", name="ambassador_shifttimelog_list", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER_MANAGER')")
      *
      * @param Request $request , searchuserformhelper $formhelper
      *
      * @return Response
      */
+    #[Route(path: '/shifttimelog', name: 'ambassador_shifttimelog_list', methods: ['GET', 'POST'])]
     public function memberShiftTimeLogAction(Request $request, SearchUserFormHelper $formHelper)
     {
         $action = $request->request->get('form')['csv'] ?? null;
@@ -254,14 +250,13 @@ class AmbassadorController extends AbstractController
      * List all beneficiaries "fixe" without periodposition
      * Useful for use_fly_and_fixed and fly_and_fixed_entity_flying == 'Beneficiary'.
      *
-     * @Route("/beneficiary_fixe_without_periodposition", name="ambassador_beneficiary_fixe_without_periodposition_list", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER_MANAGER')")
      *
      * @param Request $request , searchuserformhelper $formhelper
      *
      * @return Response
      */
+    #[Route(path: '/beneficiary_fixe_without_periodposition', name: 'ambassador_beneficiary_fixe_without_periodposition_list', methods: ['GET', 'POST'])]
     public function beneficiaryFixeWithoutPeriodPosition(Request $request, SearchUserFormHelper $formHelper)
     {
         $defaults = [
@@ -309,10 +304,9 @@ class AmbassadorController extends AbstractController
     /**
      * Display a member phones.
      *
-     * @Route("/phone/{member_number}", name="ambassador_phone_show", methods={"GET"})
-     *
      * @return RedirectResponse
      */
+    #[Route(path: '/phone/{member_number}', name: 'ambassador_phone_show', methods: ['GET'])]
     public function showAction(Membership $member)
     {
         return $this->redirectToRoute('member_show', ['member_number' => $member->getMemberNumber()]);
@@ -337,10 +331,9 @@ class AmbassadorController extends AbstractController
     /**
      * Create a note.
      *
-     * @Route("/note/{member_number}", name="ambassador_new_note", methods={"POST"})
-     *
      * @return RedirectResponse
      */
+    #[Route(path: '/note/{member_number}', name: 'ambassador_new_note', methods: ['POST'])]
     public function newNoteAction(Membership $member, Request $request)
     {
         $this->denyAccessUnlessGranted('annotate', $member);

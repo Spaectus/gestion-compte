@@ -5,16 +5,15 @@ namespace App\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Period;
 use App\Service\PeriodFormHelper;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 
 /**
  * Period Controller ("semaine type" anonyme).
- *
- * @Route("period")
  */
+#[Route(path: 'period')]
 class PeriodController extends AbstractController
 {
     /**
@@ -30,10 +29,9 @@ class PeriodController extends AbstractController
     /**
      * Display all the period (available and reserved) anonymized.
      *
-     * @Route("/", name="period_index", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/', name: 'period_index', methods: ['GET', 'POST'])]
     public function indexAction(Request $request, PeriodFormHelper $formHelper)
     {
         $em = $this->entityManager;

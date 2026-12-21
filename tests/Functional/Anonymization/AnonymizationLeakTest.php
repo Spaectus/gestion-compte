@@ -7,7 +7,9 @@ use App\Anonymization\LeakScanner;
 use App\Anonymization\Manifest;
 use App\Anonymization\RuleRegistry;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Configuration;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Schema\DefaultSchemaManagerFactory;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use App\Entity\User;
 
@@ -52,7 +54,7 @@ class AnonymizationLeakTest extends KernelTestCase
     public static function setUpBeforeClass(): void
     {
         self::bootKernel();
-        self::$source = self::$container->get('doctrine.dbal.default_connection');
+        self::$source = self::getContainer()->get('doctrine.dbal.default_connection');
 
         $parameters = self::$source->getParams();
         self::$scratchName = ($parameters['dbname'] ?? 'symfony') . '_anon_test_' . getmypid();
@@ -62,7 +64,7 @@ class AnonymizationLeakTest extends KernelTestCase
 
         $parameters['dbname'] = self::$scratchName;
         unset($parameters['url']);
-        self::$scratch = DriverManager::getConnection($parameters);
+        self::$scratch = DriverManager::getConnection($parameters, (new Configuration())->setSchemaManagerFactory(new DefaultSchemaManagerFactory()));
     }
 
     public static function tearDownAfterClass(): void

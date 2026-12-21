@@ -6,6 +6,7 @@ namespace app\Migrations;
 
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 
 /**
  * The mails waiting for the background sending are kept in the mail history,
@@ -20,7 +21,7 @@ final class Version20261211120000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql', 'Migration can only be executed safely on \'mysql\'.');
+        $this->abortIf(!$this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform, 'Migration can only be executed safely on \'mysql\'.');
 
         $this->addSql('ALTER TABLE email_log ADD queued_message LONGTEXT DEFAULT NULL');
         $this->addSql('CREATE TABLE mail_queue_run (id INT NOT NULL, last_run INT NOT NULL, PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
@@ -28,7 +29,7 @@ final class Version20261211120000 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql', 'Migration can only be executed safely on \'mysql\'.');
+        $this->abortIf(!$this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform, 'Migration can only be executed safely on \'mysql\'.');
 
         // The waiting mails only exist in queued_message: dropping it would lose them.
         $waiting = (int) $this->connection->fetchOne("SELECT COUNT(id) FROM email_log WHERE status = 'queued'");

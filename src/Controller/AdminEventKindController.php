@@ -6,16 +6,15 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\EventKind;
 use App\Form\EventKindType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\Form\FormInterface;
 
 /**
  * AdminEventKind controller.
- *
- * @Route("admin/events/kinds")
  */
+#[Route(path: 'admin/events/kinds')]
 class AdminEventKindController extends AbstractController
 {
     /**
@@ -31,10 +30,9 @@ class AdminEventKindController extends AbstractController
     /**
      * Lists all event kinds.
      *
-     * @Route("/", name="admin_event_kind_list", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/', name: 'admin_event_kind_list', methods: ['GET'])]
     public function listAction()
     {
         $em = $this->entityManager;
@@ -49,10 +47,9 @@ class AdminEventKindController extends AbstractController
     /**
      * Add new event kind.
      *
-     * @Route("/new", name="admin_event_kind_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/new', name: 'admin_event_kind_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
         $em = $this->entityManager;
@@ -78,10 +75,9 @@ class AdminEventKindController extends AbstractController
     /**
      * Edit event kind.
      *
-     * @Route("/{id}/edit", name="admin_event_kind_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/{id}/edit', name: 'admin_event_kind_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, EventKind $eventKind)
     {
         $em = $this->entityManager;
@@ -108,10 +104,9 @@ class AdminEventKindController extends AbstractController
     /**
      * Delete event kind.
      *
-     * @Route("/{id}", name="admin_event_kind_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/{id}', name: 'admin_event_kind_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, EventKind $eventKind)
     {
         $em = $this->entityManager;

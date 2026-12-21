@@ -14,6 +14,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ConfirmationQuestion;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * Rewrites the connected database in place, following
@@ -24,6 +25,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * restores a dump into a scratch database and runs this against that
  * copy.
  */
+#[AsCommand(name: 'app:anonymize', description: 'Anonymize the connected database in place')]
 class AnonymizeDataCommand extends Command
 {
     /** @var Connection */
@@ -39,8 +41,6 @@ class AnonymizeDataCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setName('app:anonymize')
-            ->setDescription('Anonymize the connected database in place')
             ->setHelp(
                 <<<'HELP'
                     Rewrites every column classified in config/anonymization.yaml, so the

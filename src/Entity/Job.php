@@ -32,19 +32,17 @@ class Job
     /**
      * @var string
      *
-     * @Assert\NotBlank()
-     *
      * @ORM\Column(name="name", type="string", length=191, unique=true)
      */
+    #[Assert\NotBlank]
     private $name;
 
     /**
      * @var string
      *
-     * @Assert\NotBlank()
-     *
      * @ORM\Column(name="color", type="string", length=255, unique=false)
      */
+    #[Assert\NotBlank]
     private $color;
 
     /**

@@ -10,10 +10,11 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use App\Repository\JobRepository;
+use App\Entity\Job;
 
 class PeriodType extends AbstractType
 {
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('day_of_week', ChoiceType::class, ['label' => 'Jour de la semaine', 'choices' => Period::DAYS_OF_WEEK_LIST_WITH_INT])
@@ -21,7 +22,7 @@ class PeriodType extends AbstractType
             ->add('end', TextType::class, ['label' => 'Heure de fin', 'attr' => ['class' => 'timepicker']])
             ->add('job', EntityType::class, [
                 'label' => 'Poste',
-                'class' => 'App:Job',
+                'class' => Job::class,
                 'choice_label' => 'name',
                 'multiple' => false,
                 'required' => true,
@@ -38,14 +39,14 @@ class PeriodType extends AbstractType
         ;
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => Period::class,
         ]);
     }
 
-    public function getBlockPrefix()
+    public function getBlockPrefix(): string
     {
         return 'App_period';
     }

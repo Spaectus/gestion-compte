@@ -18,7 +18,9 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:import:users', description: 'Import users and registration from csv')]
 class ImportUsersCommand extends CsvCommand
 {
     private $em;
@@ -37,8 +39,6 @@ class ImportUsersCommand extends CsvCommand
     protected function configure()
     {
         $this
-            ->setName('app:import:users')
-            ->setDescription('Import users and registration from csv')
             ->setHelp('This command allows you to import user from outside as a csv file')
             ->addArgument('file', InputArgument::REQUIRED, 'Csv file source')
             ->addOption('delimiter', 'd', InputOption::VALUE_OPTIONAL, 'csv delimiter', ';')

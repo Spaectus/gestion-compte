@@ -5,7 +5,7 @@ namespace App\Controller;
 use App\Service\MembershipService;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * The settings of the cooperative that a tool needs to read the time
@@ -13,9 +13,8 @@ use Symfony\Component\Routing\Annotation\Route;
  *
  * Called with the OAuth bearer token of any user. See AbstractApiController
  * for the format of the answers.
- *
- * @Route("api/v1")
  */
+#[Route(path: 'api/v1')]
 class ApiConfigController extends AbstractApiController
 {
     /**
@@ -28,10 +27,9 @@ class ApiConfigController extends AbstractApiController
      * - dueDurationByCycle: the minutes due by cycle
      * - minShiftDuration: the minutes of the shortest shift
      *
-     * @Route("/config/cycle", name="api_v1_config_cycle", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER') and is_granted('ROLE_API_CONFIG_READ')")
      */
+    #[Route(path: '/config/cycle', name: 'api_v1_config_cycle', methods: ['GET'])]
     public function cycleAction(MembershipService $membershipService): JsonResponse
     {
         return new JsonResponse([

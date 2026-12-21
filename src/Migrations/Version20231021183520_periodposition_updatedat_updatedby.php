@@ -6,6 +6,7 @@ namespace app\Migrations;
 
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 
 /**
  * Auto-generated Migration: Please modify to your needs!
@@ -20,7 +21,7 @@ final class Version20231021183520 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql', 'Migration can only be executed safely on \'mysql\'.');
+        $this->abortIf(!$this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform, 'Migration can only be executed safely on \'mysql\'.');
 
         $this->addSql('ALTER TABLE period_position ADD updated_by_id INT DEFAULT NULL, ADD updated_at DATETIME NOT NULL');
         $this->addSql('ALTER TABLE period_position ADD CONSTRAINT FK_2367D496896DBBDE FOREIGN KEY (updated_by_id) REFERENCES fos_user (id)');
@@ -30,7 +31,7 @@ final class Version20231021183520 extends AbstractMigration
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql', 'Migration can only be executed safely on \'mysql\'.');
+        $this->abortIf(!$this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform, 'Migration can only be executed safely on \'mysql\'.');
 
         $this->addSql('ALTER TABLE period_position DROP FOREIGN KEY FK_2367D496896DBBDE');
         $this->addSql('DROP INDEX IDX_2367D496896DBBDE ON period_position');

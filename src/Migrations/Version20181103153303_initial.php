@@ -6,6 +6,7 @@ namespace app\Migrations;
 
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 
 /**
  * Auto-generated Migration: Please modify to your needs!
@@ -15,7 +16,7 @@ final class Version20181103153303_initial extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql', 'Migration can only be executed safely on \'mysql\'.');
+        $this->abortIf(!$this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform, 'Migration can only be executed safely on \'mysql\'.');
         $this->abortIf(
             $schema->hasTable('fos_user') && !$schema->hasTable('membership'),
             'Some tables appear to be missing from your database, you have to migrate manually your database.'
@@ -106,7 +107,7 @@ final class Version20181103153303_initial extends AbstractMigration
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql', 'Migration can only be executed safely on \'mysql\'.');
+        $this->abortIf(!$this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform, 'Migration can only be executed safely on \'mysql\'.');
 
         $this->addSql('ALTER TABLE access_token DROP FOREIGN KEY FK_B6A2DD6819EB6921');
         $this->addSql('ALTER TABLE users_clients DROP FOREIGN KEY FK_F0C85ABE19EB6921');

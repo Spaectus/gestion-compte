@@ -18,7 +18,7 @@ class LoginPageCacheSubscriber implements EventSubscriberInterface
 {
     public const LOGIN_ROUTE = 'fos_user_security_login';
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             KernelEvents::RESPONSE => 'onKernelResponse',

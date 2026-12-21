@@ -81,7 +81,7 @@ class TimeLogEventListenerTest extends KernelTestCase
     public function testListenerIsSubscribedToTheAccountingEvents(string $eventName, string $method): void
     {
         $subscribed = [];
-        foreach (static::$container->get('event_dispatcher')->getListeners($eventName) as $listener) {
+        foreach (static::getContainer()->get('event_dispatcher')->getListeners($eventName) as $listener) {
             if (is_array($listener) && $listener[0] instanceof TimeLogEventListener) {
                 $subscribed[] = $listener[1];
             }

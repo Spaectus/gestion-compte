@@ -14,6 +14,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * Brings the shifts already generated in line with WEEK_CYCLE_REFERENCE_MONDAY.
@@ -29,6 +30,7 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
  * position. A shift a member booked themselves is listed, never deleted.
  * Without --force, nothing is changed.
  */
+#[AsCommand(name: 'app:shift:reconcile-week-cycle', description: 'Regenerate the shifts already generated with the wrong week of the cycle (WEEK_CYCLE_REFERENCE_MONDAY)')]
 class ShiftReconcileWeekCycleCommand extends Command
 {
     /** @var EntityManagerInterface */
@@ -60,8 +62,6 @@ class ShiftReconcileWeekCycleCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setName('app:shift:reconcile-week-cycle')
-            ->setDescription('Regenerate the shifts already generated with the wrong week of the cycle (WEEK_CYCLE_REFERENCE_MONDAY)')
             ->setHelp('Lists the shifts generated with another week of the cycle than the one of their day since WEEK_CYCLE_REFERENCE_MONDAY. With --force, deletes those nobody booked (or booked by the generation for their fixed shifter, who is told by e-mail unless --no-mail) and generates the right ones. Shifts booked by a member are only listed.')
             ->addOption('force', null, InputOption::VALUE_NONE, 'Apply the changes (default: only list them)')
             ->addOption('no-mail', null, InputOption::VALUE_NONE, 'Do not send the "shift deleted" e-mail to the fixed shifters (to tell them another way)')

@@ -26,15 +26,10 @@ class AnonymousBeneficiaryType extends AbstractType
         $this->tokenStorage = $tokenStorage;
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        // grab the user, do a quick sanity check that one exists
-        $user = $this->tokenStorage->getToken()->getUser();
-        if (!$user) {
-            throw new \LogicException(
-                'cannot be used without an authenticated user!'
-            );
-        }
+        // an anonymous visitor has no token since Symfony 6: no user
+        $user = $this->tokenStorage->getToken()?->getUser();
 
         $builder
             ->add('email', EmailType::class, [
@@ -87,7 +82,7 @@ class AnonymousBeneficiaryType extends AbstractType
 
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => AnonymousBeneficiary::class,

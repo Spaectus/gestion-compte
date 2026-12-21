@@ -18,7 +18,9 @@ use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use App\Entity\Period;
 use App\Entity\User;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:shift:generate', description: 'Generate shift from period')]
 class ShiftGenerateCommand extends Command
 {
     private $em;
@@ -50,8 +52,6 @@ class ShiftGenerateCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:shift:generate')
-            ->setDescription('Generate shift from period')
             ->setHelp('This command allows you to generate shift using period')
             ->addArgument('date', InputArgument::REQUIRED, 'The date format yyyy-mm-dd')
             ->addOption('to', 't', InputOption::VALUE_OPTIONAL, 'Every day until this date (not included)', '')

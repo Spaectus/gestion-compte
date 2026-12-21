@@ -30,7 +30,7 @@ class MembershipShiftExemptionType extends AbstractType
         $this->cycleType = $cycle_type;
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('shiftExemption', null, ['label' => 'Nature de l\'exemption'])
             ->add('description', TextareaType::class, ['label' => 'Commentaire', 'attr' => ['class' => 'materialize-textarea']])
@@ -77,14 +77,14 @@ class MembershipShiftExemptionType extends AbstractType
 
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => 'App\Entity\MembershipShiftExemption',
         ]);
     }
 
-    public function getBlockPrefix()
+    public function getBlockPrefix(): string
     {
         return 'app_membershipshiftexemption';
     }

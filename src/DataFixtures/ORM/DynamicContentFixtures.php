@@ -7,6 +7,7 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
+use App\Entity\User;
 
 class DynamicContentFixtures extends Fixture implements OrderedFixtureInterface, FixtureGroupInterface
 {
@@ -67,7 +68,7 @@ class DynamicContentFixtures extends Fixture implements OrderedFixtureInterface,
 
     public function load(ObjectManager $manager): void
     {
-        $admin = $this->getReference('admin_1');
+        $admin = $this->getReference('admin_1', User::class);
 
         foreach (self::CONTENTS as $i => $data) {
             $dynamicContent = new DynamicContent();

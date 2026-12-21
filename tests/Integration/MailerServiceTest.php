@@ -28,7 +28,7 @@ class MailerServiceTest extends KernelTestCase
         $this->setWelcomeContent('Welcome aboard, **read the charter**.');
         $user = $this->aUser('confirm-token-123');
 
-        static::$container->get('mailer_service')->sendConfirmationEmailMessage($user);
+        static::getContainer()->get('mailer_service')->sendConfirmationEmailMessage($user);
 
         $this->assertEmailCount(1);
         $email = $this->getMailerMessage(0);
@@ -48,7 +48,7 @@ class MailerServiceTest extends KernelTestCase
         $this->setWelcomeContent(null);
         $user = $this->aUser('confirm-token-123');
 
-        static::$container->get('mailer_service')->sendConfirmationEmailMessage($user);
+        static::getContainer()->get('mailer_service')->sendConfirmationEmailMessage($user);
 
         $this->assertEmailCount(1);
     }
@@ -57,7 +57,7 @@ class MailerServiceTest extends KernelTestCase
     {
         $user = $this->aUser('reset-token-456');
 
-        static::$container->get('mailer_service')->sendResettingEmailMessage($user);
+        static::getContainer()->get('mailer_service')->sendResettingEmailMessage($user);
 
         $this->assertEmailCount(1);
         $email = $this->getMailerMessage(0);

@@ -36,7 +36,7 @@ class BeneficiaryRemovalListener
             throw new \LogicException(sprintf('Beneficiary %d still holds a fixed post: free it before removing the beneficiary.', $beneficiary->getId()));
         }
 
-        $em = $args->getEntityManager();
+        $em = $args->getObjectManager();
         $user = $beneficiary->getUser();
 
         /** @var Shift $shift */

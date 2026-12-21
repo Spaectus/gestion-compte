@@ -12,15 +12,15 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Doctrine\ORM\Tools\Pagination\Paginator;
+use App\Entity\ShiftExemption;
 
 /**
  * Admin MembershipShiftExemption controller.
- *
- * @Route("admin/membershipshiftexemption")
  */
+#[Route(path: 'admin/membershipshiftexemption')]
 class AdminMembershipShiftExemptionController extends AbstractController
 {
     /**
@@ -54,7 +54,7 @@ class AdminMembershipShiftExemptionController extends AbstractController
             ])
             ->add('shiftExemption', EntityType::class, [
                 'label' => 'Motif',
-                'class' => 'App:ShiftExemption',
+                'class' => ShiftExemption::class,
                 'choice_label' => 'name',
                 'multiple' => false,
                 'required' => false,
@@ -83,10 +83,9 @@ class AdminMembershipShiftExemptionController extends AbstractController
     /**
      * Lists all membershipShiftExemption entities.
      *
-     * @Route("/", name="admin_membershipshiftexemption_index", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[Route(path: '/', name: 'admin_membershipshiftexemption_index', methods: ['GET', 'POST'])]
     public function indexAction(Request $request)
     {
         $em = $this->entityManager;
@@ -135,10 +134,9 @@ class AdminMembershipShiftExemptionController extends AbstractController
     /**
      * Creates a new membershipShiftExemption entity.
      *
-     * @Route("/new", name="admin_membershipshiftexemption_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[Route(path: '/new', name: 'admin_membershipshiftexemption_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request, MembershipService $membership_service)
     {
         $em = $this->entityManager;
@@ -174,10 +172,9 @@ class AdminMembershipShiftExemptionController extends AbstractController
     /**
      * Displays a form to edit an existing membershipShiftExemption entity.
      *
-     * @Route("/{id}/edit", name="admin_membershipshiftexemption_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[Route(path: '/{id}/edit', name: 'admin_membershipshiftexemption_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, MembershipShiftExemption $membershipShiftExemption, MembershipService $membership_service)
     {
         $em = $this->entityManager;
@@ -206,10 +203,9 @@ class AdminMembershipShiftExemptionController extends AbstractController
     /**
      * Deletes a membershipShiftExemption entity.
      *
-     * @Route("/{id}", name="admin_membershipshiftexemption_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[Route(path: '/{id}', name: 'admin_membershipshiftexemption_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, MembershipShiftExemption $membershipShiftExemption)
     {
         $em = $this->entityManager;

@@ -6,7 +6,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Job;
 use App\Form\JobType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -17,9 +17,8 @@ use Symfony\Component\Form\FormInterface;
 
 /**
  * Job controller.
- *
- * @Route("admin/job")
  */
+#[Route(path: 'admin/job')]
 class JobController extends AbstractController
 {
     /**
@@ -72,10 +71,9 @@ class JobController extends AbstractController
     /**
      * Lists all jobs.
      *
-     * @Route("/", name="job_list", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/', name: 'job_list', methods: ['GET', 'POST'])]
     public function listAction(Request $request)
     {
         $em = $this->entityManager;
@@ -100,10 +98,9 @@ class JobController extends AbstractController
     /**
      * add new job.
      *
-     * @Route("/new", name="job_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/new', name: 'job_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
         $em = $this->entityManager;
@@ -134,10 +131,9 @@ class JobController extends AbstractController
     /**
      * Edit job.
      *
-     * @Route("/{id}/edit", name="job_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/{id}/edit', name: 'job_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, Job $job)
     {
 
@@ -166,10 +162,9 @@ class JobController extends AbstractController
     /**
      * Delete job.
      *
-     * @Route("/{id}", name="job_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/{id}', name: 'job_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, Job $job)
     {
 
@@ -189,16 +184,15 @@ class JobController extends AbstractController
     /**
      * Job shifts widget generator.
      *
-     * @Route("/widget_generator", name="job_widget_generator", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/widget_generator', name: 'job_widget_generator', methods: ['GET', 'POST'])]
     public function widgetGeneratorAction(Request $request)
     {
         $form = $this->createFormBuilder()
             ->add('job', EntityType::class, [
                 'label' => 'Quel poste ?',
-                'class' => 'App:Job',
+                'class' => Job::class,
                 'choice_label' => 'name',
                 'multiple' => false,
                 'required' => true,

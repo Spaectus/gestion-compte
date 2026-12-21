@@ -7,9 +7,9 @@ use App\Entity\Job;
 use App\Entity\Shift;
 use App\Repository\ShiftRepository;
 use App\Tests\Support\Builder\MembershipBuilder;
+use App\Tests\Support\QueryLog;
 use App\Tests\Support\Builder\ShiftBuilder;
 use App\Tests\Support\PersistsEntities;
-use Doctrine\DBAL\Logging\DebugStack;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -99,8 +99,8 @@ class ShiftRepositoryOverlappingTest extends KernelTestCase
         $this->aShift('10:00', 60, $this->aBeneficiary());
         $em = static::entityManager();
         $em->clear();
-        $queries = new DebugStack();
-        $em->getConnection()->getConfiguration()->setSQLLogger($queries);
+        $queries = static::getContainer()->get(QueryLog::class);
+        $queries->reset();
 
         $names = [];
         foreach ($this->find('00:00', '23:59') as $shift) {
@@ -111,7 +111,6 @@ class ShiftRepositoryOverlappingTest extends KernelTestCase
                 $shift->getShifter()->getMembership()->getMemberNumber(),
             ];
         }
-        $em->getConnection()->getConfiguration()->setSQLLogger(null);
 
         $this->assertCount(3, $names);
         $this->assertCount(1, $queries->queries, 'One query for the page, not one per shift');

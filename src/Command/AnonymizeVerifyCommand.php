@@ -10,6 +10,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * Scans a SQL dump for personal data that should not be in it.
@@ -22,6 +23,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * Exits non-zero on the first sign of trouble, so a pipeline that ignores
  * exit codes is the only way to ship a leaking dump.
  */
+#[AsCommand(name: 'app:anonymize:verify', description: 'Check that a SQL dump carries no personal data')]
 class AnonymizeVerifyCommand extends Command
 {
     /**
@@ -34,8 +36,6 @@ class AnonymizeVerifyCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setName('app:anonymize:verify')
-            ->setDescription('Check that a SQL dump carries no personal data')
             ->setHelp(
                 <<<'HELP'
                     Streams a SQL dump and reports anything that looks like personal data:

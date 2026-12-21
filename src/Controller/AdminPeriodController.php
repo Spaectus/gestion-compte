@@ -16,7 +16,7 @@ use App\Service\BeneficiaryService;
 use App\Service\PeriodFormHelper;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormInterface;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -31,9 +31,8 @@ use Symfony\Component\Form\Form;
 
 /**
  * Admin Period Controller ("semaine type" coté admin).
- *
- * @Route("admin/period")
  */
+#[Route(path: 'admin/period')]
 class AdminPeriodController extends AbstractController
 {
     /**
@@ -58,10 +57,9 @@ class AdminPeriodController extends AbstractController
     /**
      * Display all the periods in a schedule (available and reserved).
      *
-     * @Route("/", name="admin_period_index", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[Route(path: '/', name: 'admin_period_index', methods: ['GET', 'POST'])]
     public function indexAction(Request $request, PeriodFormHelper $formHelper)
     {
         $em = $this->entityManager;
@@ -104,10 +102,9 @@ class AdminPeriodController extends AbstractController
     /**
      * Create a period.
      *
-     * @Route("/new", name="admin_period_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[Route(path: '/new', name: 'admin_period_new', methods: ['GET', 'POST'])]
     public function newPeriodAction(Request $request)
     {
         $em = $this->entityManager;
@@ -148,10 +145,9 @@ class AdminPeriodController extends AbstractController
     /**
      * Edit a period.
      *
-     * @Route("/{id}/edit", name="admin_period_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[Route(path: '/{id}/edit', name: 'admin_period_edit', methods: ['GET', 'POST'])]
     public function editPeriodAction(Request $request, Period $period)
     {
         $em = $this->entityManager;
@@ -217,10 +213,9 @@ class AdminPeriodController extends AbstractController
     /**
      * Create a position.
      *
-     * @Route("/{id}/position/add", name="admin_periodposition_new", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[Route(path: '/{id}/position/add', name: 'admin_periodposition_new', methods: ['POST'])]
     public function newPeriodPositionAction(Request $request, Period $period)
     {
         $em = $this->entityManager;
@@ -266,10 +261,9 @@ class AdminPeriodController extends AbstractController
     /**
      * Delete a position.
      *
-     * @Route("/{id}/position/{position}", name="admin_periodposition_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/{id}/position/{position}', name: 'admin_periodposition_delete', methods: ['DELETE'])]
     public function deletePeriodPositionAction(Request $request, Period $period, PeriodPosition $position)
     {
         $em = $this->entityManager;
@@ -290,10 +284,9 @@ class AdminPeriodController extends AbstractController
     /**
      * Book a position.
      *
-     * @Route("/{id}/position/{position}/book", name="admin_periodposition_book", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[Route(path: '/{id}/position/{position}/book', name: 'admin_periodposition_book', methods: ['POST'])]
     public function bookPeriodPositionAction(Request $request, Period $period, PeriodPosition $position, BeneficiaryService $beneficiary_service): Response
     {
         $em = $this->entityManager;
@@ -340,10 +333,9 @@ class AdminPeriodController extends AbstractController
     /**
      * Free a position.
      *
-     * @Route("/{id}/position/{position}/free", name="admin_periodposition_free", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[Route(path: '/{id}/position/{position}/free', name: 'admin_periodposition_free', methods: ['POST'])]
     public function freePeriodPositionAction(Request $request, Period $period, PeriodPosition $position, EventDispatcherInterface $event_dispatcher)
     {
         $em = $this->entityManager;
@@ -375,10 +367,9 @@ class AdminPeriodController extends AbstractController
     /**
      * Delete a period.
      *
-     * @Route("/{id}", name="admin_period_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/{id}', name: 'admin_period_delete', methods: ['DELETE'])]
     public function deletePeriodAction(Request $request, Period $period)
     {
         $em = $this->entityManager;
@@ -399,10 +390,9 @@ class AdminPeriodController extends AbstractController
     /**
      * Duplicate a period.
      *
-     * @Route("/copy", name="admin_period_copy", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/copy', name: 'admin_period_copy', methods: ['GET', 'POST'])]
     public function copyPeriodAction(Request $request)
     {
         $em = $this->entityManager;
@@ -460,10 +450,9 @@ class AdminPeriodController extends AbstractController
     /**
      * Generate shifts for a given date.
      *
-     * @Route("/generateShifts/", name="admin_shifts_generation", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/generateShifts/', name: 'admin_shifts_generation', methods: ['GET', 'POST'])]
     public function generateShiftsForDateAction(Request $request, KernelInterface $kernel)
     {
 

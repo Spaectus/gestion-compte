@@ -6,7 +6,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Formation;
 use App\Form\FormationType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\Form\FormInterface;
@@ -14,10 +14,9 @@ use Symfony\Component\Form\FormInterface;
 /**
  * Formation controller.
  *
- * @Route("admin/formations")
- *
  * @Security("is_granted('ROLE_ADMIN')")
  */
+#[Route(path: 'admin/formations')]
 class FormationController extends AbstractController
 {
     /**
@@ -33,10 +32,9 @@ class FormationController extends AbstractController
     /**
      * Formations list.
      *
-     * @Route("/", name="formation_list", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/', name: 'formation_list', methods: ['GET'])]
     public function indexAction(Request $request)
     {
         $em = $this->entityManager;
@@ -49,10 +47,9 @@ class FormationController extends AbstractController
     /**
      * Formation new.
      *
-     * @Route("/new", name="formation_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/new', name: 'formation_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
         $em = $this->entityManager;
@@ -83,10 +80,9 @@ class FormationController extends AbstractController
     /**
      * Formation edit.
      *
-     * @Route("/{id}/edit", name="formation_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/{id}/edit', name: 'formation_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, Formation $formation)
     {
 
@@ -113,10 +109,9 @@ class FormationController extends AbstractController
     /**
      * Formation delete.
      *
-     * @Route("/{id}", name="formation_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/{id}', name: 'formation_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, Formation $formation)
     {
 

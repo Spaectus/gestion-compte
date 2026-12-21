@@ -62,7 +62,7 @@ Deux cas, signalés au fil du texte :
 
    | Variable | Nouvelle valeur |
    |---|---|
-   | `DATABASE_URL` | `mysql://gestion_compte:<MARIADB_PASSWORD>@database:3306/gestion_compte?serverVersion=mariadb-10.11.19&charset=utf8mb4` |
+   | `DATABASE_URL` | `mysql://gestion_compte:<MARIADB_PASSWORD>@database:3306/gestion_compte?serverVersion=10.11.19-MariaDB&charset=utf8mb4` |
    | `MAILER_DSN` | un `smtp://…` (ni `sendmail://`, ni `localhost`, qui désigne désormais le conteneur) |
    | `TRUSTED_PROXIES` | vide (ligne vide, commentée ou absente : c'est équivalent), sauf [derrière un proxy existant](install.serveur.docker.md#derrière-un-proxy-existant), donc sur un serveur partagé |
    | `TRUSTED_HOSTS` | le domaine du site (`'^membres\.macoop\.fr$'`) : **obligatoire** [derrière un proxy existant](install.serveur.docker.md#derrière-un-proxy-existant), sans inconvénient dans les autres cas |

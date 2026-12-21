@@ -9,13 +9,15 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
+use App\Entity\Beneficiary;
+use App\Entity\User;
 
 class MembershipFixtures extends Fixture implements OrderedFixtureInterface, FixtureGroupInterface
 {
     /**
      * @throws \Exception
      */
-    public function load(ObjectManager $manager)
+    public function load(ObjectManager $manager): void
     {
         FixtureTools::seedRandomGenerator(static::class);
 
@@ -37,7 +39,7 @@ class MembershipFixtures extends Fixture implements OrderedFixtureInterface, Fix
                 $date = new \DateTime('-' . rand(0, 730) . ' days');
                 $membership->setWithdrawnDate($date);
                 $rand_admin_id = rand(1, $adminsAmount);
-                $membership->setWithdrawnBy($this->getReference('admin_' . $rand_admin_id));
+                $membership->setWithdrawnBy($this->getReference('admin_' . $rand_admin_id, User::class));
 
             } else {
                 $membership->setWithdrawn(0);
@@ -64,7 +66,7 @@ class MembershipFixtures extends Fixture implements OrderedFixtureInterface, Fix
             $membership->setFirstShiftDate($date);
 
             // set beneficiary
-            $beneficiary = $this->getReference('beneficiary_' . $i);
+            $beneficiary = $this->getReference('beneficiary_' . $i, Beneficiary::class);
             $membership->setMainBeneficiary($beneficiary);
             $beneficiary->setMembership($membership);
 

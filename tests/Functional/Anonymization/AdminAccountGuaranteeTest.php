@@ -4,7 +4,9 @@ namespace App\Tests\Functional\Anonymization;
 
 use App\Anonymization\AdminAccountGuarantee;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Configuration;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Schema\DefaultSchemaManagerFactory;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -30,7 +32,7 @@ class AdminAccountGuaranteeTest extends KernelTestCase
     public static function setUpBeforeClass(): void
     {
         self::bootKernel();
-        self::$source = self::$container->get('doctrine.dbal.default_connection');
+        self::$source = self::getContainer()->get('doctrine.dbal.default_connection');
 
         $parameters = self::$source->getParams();
         self::$scratchName = ($parameters['dbname'] ?? 'symfony') . '_admin_guarantee_test_' . getmypid();
@@ -40,7 +42,7 @@ class AdminAccountGuaranteeTest extends KernelTestCase
 
         $parameters['dbname'] = self::$scratchName;
         unset($parameters['url']);
-        self::$scratch = DriverManager::getConnection($parameters);
+        self::$scratch = DriverManager::getConnection($parameters, (new Configuration())->setSchemaManagerFactory(new DefaultSchemaManagerFactory()));
     }
 
     public static function tearDownAfterClass(): void

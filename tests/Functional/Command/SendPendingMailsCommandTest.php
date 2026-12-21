@@ -19,8 +19,8 @@ class SendPendingMailsCommandTest extends CommandTestCase
     {
         parent::setUp();
         static::bootKernel();
-        static::$container->get('doctrine')->getConnection()->executeStatement('DELETE FROM email_log');
-        static::$container->get(MailQueueStatus::class)->reset();
+        static::getContainer()->get('doctrine')->getConnection()->executeStatement('DELETE FROM email_log');
+        static::getContainer()->get(MailQueueStatus::class)->reset();
     }
 
     public function testSendsTheQueuedMailsAndMarksThemSent(): void
@@ -40,7 +40,7 @@ class SendPendingMailsCommandTest extends CommandTestCase
 
     public function testItNotesWhenItLastRanSoThatTheQueueIsOnlyUsedWhileItRuns(): void
     {
-        $status = static::$container->get(MailQueueStatus::class);
+        $status = static::getContainer()->get(MailQueueStatus::class);
         $this->assertNull($status->lastRun());
 
         $this->runCommand('app:mail:send-pending');
@@ -51,7 +51,7 @@ class SendPendingMailsCommandTest extends CommandTestCase
 
     private function queue(string ...$recipients): void
     {
-        $mailer = static::$container->get('mailer.mailer');
+        $mailer = static::getContainer()->get('mailer.mailer');
         foreach ($recipients as $to) {
             $mailer->send(MailMetadata::queue(MailMetadata::written(
                 (new Email())->from('sender@example.org')->to($to)->subject('Group')->html('<p>Hello</p>'),
@@ -66,6 +66,6 @@ class SendPendingMailsCommandTest extends CommandTestCase
      */
     private function statuses(): array
     {
-        return static::$container->get('doctrine')->getConnection()->fetchFirstColumn('SELECT status FROM email_log ORDER BY id');
+        return static::getContainer()->get('doctrine')->getConnection()->fetchFirstColumn('SELECT status FROM email_log ORDER BY id');
     }
 }

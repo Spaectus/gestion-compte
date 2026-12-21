@@ -11,7 +11,7 @@ use Doctrine\Persistence\ObjectManager;
 
 class AdminFixtures extends Fixture implements FixtureGroupInterface, OrderedFixtureInterface
 {
-    public function load(ObjectManager $manager)
+    public function load(ObjectManager $manager): void
     {
 
         $adminsCount = FixturesConstants::ADMINS_COUNT;
@@ -43,7 +43,7 @@ class AdminFixtures extends Fixture implements FixtureGroupInterface, OrderedFix
         return ['period', 'admin'];
     }
 
-    public function getOrder()
+    public function getOrder(): int
     {
         return 2;
     }

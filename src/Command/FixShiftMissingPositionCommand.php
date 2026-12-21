@@ -10,7 +10,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
 use App\Entity\PeriodPosition;
 use App\Entity\Shift;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:shift:fix_missing_position', description: 'Fix shifts without position (find and attach corresponding position)')]
 class FixShiftMissingPositionCommand extends Command
 {
     private $em;
@@ -29,8 +31,6 @@ class FixShiftMissingPositionCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:shift:fix_missing_position')
-            ->setDescription('Fix shifts without position (find and attach corresponding position)')
             ->setHelp('This command allows you to fix missing shift position data (most likely deleted by the migration Version20211223205749')
             ->addOption('dry_run', null, InputOption::VALUE_NONE, 'Dry run')
         ;
@@ -108,7 +108,7 @@ class FixShiftMissingPositionCommand extends Command
                     }
 
                     if (!$dry_run) {
-                        $this->em->createQuery('UPDATE App:Shift s SET s.position = :position WHERE s.id in (:ids)')
+                        $this->em->createQuery('UPDATE App\Entity\Shift s SET s.position = :position WHERE s.id in (:ids)')
                             ->setParameter('position', $period_position)
                             ->setParameter('ids', $period_position_shifts_without_position_filtered)
                             ->execute()

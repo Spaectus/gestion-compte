@@ -8,7 +8,9 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Doctrine\ORM\ORMException;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:shiftfreelog:init_shift_string_field', description: 'Init ShiftFreeLog.shiftString data')]
 class InitShiftFreeLogShiftStringFieldCommand extends Command
 {
     private $em;
@@ -24,8 +26,6 @@ class InitShiftFreeLogShiftStringFieldCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:shiftfreelog:init_shift_string_field')
-            ->setDescription('Init ShiftFreeLog.shiftString data')
             ->setHelp('This command allows you to init ShiftFreeLog.shiftString data')
         ;
     }

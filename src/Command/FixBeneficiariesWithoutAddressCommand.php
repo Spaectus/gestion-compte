@@ -8,7 +8,9 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:user:fix_beneficiary_addresses', description: 'Fix beneficiaries without address')]
 class FixBeneficiariesWithoutAddressCommand extends Command
 {
     private $em;
@@ -21,13 +23,7 @@ class FixBeneficiariesWithoutAddressCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
-    {
-        $this
-            ->setName('app:user:fix_beneficiary_addresses')
-            ->setDescription('Fix beneficiaries without address')
-        ;
-    }
+    protected function configure() {}
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {

@@ -10,7 +10,7 @@ use App\Service\MembershipService;
 use App\Service\ShiftService;
 use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use App\Entity\DynamicContent;
@@ -18,9 +18,8 @@ use App\Entity\Shift;
 
 /**
  * Booking controller.
- *
- * @Route("card_reader")
  */
+#[Route(path: 'card_reader')]
 class CardReaderController extends AbstractController
 {
     /**
@@ -40,9 +39,7 @@ class CardReaderController extends AbstractController
         $this->shiftValidationAdvanceMinutes = max(0, $shiftValidationAdvanceMinutes);
     }
 
-    /**
-     * @Route("/", name="card_reader_index")
-     */
+    #[Route(path: '/', name: 'card_reader_index')]
     public function indexAction(Request $request, ShiftService $shift_service)
     {
         $this->denyAccessUnlessGranted('card_reader', $this->getUser());
@@ -64,9 +61,7 @@ class CardReaderController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/check", name="card_reader_check", methods={"POST"})
-     */
+    #[Route(path: '/check', name: 'card_reader_check', methods: ['POST'])]
     public function checkAction(Request $request, MembershipService $membership_service, EventDispatcherInterface $event_dispatcher)
     {
         $em = $this->entityManager;

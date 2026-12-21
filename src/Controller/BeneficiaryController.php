@@ -13,7 +13,7 @@ use Symfony\Component\Form\Form;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -22,9 +22,8 @@ use Symfony\Component\Validator\Constraints\Regex;
 
 /**
  * Beneficiary controller.
- *
- * @Route("beneficiary")
  */
+#[Route(path: 'beneficiary')]
 class BeneficiaryController extends AbstractController
 {
     /** How many members the public search by first name shows at most. */
@@ -65,10 +64,9 @@ class BeneficiaryController extends AbstractController
     /**
      * Displays a form to edit an existing user entity.
      *
-     * @Route("/{id}/edit", name="beneficiary_edit", methods={"GET", "POST"})
-     *
      * @return RedirectResponse|Response
      */
+    #[Route(path: '/{id}/edit', name: 'beneficiary_edit', methods: ['GET', 'POST'])]
     public function editBeneficiaryAction(Request $request, Beneficiary $beneficiary)
     {
         $member = $beneficiary->getMembership();
@@ -94,9 +92,8 @@ class BeneficiaryController extends AbstractController
 
     /**
      * Set as main beneficiary.
-     *
-     * @Route("/{id}/set_main", name="beneficiary_set_main", methods={"GET"})
      */
+    #[Route(path: '/{id}/set_main', name: 'beneficiary_set_main', methods: ['GET'])]
     public function setAsMainBeneficiaryAction(Beneficiary $beneficiary): RedirectResponse
     {
         $member = $beneficiary->getMembership();
@@ -115,9 +112,8 @@ class BeneficiaryController extends AbstractController
 
     /**
      * Detaches a beneficiary entity.
-     *
-     * @Route("/{id}/detach", name="beneficiary_detach", methods={"POST"})
      */
+    #[Route(path: '/{id}/detach', name: 'beneficiary_detach', methods: ['POST'])]
     public function detachBeneficiaryAction(Request $request, Beneficiary $beneficiary): RedirectResponse
     {
         $member = $beneficiary->getMembership();
@@ -182,9 +178,8 @@ class BeneficiaryController extends AbstractController
 
     /**
      * Deletes a beneficiary entity.
-     *
-     * @Route("/{id}", name="beneficiary_delete", methods={"DELETE"})
      */
+    #[Route(path: '/{id}', name: 'beneficiary_delete', methods: ['DELETE'])]
     public function deleteBeneficiaryAction(Request $request, Beneficiary $beneficiary, BeneficiaryRemovalChecker $removalChecker): RedirectResponse
     {
         $member = $beneficiary->getMembership();
@@ -239,9 +234,7 @@ class BeneficiaryController extends AbstractController
         return $errors;
     }
 
-    /**
-     * @Route("/find_member_number", name="find_member_number")
-     */
+    #[Route(path: '/find_member_number', name: 'find_member_number')]
     public function findMemberNumberAction(Request $request): Response
     {
         $em = $this->entityManager;
@@ -292,9 +285,7 @@ class BeneficiaryController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/{id}/confirm", name="confirm", methods={"POST"})
-     */
+    #[Route(path: '/{id}/confirm', name: 'confirm', methods: ['POST'])]
     public function confirmAction(Beneficiary $beneficiary, Request $request): Response
     {
         return $this->render('beneficiary/confirm.html.twig', ['beneficiary' => $beneficiary]);
@@ -307,6 +298,6 @@ class BeneficiaryController extends AbstractController
             return $this->redirectToRoute('member_show', ['member_number' => $member->getMemberNumber()]);
         }
 
-        return $this->redirectToRoute('member_show', ['member_number' => $member->getMemberNumber(), 'token' => $user->getTmpToken($this->requestStack->getSession()->get('token_key') . $this->getCurrentAppUser()->getUsername())]);
+        return $this->redirectToRoute('member_show', ['member_number' => $member->getMemberNumber(), 'token' => $user->getTmpToken($this->requestStack->getSession()->get('token_key') . $this->getCurrentAppUser()->getUserIdentifier())]);
     }
 }

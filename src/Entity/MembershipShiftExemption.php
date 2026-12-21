@@ -14,14 +14,9 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
  * @ORM\HasLifecycleCallbacks()
  *
  * @ORM\Entity(repositoryClass="App\Repository\MembershipShiftExemptionRepository")
- *
- * @UniqueEntity(
- *     fields={"membership", "start"},
- * )
- * @UniqueEntity(
- *     fields={"membership", "end"},
- * )
  */
+#[UniqueEntity(fields: ['membership', 'start'])]
+#[UniqueEntity(fields: ['membership', 'end'])]
 class MembershipShiftExemption
 {
     /**
@@ -45,10 +40,9 @@ class MembershipShiftExemption
     /**
      * @var string
      *
-     * @Assert\NotBlank
-     *
      * @ORM\Column(name="description", type="string", length=255, nullable=false)
      */
+    #[Assert\NotBlank]
     private $description;
 
     /**
@@ -59,19 +53,16 @@ class MembershipShiftExemption
     private $membership;
 
     /**
-     * @Assert\Type("\DateTimeInterface")
-     *
      * @ORM\Column(name="start", type="date")
      */
+    #[Assert\Type('\DateTimeInterface')]
     private $start;
 
     /**
-     * @Assert\Type("\DateTimeInterface")
-     *
-     * @Assert\GreaterThan(propertyPath="start")
-     *
      * @ORM\Column(name="end", type="date")
      */
+    #[Assert\Type('\DateTimeInterface')]
+    #[Assert\GreaterThan(propertyPath: 'start')]
     private $end;
 
     /**
@@ -268,9 +259,7 @@ class MembershipShiftExemption
         return $this->createdBy;
     }
 
-    /**
-     * @Assert\IsTrue(message="La date de début doit être avant celle de fin")
-     */
+    #[Assert\IsTrue(message: 'La date de début doit être avant celle de fin')]
     public function isStartBeforeEnd()
     {
         return $this->start < $this->end;

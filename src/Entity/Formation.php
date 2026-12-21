@@ -15,9 +15,8 @@ use Doctrine\Common\Collections\Collection;
  * @ORM\HasLifecycleCallbacks()
  *
  * @ORM\Entity(repositoryClass="App\Repository\FormationRepository")
- *
- * @UniqueEntity(fields={"name"}, message="Ce nom est déjà utilisé par une autre formation")
  */
+#[UniqueEntity(fields: ['name'], message: 'Ce nom est déjà utilisé par une autre formation')]
 class Formation
 {
     /**

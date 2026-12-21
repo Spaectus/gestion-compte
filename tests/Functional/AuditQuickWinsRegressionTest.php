@@ -22,7 +22,7 @@ class AuditQuickWinsRegressionTest extends FunctionalTestCase
     public function testThePriorShifterReservationDelayIsANumberOfDays(): void
     {
         static::bootKernel();
-        $delay = static::$container->getParameter('reserve_new_shift_to_prior_shifter_delay');
+        $delay = static::getContainer()->getParameter('reserve_new_shift_to_prior_shifter_delay');
 
         $this->assertIsNotBool($delay);
         $this->assertSame(7, (int) $delay, 'RESERVE_NEW_SHIFT_TO_PRIOR_SHIFTER_DELAY is 7 in .env.test.');

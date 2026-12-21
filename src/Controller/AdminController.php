@@ -19,17 +19,16 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 
 /**
  * Admin controller.
  *
- * @Route("admin")
- *
  * @Security("is_granted('ROLE_ADMIN_PANEL')")
  */
+#[Route(path: 'admin')]
 class AdminController extends AbstractController
 {
     /**
@@ -51,10 +50,9 @@ class AdminController extends AbstractController
     /**
      * Admin panel.
      *
-     * @Route("/", name="admin", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_ADMIN_PANEL')")
      */
+    #[Route(path: '/', name: 'admin', methods: ['GET'])]
     public function indexAction(Request $request, SwipeCard $swipeCardHelper)
     {
         return $this->render('admin/index.html.twig', [
@@ -69,10 +67,9 @@ class AdminController extends AbstractController
      *
      * @return Response
      *
-     * @Route("/users", name="user_index", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[Route(path: '/users', name: 'user_index', methods: ['GET', 'POST'])]
     public function usersAction(Request $request, SearchUserFormHelper $formHelper)
     {
         $defaults = [
@@ -180,10 +177,9 @@ class AdminController extends AbstractController
      *
      * @return Response
      *
-     * @Route("/non_member_users", name="non_member_users_list", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/non_member_users', name: 'non_member_users_list', methods: ['GET'])]
     public function nonMemberUsersAction(Request $request)
     {
         $em = $this->entityManager;
@@ -200,10 +196,9 @@ class AdminController extends AbstractController
      *
      * @return Response
      *
-     * @Route("/admin_users", name="admin_users_list", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/admin_users', name: 'admin_users_list', methods: ['GET'])]
     public function adminUsersAction(Request $request)
     {
         $em = $this->entityManager;
@@ -229,10 +224,9 @@ class AdminController extends AbstractController
      *
      * @return Response
      *
-     * @Route("/roles", name="roles_list", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/roles', name: 'roles_list', methods: ['GET'])]
     public function rolesListAction(Request $request)
     {
         $em = $this->entityManager;
@@ -261,10 +255,9 @@ class AdminController extends AbstractController
     /**
      * Import from CSV.
      *
-     * @Route("/importcsv", name="user_import_csv", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/importcsv', name: 'user_import_csv', methods: ['GET', 'POST'])]
     public function csvImportAction(Request $request, KernelInterface $kernel)
     {
         $form = $this->createFormBuilder()

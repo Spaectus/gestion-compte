@@ -33,14 +33,12 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use App\Entity\Beneficiary;
 use Symfony\Component\Form\Form;
 
-/**
- * @Route("shift")
- */
+#[Route(path: 'shift')]
 class ShiftController extends AbstractController
 {
     /**
@@ -91,10 +89,9 @@ class ShiftController extends AbstractController
     }
 
     /**
-     * @Route("/new", name="shift_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[Route(path: '/new', name: 'shift_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request, ShiftService $shift_service)
     {
         $em = $this->entityManager;
@@ -168,10 +165,9 @@ class ShiftController extends AbstractController
     /**
      * Book a shift.
      *
-     * @Route("/{id}/book", name="shift_book", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/{id}/book', name: 'shift_book', methods: ['POST'])]
     public function bookShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher, ShiftBookingService $booking_service): Response
     {
         $em = $this->entityManager;
@@ -206,10 +202,9 @@ class ShiftController extends AbstractController
     /**
      * Book a shift (admin side).
      *
-     * @Route("/{id}/book_admin", name="shift_book_admin", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[Route(path: '/{id}/book_admin', name: 'shift_book_admin', methods: ['GET', 'POST'])]
     public function bookShiftAdminAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher, BeneficiaryService $beneficiary_service, ShiftBookingService $booking_service)
     {
         $em = $this->entityManager;
@@ -282,10 +277,9 @@ class ShiftController extends AbstractController
     /**
      * Free a shift.
      *
-     * @Route("/{id}/free", name="shift_free", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/{id}/free', name: 'shift_free', methods: ['POST'])]
     public function freeShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher)
     {
         $em = $this->entityManager;
@@ -334,10 +328,9 @@ class ShiftController extends AbstractController
     /**
      * Free a shift (admin side).
      *
-     * @Route("/{id}/free_admin", name="shift_free_admin", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[Route(path: '/{id}/free_admin', name: 'shift_free_admin', methods: ['POST'])]
     public function freeShiftAdminAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher)
     {
         $em = $this->entityManager;
@@ -425,10 +418,9 @@ class ShiftController extends AbstractController
     /**
      * validate / invalidate a shift.
      *
-     * @Route("/{id}/validate_admin", name="shift_validate_admin", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[Route(path: '/{id}/validate_admin', name: 'shift_validate_admin', methods: ['POST'])]
     public function validateShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher, ShiftBookingService $booking_service)
     {
         $em = $this->entityManager;
@@ -489,9 +481,8 @@ class ShiftController extends AbstractController
 
     /**
      * Accept a reserved shift.
-     *
-     * @Route("/{id}/accept", name="shift_accept_reserved", methods={"GET"})
      */
+    #[Route(path: '/{id}/accept', name: 'shift_accept_reserved', methods: ['GET'])]
     public function acceptReservedShiftAction(Request $request, Shift $shift, EventDispatcherInterface $event_dispatcher)
     {
         $em = $this->entityManager;
@@ -532,9 +523,8 @@ class ShiftController extends AbstractController
 
     /**
      * Reject a reserved shift.
-     *
-     * @Route("/{id}/reject", name="shift_reject_reserved", methods={"GET"})
      */
+    #[Route(path: '/{id}/reject', name: 'shift_reject_reserved', methods: ['GET'])]
     public function rejectReservedShiftAction(Request $request, Shift $shift)
     {
         $em = $this->entityManager;
@@ -571,10 +561,9 @@ class ShiftController extends AbstractController
     /**
      * delete a shift.
      *
-     * @Route("/{id}", name="shift_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/{id}', name: 'shift_delete', methods: ['DELETE'])]
     public function deleteShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher)
     {
         $em = $this->entityManager;
@@ -624,9 +613,7 @@ class ShiftController extends AbstractController
 
     }
 
-    /**
-     * @Route("/{id}/contact_form", name="shift_contact_form", methods={"GET","POST"})
-     */
+    #[Route(path: '/{id}/contact_form', name: 'shift_contact_form', methods: ['GET', 'POST'])]
     public function contactFormAction(Request $request, Shift $shift, MailerInterface $mailer)
     {
         if (!$shift->getShifter()) {
@@ -692,9 +679,8 @@ class ShiftController extends AbstractController
 
     /**
      * Widget display.
-     *
-     * @Route("/widget", name="shift_widget", methods={"GET"})
      */
+    #[Route(path: '/widget', name: 'shift_widget', methods: ['GET'])]
     public function widgetAction(Request $request)
     {
         $buckets = [];

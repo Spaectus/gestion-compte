@@ -3,6 +3,7 @@
 namespace App\Monolog;
 
 use App\Entity\User;
+use Monolog\LogRecord;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
 class MonologUserProcessor
@@ -14,7 +15,7 @@ class MonologUserProcessor
         $this->tokenStorage = $tokenStorage;
     }
 
-    public function processRecord(array $record)
+    public function processRecord(LogRecord $record): LogRecord
     {
         /** @var User $current_user */
         $current_user = $this->tokenStorage->getToken() ? $this->tokenStorage->getToken()->getUser() : null;
@@ -25,9 +26,9 @@ class MonologUserProcessor
             if ($beneficiary) {
                 $text .= ' (' . $beneficiary->getDisplayNameWithMemberNumber() . ')';
             }
-            $record['extra']['user'] = $text;
+            $record->extra['user'] = $text;
         } elseif ($current_user) {
-            $record['extra']['user'] = $current_user;
+            $record->extra['user'] = $current_user;
         }
 
         return $record;

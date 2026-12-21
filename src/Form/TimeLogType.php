@@ -11,20 +11,20 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class TimeLogType extends AbstractType
 {
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('description', TextareaType::class, ['required' => true, 'label' => 'Motif', 'attr' => ['class' => 'materialize-textarea']]);
         $builder->add('time', NumberType::class, ['required' => true, 'label' => 'Valeur négative ou positive en minutes']);
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => TimeLog::class,
         ]);
     }
 
-    public function getBlockPrefix()
+    public function getBlockPrefix(): string
     {
         return 'App_note';
     }

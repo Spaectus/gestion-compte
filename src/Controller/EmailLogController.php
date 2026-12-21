@@ -15,13 +15,12 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * History of the mails sent by the application.
- *
- * @Route("admin/mails/historique")
  */
+#[Route(path: 'admin/mails/historique')]
 class EmailLogController extends AbstractController
 {
     /**
@@ -39,10 +38,9 @@ class EmailLogController extends AbstractController
     /**
      * Lists the sent mails, newest first.
      *
-     * @Route("/", name="admin_email_log_index", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[Route(path: '/', name: 'admin_email_log_index', methods: ['GET', 'POST'])]
     public function indexAction(Request $request): Response
     {
         $form = $this->createFilterForm();
@@ -84,10 +82,9 @@ class EmailLogController extends AbstractController
     /**
      * The mails sent together (one per recipient of a group).
      *
-     * @Route("/groupe/{batchId}", name="admin_email_log_batch", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[Route(path: '/groupe/{batchId}', name: 'admin_email_log_batch', methods: ['GET'])]
     public function batchAction(Request $request, string $batchId): Response
     {
         $repository = $this->entityManager->getRepository(EmailLog::class);
@@ -117,10 +114,9 @@ class EmailLogController extends AbstractController
     /**
      * Details of a sent mail.
      *
-     * @Route("/{id}", name="admin_email_log_show", methods={"GET"}, requirements={"id"="\d+"})
-     *
      * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[Route(path: '/{id}', name: 'admin_email_log_show', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function showAction(EmailLog $emailLog): Response
     {
         $batchId = $emailLog->getBatchId();

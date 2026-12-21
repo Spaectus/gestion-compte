@@ -22,7 +22,9 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use App\Entity\Code;
 use Twig\Environment;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:code:verify_change', description: 'Send reminder to validate code change if necessary')]
 class VerifyCodeChangeCommand extends Command
 {
     private $em;
@@ -59,8 +61,6 @@ class VerifyCodeChangeCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:code:verify_change')
-            ->setDescription('Send reminder to validate code change if necessary')
             ->setHelp('This command send email to the user who generate the last code if he did not validate on the app that he actually change physically the code')
             ->addOption('last_run', '', InputOption::VALUE_OPTIONAL, 'fréquence de cette commande, pour ne pas envoyer plusieurs fois le mail, en heures', 24)
         ;

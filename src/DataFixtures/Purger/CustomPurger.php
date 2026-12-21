@@ -2,12 +2,12 @@
 
 namespace App\DataFixtures\Purger;
 
-use Doctrine\Common\DataFixtures\Purger\ORMPurger;
+use Doctrine\Common\DataFixtures\Purger\ORMPurgerInterface;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityManagerInterface;
 
-class CustomPurger extends ORMPurger
+class CustomPurger implements ORMPurgerInterface
 {
     private $entityManager;
     private $excludedTables = ['migration_versions', 'dynamic_content'];
@@ -15,7 +15,11 @@ class CustomPurger extends ORMPurger
     public function __construct(EntityManagerInterface $entityManager, array $excluded = [])
     {
         $this->entityManager = $entityManager;
-        parent::__construct($this->entityManager, $excluded);
+    }
+
+    public function setEntityManager(EntityManagerInterface $em): void
+    {
+        $this->entityManager = $em;
     }
 
     /**
@@ -30,7 +34,7 @@ class CustomPurger extends ORMPurger
         echo "\n Purging database expect tables: " . implode(', ', $this->excludedTables) . "\n";
 
         $conn = $this->entityManager->getConnection();
-        $sm = $conn->getSchemaManager();
+        $sm = $conn->createSchemaManager();
 
         $conn->executeQuery('SET FOREIGN_KEY_CHECKS = 0;');
         foreach ($sm->listTableNames() as $tableName) {
@@ -57,7 +61,7 @@ class CustomPurger extends ORMPurger
             return;
         }
 
-        $driverConnection = $conn->getWrappedConnection();
+        $driverConnection = $conn->getNativeConnection();
         if ($driverConnection instanceof \PDO && !$driverConnection->inTransaction()) {
             $driverConnection->beginTransaction();
         }

@@ -38,7 +38,7 @@ class HelloassoEventListenerTest extends KernelTestCase
         $payment->setStatus('Authorized');
         static::persist($payment);
 
-        static::$container->get('event_dispatcher')->dispatch(new HelloassoEvent($payment, null), HelloassoEvent::PAYMENT_AFTER_SAVE);
+        static::getContainer()->get('event_dispatcher')->dispatch(new HelloassoEvent($payment, null), HelloassoEvent::PAYMENT_AFTER_SAVE);
 
         $this->assertEmailCount(1);
         $email = $this->getMailerMessage(0);

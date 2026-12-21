@@ -60,6 +60,6 @@ class MailQueueStatusTest extends KernelTestCase
 
     private function connection(): Connection
     {
-        return static::$container->get('doctrine.dbal.default_connection');
+        return static::getContainer()->get('doctrine.dbal.default_connection');
     }
 }

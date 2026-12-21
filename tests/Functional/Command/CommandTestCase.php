@@ -69,7 +69,7 @@ abstract class CommandTestCase extends FunctionalTestCase
     protected function runCommand(string $name, array $input = []): CommandTester
     {
         // static::$kernel outlives the shutdown of the previous test: the container tells whether it is booted.
-        $kernel = null !== static::$container ? static::$kernel : static::bootKernel();
+        $kernel = static::$booted ? static::$kernel : static::bootKernel();
         $application = new Application($kernel);
         $application->setAutoExit(false);
 

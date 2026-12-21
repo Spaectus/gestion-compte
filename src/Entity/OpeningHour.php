@@ -172,9 +172,7 @@ class OpeningHour
         return $this->end;
     }
 
-    /**
-     * @Assert\IsTrue(message="L'heure de début doit être avant celle de fin")
-     */
+    #[Assert\IsTrue(message: "L'heure de début doit être avant celle de fin")]
     public function isStartBeforeEnd()
     {
         if (!$this->closed) {

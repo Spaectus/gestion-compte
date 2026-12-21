@@ -29,9 +29,8 @@ class ProcessUpdate
      * @var \DateTime
      *
      * @ORM\Column(name="date", type="datetime")
-     *
-     * @Assert\Type("\DateTimeInterface")
      */
+    #[Assert\Type('\DateTimeInterface')]
     private $date;
 
     /**

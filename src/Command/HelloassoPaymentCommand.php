@@ -13,7 +13,9 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:helloasso:payment', description: 'Tools for helloasso payment')]
 class HelloassoPaymentCommand extends Command
 {
     private $em;
@@ -32,8 +34,6 @@ class HelloassoPaymentCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:helloasso:payment')
-            ->setDescription('Tools for helloasso payment')
             ->setHelp('This command is an helper for helloasso payment')
             ->addArgument('save_after_id', InputArgument::OPTIONAL, 'a payment id to trigger a "save after" on')
             ->addOption('list_orphan', 'lo', InputOption::VALUE_NONE, 'List orphan payments')

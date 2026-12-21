@@ -17,7 +17,7 @@ use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use App\Entity\DynamicContent;
 use App\Entity\Event;
 use App\Entity\Shift;
@@ -42,9 +42,7 @@ class DefaultController extends AbstractController
     private const REREGISTRATION_MESSAGE_DEFAULT = "Ton adhésion expire dans {{ remainingDays }} jours.\n\n"
         . 'Tu peux ré-adhérer en ligne par carte bancaire ou bien au bureau des membres par chèque, espèce ou {{ local_currency_name }}.';
 
-    /**
-     * @Route("/", name="homepage")
-     */
+    #[Route(path: '/', name: 'homepage')]
     public function indexAction(Request $request, MembershipService $membership_service, ShiftService $shift_service, EditableText $editableText)
     {
         $first = null;
@@ -62,7 +60,7 @@ class DefaultController extends AbstractController
 
                 if ($membership->getWithdrawn()) {
                     $this->container->get('security.token_storage')->setToken(null);
-                    $this->container->get('session')->invalidate();
+                    $request->getSession()->invalidate();
                     $this->addFlash('error', 'Compte fermé !');
 
                     return $this->redirectToRoute('homepage');
@@ -164,21 +162,18 @@ class DefaultController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/about", name="about")
-     */
+    #[Route(path: '/about', name: 'about')]
     public function aboutAction()
     {
         return $this->render('default/about.html.twig', []);
     }
 
     /**
-     * @Route("/schedule", name="schedule", methods={"GET","POST"})
-     *
      * @Security("is_granted('IS_AUTHENTICATED_REMEMBERED', user)")
      *
      * @return RedirectResponse|Response
      */
+    #[Route(path: '/schedule', name: 'schedule', methods: ['GET', 'POST'])]
     public function scheduleAction(ShiftService $shift_service)
     {
         $em = $this->entityManager;
@@ -205,9 +200,7 @@ class DefaultController extends AbstractController
         return $hours;
     }
 
-    /**
-     * @Route("/helloassoNotify", name="helloasso_notify", methods={"POST"})
-     */
+    #[Route(path: '/helloassoNotify', name: 'helloasso_notify', methods: ['POST'])]
     public function helloassoNotify(Request $request, HelloassoClient $helloassoClient, HelloassoPaymentHandler $handler): Response
     {
         try {

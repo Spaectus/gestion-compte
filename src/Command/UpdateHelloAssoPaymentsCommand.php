@@ -11,7 +11,9 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:member:update_payments', description: 'Update missing payments by browsing HelloAsso API')]
 class UpdateHelloAssoPaymentsCommand extends Command
 {
     /** @var HelloassoClient */
@@ -31,7 +33,7 @@ class UpdateHelloAssoPaymentsCommand extends Command
         ContainerBagInterface $params,
         LoggerInterface $logger
     ) {
-        parent::__construct('app:member:update_payments');
+        parent::__construct();
         $this->helloassoClient = $helloassoClient;
         $this->paymentHandler = $paymentHandler;
         $this->params = $params;
@@ -41,7 +43,6 @@ class UpdateHelloAssoPaymentsCommand extends Command
     protected function configure()
     {
         $this
-            ->setDescription('Update missing payments by browsing HelloAsso API')
             ->addOption('delay', '', InputOption::VALUE_REQUIRED, "Delay (example: '1 month')")
         ;
     }

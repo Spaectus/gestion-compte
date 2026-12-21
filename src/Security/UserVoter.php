@@ -34,7 +34,7 @@ class UserVoter extends Voter
         $this->decisionManager = $decisionManager;
     }
 
-    protected function supports($attribute, $subject)
+    protected function supports(string $attribute, mixed $subject): bool
     {
         // if the attribute isn't one we support, return false
         if (!in_array($attribute, [self::VIEW, self::EDIT, self::CLOSE, self::ROLE_REMOVE, self::ROLE_ADD, self::FREEZE, self::FREEZE_CHANGE, self::CREATE, self::ANNOTATE, self::ACCESS_TOOLS, self::CARD_READER])) {
@@ -49,7 +49,7 @@ class UserVoter extends Voter
         return true;
     }
 
-    protected function voteOnAttribute($attribute, $subject, TokenInterface $token)
+    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
     {
         $user = $token->getUser();
 

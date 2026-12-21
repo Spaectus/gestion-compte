@@ -10,16 +10,15 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\Form\FormInterface;
 
 /**
  * Process update controller. Correspond to the pages
  * "Gérer les nouveautés" -> Liste des procédures / nouveautés.
- *
- * @Route("process/updates")
  */
+#[Route(path: 'process/updates')]
 class ProcessUpdateController extends AbstractController
 {
     /**
@@ -35,10 +34,9 @@ class ProcessUpdateController extends AbstractController
     /**
      * Lists all process updates.
      *
-     * @Route("/", name="process_update_list", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/', name: 'process_update_list', methods: ['GET'])]
     public function listAction(Request $request)
     {
         // todo paginate
@@ -72,12 +70,11 @@ class ProcessUpdateController extends AbstractController
     }
 
     /**
-     * @Route("/count_unread", name="process_update_count_unread", methods={"POST"})
-     *
      * @return JsonResponse|Response
      *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/count_unread', name: 'process_update_count_unread', methods: ['POST'])]
     public function countUnreadAction(Request $request)
     {
         if ($request->isXMLHttpRequest()) {
@@ -95,10 +92,9 @@ class ProcessUpdateController extends AbstractController
     /**
      * Create a process update.
      *
-     * @Route("/new", name="process_update_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/new', name: 'process_update_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
         $emailTemplate = new ProcessUpdate();
@@ -127,10 +123,9 @@ class ProcessUpdateController extends AbstractController
     /**
      * Edit a process update.
      *
-     * @Route("/{id}/edit", name="process_update_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/{id}/edit', name: 'process_update_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, ProcessUpdate $processUpdate)
     {
         $this->denyAccessUnlessGranted('edit', $processUpdate);
@@ -171,9 +166,8 @@ class ProcessUpdateController extends AbstractController
 
     /**
      * Delete a process update.
-     *
-     * @Route("/{id}", name="process_update_delete", methods={"DELETE"})
      */
+    #[Route(path: '/{id}', name: 'process_update_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, ProcessUpdate $processUpdate)
     {
 

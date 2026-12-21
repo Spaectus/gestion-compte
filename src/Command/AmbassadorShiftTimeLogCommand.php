@@ -16,7 +16,9 @@ use Symfony\Component\Mime\Email;
 use App\Entity\DynamicContent;
 use App\Entity\Membership;
 use App\Twig\EditableText;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:shift:send_late_shifters', description: 'Send shifters which are too late')]
 class AmbassadorShiftTimeLogCommand extends Command
 {
     private $em;
@@ -44,8 +46,6 @@ class AmbassadorShiftTimeLogCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:shift:send_late_shifters')
-            ->setDescription('Send shifters which are too late')
             ->setHelp('This command allows you to send alerts for shifters that are too late')
             ->addOption('emails', null, InputOption::VALUE_OPTIONAL, 'Email recipients (comma separated)')
             ->addOption('emailTemplate', null, InputOption::VALUE_OPTIONAL, 'Template used in email alerts', 'SHIFT_LATE_ALERT_EMAIL')

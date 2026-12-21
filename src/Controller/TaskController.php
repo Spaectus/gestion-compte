@@ -6,7 +6,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Task;
 use App\Form\TaskType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Form\Form;
 use Symfony\Component\HttpFoundation\Request;
 use App\Entity\Commission;
@@ -14,9 +14,8 @@ use Symfony\Component\Form\FormInterface;
 
 /**
  * Task controller.
- *
- * @Route("tasks")
  */
+#[Route(path: 'tasks')]
 class TaskController extends AbstractController
 {
     /**
@@ -31,9 +30,8 @@ class TaskController extends AbstractController
 
     /**
      * Lists all tasks.
-     *
-     * @Route("/", name="tasks_list", methods={"GET"})
      */
+    #[Route(path: '/', name: 'tasks_list', methods: ['GET'])]
     public function listAction(Request $request)
     {
         $this->denyAccessUnlessGranted('view', new Task());
@@ -49,9 +47,8 @@ class TaskController extends AbstractController
 
     /**
      * add new task.
-     *
-     * @Route("/new", name="task_new", methods={"GET","POST"})
      */
+    #[Route(path: '/new', name: 'task_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
         $current_app_user = $this->getUser();
@@ -95,9 +92,8 @@ class TaskController extends AbstractController
 
     /**
      * add new task.
-     *
-     * @Route("/edit/{id}", name="task_edit", methods={"GET","POST"})
      */
+    #[Route(path: '/edit/{id}', name: 'task_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, Task $task)
     {
         $em = $this->entityManager;
@@ -144,9 +140,8 @@ class TaskController extends AbstractController
 
     /**
      * task delete.
-     *
-     * @Route("/{id}", name="task_delete", methods={"DELETE"})
      */
+    #[Route(path: '/{id}', name: 'task_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, Task $task)
     {
         $this->denyAccessUnlessGranted('delete', $task);

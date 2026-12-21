@@ -8,7 +8,7 @@ use App\Entity\TimeLog;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * Read access to the time log of the members: what made their time counter
@@ -16,9 +16,8 @@ use Symfony\Component\Routing\Annotation\Route;
  *
  * Called with an OAuth bearer token (api firewall) of a user allowed to view
  * the users. See AbstractApiController for the format of the answers.
- *
- * @Route("api/v1")
  */
+#[Route(path: 'api/v1')]
 class ApiTimeLogController extends AbstractApiController
 {
     /**
@@ -41,10 +40,9 @@ class ApiTimeLogController extends AbstractApiController
      * means the whole day, "to" included), type (optional; one or more types,
      * separated by commas), page and limit.
      *
-     * @Route("/memberships/{memberNumber}/time-logs", name="api_v1_membership_time_logs", methods={"GET"}, requirements={"memberNumber"="\d{1,10}"})
-     *
      * @Security("is_granted('ROLE_USER_VIEWER') and is_granted('ROLE_API_TIME_LOGS_READ')")
      */
+    #[Route(path: '/memberships/{memberNumber}/time-logs', name: 'api_v1_membership_time_logs', methods: ['GET'], requirements: ['memberNumber' => '\d{1,10}'])]
     public function listAction(Request $request, int $memberNumber): JsonResponse
     {
         $membership = $this->entityManager->getRepository(Membership::class)->findOneBy(['member_number' => $memberNumber]);

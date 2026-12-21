@@ -9,13 +9,15 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
+use App\Entity\Membership;
+use App\Entity\User;
 
 class RegistrationFixtures extends Fixture implements OrderedFixtureInterface, FixtureGroupInterface
 {
     /**
      * @throws \Exception
      */
-    public function load(ObjectManager $manager)
+    public function load(ObjectManager $manager): void
     {
         FixtureTools::seedRandomGenerator(static::class);
 
@@ -38,16 +40,16 @@ class RegistrationFixtures extends Fixture implements OrderedFixtureInterface, F
             $registration->setMode(rand(1, 6));
 
             // associate a member
-            $membership = $this->getReference('membership_' . $i);
+            $membership = $this->getReference('membership_' . $i, Membership::class);
             $registration->setMembership($membership);
             $membership->addRegistration($registration);
 
             // set registrar
             if (in_array($i, (array) $roleGoesToId['ROLE_ADMIN'])) {
-                $registrar = $this->getReference('superadmin');
+                $registrar = $this->getReference('superadmin', User::class);
             } else {
                 $rand_admin_id = rand(1, $adminsCount);
-                $registrar = $this->getReference('admin_' . $rand_admin_id);
+                $registrar = $this->getReference('admin_' . $rand_admin_id, User::class);
             }
 
             $registration->setRegistrar($registrar);

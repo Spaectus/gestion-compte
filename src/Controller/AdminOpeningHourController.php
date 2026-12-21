@@ -7,7 +7,7 @@ use App\Entity\OpeningHour;
 use App\Form\OpeningHourType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -18,9 +18,8 @@ use Symfony\Component\Form\FormInterface;
 
 /**
  * Admin OpeningHour controller.
- *
- * @Route("admin/openinghours")
  */
+#[Route(path: 'admin/openinghours')]
 class AdminOpeningHourController extends AbstractController
 {
     /**
@@ -36,10 +35,9 @@ class AdminOpeningHourController extends AbstractController
     /**
      * List all opening hours.
      *
-     * @Route("/", name="admin_openinghour_index", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/', name: 'admin_openinghour_index', methods: ['GET'])]
     public function indexAction(Request $request)
     {
         $em = $this->entityManager;
@@ -56,10 +54,9 @@ class AdminOpeningHourController extends AbstractController
     /**
      * Add new opening hour.
      *
-     * @Route("/new", name="admin_openinghour_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/new', name: 'admin_openinghour_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
         $em = $this->entityManager;
@@ -91,10 +88,9 @@ class AdminOpeningHourController extends AbstractController
     /**
      * Edit opening hour.
      *
-     * @Route("/edit/{id}", name="admin_openinghour_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/edit/{id}', name: 'admin_openinghour_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, OpeningHour $openingHour)
     {
         $em = $this->entityManager;
@@ -132,10 +128,9 @@ class AdminOpeningHourController extends AbstractController
     /**
      * Delete opening hour.
      *
-     * @Route("/{id}", name="admin_openinghour_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/{id}', name: 'admin_openinghour_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, OpeningHour $openingHour)
     {
 
@@ -158,16 +153,15 @@ class AdminOpeningHourController extends AbstractController
     /**
      * Opening hours widget generator.
      *
-     * @Route("/widget_generator", name="admin_openinghour_widget_generator", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/widget_generator', name: 'admin_openinghour_widget_generator', methods: ['GET', 'POST'])]
     public function widgetGeneratorAction(Request $request)
     {
         $form = $this->createFormBuilder()
             ->add('kind', EntityType::class, [
                 'label' => "Quel type d'horaire d'ouverture ?",
-                'class' => 'App:OpeningHourKind',
+                'class' => OpeningHourKind::class,
                 'choice_label' => 'name',
                 'multiple' => false,
             ])

@@ -8,7 +8,7 @@ use App\Entity\Note;
 use App\Form\NoteType;
 use Symfony\Component\Form\Form;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
@@ -16,9 +16,8 @@ use Symfony\Component\Form\FormInterface;
 
 /**
  * Note controller.
- *
- * @Route("note")
  */
+#[Route(path: 'note')]
 class NoteController extends AbstractController
 {
     /**
@@ -51,10 +50,9 @@ class NoteController extends AbstractController
     /**
      * reply to a note.
      *
-     * @Route("/note/{id}/reply", name="note_reply", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_USER_VIEWER')")
      */
+    #[Route(path: '/note/{id}/reply', name: 'note_reply', methods: ['POST'])]
     public function noteReplyAction(Request $request, Note $note)
     {
         $new_note = new Note();
@@ -82,9 +80,8 @@ class NoteController extends AbstractController
 
     /**
      * edit a note.
-     *
-     * @Route("/note/{id}/edit", name="note_edit", methods={"GET","POST"})
      */
+    #[Route(path: '/note/{id}/edit', name: 'note_edit', methods: ['GET', 'POST'])]
     public function noteEditAction(Request $request, Note $note)
     {
         $this->denyAccessUnlessGranted('edit', $note);
@@ -125,9 +122,8 @@ class NoteController extends AbstractController
 
     /**
      * Delete a note.
-     *
-     * @Route("/note/{id}", name="note_delete", methods={"DELETE"})
      */
+    #[Route(path: '/note/{id}', name: 'note_delete', methods: ['DELETE'])]
     public function deleteNoteAction(Request $request, Note $note)
     {
         $this->denyAccessUnlessGranted('delete', $note);

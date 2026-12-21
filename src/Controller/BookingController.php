@@ -30,16 +30,14 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Security\Core\Security as SecurityUser;
+use Symfony\Component\Routing\Attribute\Route;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\Form\Form;
 
 /**
  * Booking controller.
- *
- * @Route("booking")
  */
+#[Route(path: 'booking')]
 class BookingController extends AbstractController
 {
     /**
@@ -64,11 +62,11 @@ class BookingController extends AbstractController
     private $display_name_shifters;
 
     /**
-     * @var SecurityUser
+     * @var \Symfony\Bundle\SecurityBundle\Security
      */
     private $security;
 
-    public function __construct(bool $use_fly_and_fixed, bool $display_name_shifters, SecurityUser $security, EntityManagerInterface $entityManager, FormFactoryInterface $formFactory, Environment $twig)
+    public function __construct(bool $use_fly_and_fixed, bool $display_name_shifters, \Symfony\Bundle\SecurityBundle\Security $security, EntityManagerInterface $entityManager, FormFactoryInterface $formFactory, Environment $twig)
     {
         $this->entityManager = $entityManager;
         $this->formFactory = $formFactory;
@@ -109,10 +107,9 @@ class BookingController extends AbstractController
     }
 
     /**
-     * @Route("/", name="booking", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/', name: 'booking', methods: ['GET', 'POST'])]
     public function indexAction(Request $request, MembershipService $membership_service, ShiftService $shift_service)
     {
         $em = $this->entityManager;
@@ -144,7 +141,7 @@ class BookingController extends AbstractController
             ->add('beneficiary', EntityType::class, [
                 'label' => 'Réserver un créneau pour',
                 'required' => true,
-                'class' => 'App:Beneficiary',
+                'class' => Beneficiary::class,
                 'choices' => $beneficiaries,
                 'choice_label' => 'firstname',
                 'multiple' => false,
@@ -186,10 +183,9 @@ class BookingController extends AbstractController
     }
 
     /**
-     * @Route("/bucket/{id}/show/for/{beneficiary}/cycle/{cycle}", name="bucket_show_for_beneficiary", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/bucket/{id}/show/for/{beneficiary}/cycle/{cycle}', name: 'bucket_show_for_beneficiary', methods: ['GET'])]
     public function showBucketForBeneficiaryAction(Shift $shift, Beneficiary $beneficiary, int $cycle, ShiftService $shift_service): Response
     {
         $bucket = $shift_service->getShiftBucketFromShift($shift);
@@ -201,9 +197,7 @@ class BookingController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/bucket/{id}/show", name="bucket_show", methods={"GET"})
-     */
+    #[Route(path: '/bucket/{id}/show', name: 'bucket_show', methods: ['GET'])]
     public function showBucketAction(Shift $shift, ShiftService $shift_service): Response
     {
         $bucket = $shift_service->getShiftBucketFromShift($shift);
@@ -215,9 +209,7 @@ class BookingController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/day/{day}/{beneficiary}/{cycle}", name="booking_by_day", methods={"GET","POST"})
-     */
+    #[Route(path: '/day/{day}/{beneficiary}/{cycle}', name: 'booking_by_day', methods: ['GET', 'POST'])]
     public function indexByDayAction(Request $request, string $day, ShiftService $shift_service, ?Beneficiary $beneficiary = null, int $cycle = 0): Response
     {
         // L'utilisateur⋅ice doit être connecté⋅e pour accéder aux données d'un bénéficiaire
@@ -319,7 +311,7 @@ class BookingController extends AbstractController
             ])
             ->add('job', EntityType::class, [
                 'label' => 'Type de créneau',
-                'class' => 'App:Job',
+                'class' => Job::class,
                 'choice_label' => 'name',
                 'multiple' => false,
                 'required' => false,
@@ -396,10 +388,9 @@ class BookingController extends AbstractController
     /**
      * main administration page for booking shift.
      *
-     * @Route("/admin", name="booking_admin", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[Route(path: '/admin', name: 'booking_admin', methods: ['GET', 'POST'])]
     public function adminAction(Request $request, ShiftService $shift_service): Response
     {
         $em = $this->entityManager;
@@ -418,10 +409,9 @@ class BookingController extends AbstractController
     }
 
     /**
-     * @Route("/admin/bucket/{id}/show", name="admin_bucket_show", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[Route(path: '/admin/bucket/{id}/show', name: 'admin_bucket_show', methods: ['GET'])]
     public function showBucketForAdminAction(Request $request, Shift $bucket): Response
     {
         $em = $this->entityManager;
@@ -456,10 +446,9 @@ class BookingController extends AbstractController
     /**
      * When the user click on the 'edit' button on the bucket popup.
      *
-     * @Route("/bucket/{id}/edit", name="bucket_edit", methods={"GET", "POST"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[Route(path: '/bucket/{id}/edit', name: 'bucket_edit', methods: ['GET', 'POST'])]
     public function editBucketAction(Request $request, Shift $shift)
     {
         $em = $this->entityManager;
@@ -498,10 +487,9 @@ class BookingController extends AbstractController
      * lock a bucket, used when the user click on the 'verouiller' button
      * on the bucket popup.
      *
-     * @Route("/bucket/{id}/lock", name="bucket_lock_unlock", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[Route(path: '/bucket/{id}/lock', name: 'bucket_lock_unlock', methods: ['POST'])]
     public function lockUnlockBucketAction(Request $request, Shift $shift, ShiftService $shift_service)
     {
         $this->denyAccessUnlessGranted(ShiftVoter::LOCK, $shift);
@@ -558,10 +546,9 @@ class BookingController extends AbstractController
      * delete all shifts in bucket
      * (used when the user clicks on the 'supprimer' button in the bucket popup).
      *
-     * @Route("/bucket/{id}", name="bucket_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/bucket/{id}', name: 'bucket_delete', methods: ['DELETE'])]
     public function deleteBucketAction(Request $request, Shift $bucket, EventDispatcherInterface $event_dispatcher)
     {
         $em = $this->entityManager;

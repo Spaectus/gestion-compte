@@ -136,7 +136,7 @@ class ApiMembershipParticipationTest extends FunctionalTestCase
     private function bounds(Membership $membership): array
     {
         /** @var MembershipService $service */
-        $service = static::$container->get(MembershipService::class);
+        $service = static::getContainer()->get(MembershipService::class);
 
         return [
             'previousStart' => $service->getStartOfCycle($membership, -1),

@@ -8,11 +8,13 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * Sends the mails waiting in the history (see MAIL_QUEUE_ENABLED): to be run
  * every minute by the crontab.
  */
+#[AsCommand(name: 'app:mail:send-pending', description: 'Send the mails waiting in the queue (background sending)')]
 class SendPendingMailsCommand extends Command
 {
     /** @var MailQueueSender */
@@ -32,8 +34,6 @@ class SendPendingMailsCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setName('app:mail:send-pending')
-            ->setDescription('Send the mails waiting in the queue (background sending)')
             ->addOption('limit', 'l', InputOption::VALUE_REQUIRED, 'Maximum number of mails per run', 500)
             ->addOption('max-seconds', null, InputOption::VALUE_REQUIRED, 'Stop taking new mails after this time in seconds (0: no limit)', 50)
         ;

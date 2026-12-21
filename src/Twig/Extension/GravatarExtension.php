@@ -22,7 +22,7 @@ class GravatarExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('gravatar', [$this->gravatarService, 'getUrl']),
+            new TwigFunction('gravatar', $this->gravatarService->getUrl(...)),
         ];
     }
 }

@@ -21,16 +21,11 @@ class MembershipType extends AbstractType
         $this->tokenStorage = $tokenStorage;
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
 
-        // grab the user, do a quick sanity check that one exists
-        $user = $this->tokenStorage->getToken()->getUser();
-        if (!$user) {
-            throw new \LogicException(
-                'cannot be used without an authenticated user!'
-            );
-        }
+        // an anonymous visitor (member creation from an invitation link) has no token since Symfony 6: no user
+        $user = $this->tokenStorage->getToken()?->getUser();
 
         $builder->add('mainBeneficiary', BeneficiaryType::class);
 
@@ -52,14 +47,14 @@ class MembershipType extends AbstractType
         });
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => Membership::class,
         ]);
     }
 
-    public function getBlockPrefix()
+    public function getBlockPrefix(): string
     {
         return 'App_membership';
     }

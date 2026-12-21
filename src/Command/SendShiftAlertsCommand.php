@@ -16,7 +16,9 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use App\Entity\Shift;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:shift:send_alerts', description: 'Send shift alerts')]
 class SendShiftAlertsCommand extends Command
 {
     private $em;
@@ -35,8 +37,6 @@ class SendShiftAlertsCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:shift:send_alerts')
-            ->setDescription('Send shift alerts')
             ->setHelp('This command allows you to send shifts alerts for a given date')
             ->addArgument('date', InputArgument::REQUIRED, 'The date format yyyy-mm-dd')
             ->addArgument('jobs', InputArgument::REQUIRED, 'Jobs ids (comma separated)')

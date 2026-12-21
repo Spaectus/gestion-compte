@@ -18,7 +18,9 @@ use Symfony\Component\Mime\Email;
 use App\Entity\Membership;
 use App\Entity\User;
 use App\Mail\MailMetadata;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:user:mass_mail', description: 'Send email to members')]
 class SendMassMailCommand extends Command
 {
     private $em;
@@ -43,8 +45,6 @@ class SendMassMailCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:user:mass_mail')
-            ->setDescription('Send email to members')
             ->setHelp('This command send a file as an html email to all active member')
             ->addArgument('from', InputArgument::REQUIRED, 'L\'expéditeur')
             ->addArgument('subject', InputArgument::REQUIRED, 'Le sujet')

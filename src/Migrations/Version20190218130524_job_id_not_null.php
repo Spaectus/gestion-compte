@@ -20,10 +20,10 @@ final class Version20190218130524_job_id_not_null extends AbstractMigration impl
     {
 
         $connection = $this->container->get('doctrine.orm.entity_manager')->getConnection();
-        $result = $connection->fetchColumn('select id from job limit 1');
+        $result = $connection->fetchOne('select id from job limit 1');
 
         if (false === $result) {
-            $connection->exec('INSERT INTO job(name, color) VALUES("default", "teal")');
+            $connection->executeStatement('INSERT INTO job(name, color) VALUES("default", "teal")');
             $jobId = $connection->lastInsertId();
         } else {
             $jobId = $result;

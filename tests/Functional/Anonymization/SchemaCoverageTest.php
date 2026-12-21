@@ -29,7 +29,7 @@ class SchemaCoverageTest extends KernelTestCase
     protected function setUp(): void
     {
         self::bootKernel();
-        $this->connection = self::$container->get('doctrine.dbal.default_connection');
+        $this->connection = self::getContainer()->get('doctrine.dbal.default_connection');
     }
 
     public function testTheManifestCoversTheWholeSchema(): void

@@ -32,7 +32,7 @@ class HelloassoOrphanTest extends FunctionalTestCase
         $other = static::persist(MembershipBuilder::aMembership()->registeredOn()->build());
         static::logIn($client, $other->getMainBeneficiary()->getUser());
 
-        $code = urlencode(static::$container->get(SwipeCard::class)->vigenereEncode('payer@example.org'));
+        $code = urlencode(static::getContainer()->get(SwipeCard::class)->vigenereEncode('payer@example.org'));
         $client->request('GET', sprintf('/helloasso/payment/%d/confirm_resolve_orphan/%s', $payment->getId(), $code));
 
         $this->assertTrue($client->getResponse()->isRedirect('/'));

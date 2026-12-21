@@ -35,18 +35,16 @@ class Beneficiary
      * @var string
      *
      * @ORM\Column(name="lastname", type="string", length=255)
-     *
-     * @Assert\NotBlank(message="Le nom du bénéficiaire est requis")
      */
+    #[Assert\NotBlank(message: 'Le nom du bénéficiaire est requis')]
     private $lastname;
 
     /**
      * @var string
      *
      * @ORM\Column(name="firstname", type="string", length=255)
-     *
-     * @Assert\NotBlank(message="Le prénom du bénéficiaire est requis")
      */
+    #[Assert\NotBlank(message: 'Le prénom du bénéficiaire est requis')]
     private $firstname;
 
     /**
@@ -65,9 +63,8 @@ class Beneficiary
      * @ORM\JoinColumn(name="address_id", referencedColumnName="id")
      *
      * The address is required or optional depending on ADDRESS_REQUIRED_FOR_MEMBERSHIP (see BeneficiaryType).
-     *
-     * @Assert\Valid
      */
+    #[Assert\Valid]
     private $address;
 
     /**
@@ -81,11 +78,9 @@ class Beneficiary
      * @ORM\OneToOne(targetEntity="User", inversedBy="beneficiary", cascade={"persist", "remove"})
      *
      * @ORM\JoinColumn(name="user_id", referencedColumnName="id",nullable=false)
-     *
-     * @Assert\NotNull
-     *
-     * @Assert\Valid
      */
+    #[Assert\NotNull]
+    #[Assert\Valid]
     private $user;
 
     /**
@@ -760,7 +755,7 @@ class Beneficiary
             return false;
         }
 
-        $criteria = Criteria::create()->setMaxResults($minShifts);
+        $criteria = Criteria::create(true)->setMaxResults($minShifts);
         if ($onlyCarriedOut) {
             $criteria->where(Criteria::expr()->eq('wasCarriedOut', true));
         } else {

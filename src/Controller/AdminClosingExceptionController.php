@@ -7,7 +7,7 @@ use App\Entity\ClosingException;
 use App\Form\ClosingExceptionType;
 use App\Repository\ClosingExceptionRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,9 +16,8 @@ use Symfony\Component\Form\FormInterface;
 
 /**
  * Admin ClosingException controller ("fermetures exceptionnelles" coté admin).
- *
- * @Route("admin/closingexceptions")
  */
+#[Route(path: 'admin/closingexceptions')]
 class AdminClosingExceptionController extends AbstractController
 {
     /**
@@ -34,10 +33,9 @@ class AdminClosingExceptionController extends AbstractController
     /**
      * Admin closing exception home.
      *
-     * @Route("/", name="admin_closingexception_index", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/', name: 'admin_closingexception_index', methods: ['GET'])]
     public function indexAction(Request $request)
     {
         $em = $this->entityManager;
@@ -64,10 +62,9 @@ class AdminClosingExceptionController extends AbstractController
     /**
      * Admin closing exception list.
      *
-     * @Route("/list", name="admin_closingexception_list", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/list', name: 'admin_closingexception_list', methods: ['GET'])]
     public function listAction(Request $request)
     {
         $em = $this->entityManager;
@@ -90,10 +87,9 @@ class AdminClosingExceptionController extends AbstractController
     /**
      * Add new closing exception.
      *
-     * @Route("/new", name="admin_closingexception_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/new', name: 'admin_closingexception_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
         $em = $this->entityManager;
@@ -123,10 +119,9 @@ class AdminClosingExceptionController extends AbstractController
     /**
      * Closing exception delete.
      *
-     * @Route("/{id}", name="admin_closingexception_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/{id}', name: 'admin_closingexception_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, ClosingException $closingException)
     {
         $em = $this->entityManager;
@@ -147,10 +142,9 @@ class AdminClosingExceptionController extends AbstractController
     /**
      * Closing exception widget generator.
      *
-     * @Route("/widget_generator", name="admin_closingexception_widget_generator", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/widget_generator', name: 'admin_closingexception_widget_generator', methods: ['GET', 'POST'])]
     public function widgetGeneratorAction(Request $request)
     {
         $form = $this->createFormBuilder()

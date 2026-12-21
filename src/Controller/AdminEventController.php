@@ -19,17 +19,17 @@ use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Response;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Symfony\Component\Form\FormInterface;
+use App\Entity\EventKind;
 
 /**
  * Admin Event controller.
- *
- * @Route("admin/events")
  */
+#[Route(path: 'admin/events')]
 class AdminEventController extends AbstractController
 {
     /**
@@ -58,7 +58,7 @@ class AdminEventController extends AbstractController
             ->setAction($this->generateUrl('admin_event_list'))
             ->add('kind', EntityType::class, [
                 'label' => 'Type',
-                'class' => 'App:EventKind',
+                'class' => EventKind::class,
                 'choice_label' => 'name',
                 'multiple' => false,
                 'required' => false,
@@ -91,10 +91,9 @@ class AdminEventController extends AbstractController
     /**
      * Admin event home.
      *
-     * @Route("/", name="admin_event_index", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/', name: 'admin_event_index', methods: ['GET'])]
     public function indexAction(Request $request)
     {
         $em = $this->entityManager;
@@ -113,10 +112,9 @@ class AdminEventController extends AbstractController
     /**
      * Admin event list.
      *
-     * @Route("/list", name="admin_event_list", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/list', name: 'admin_event_list', methods: ['GET', 'POST'])]
     public function listAction(Request $request)
     {
         $em = $this->entityManager;
@@ -160,10 +158,9 @@ class AdminEventController extends AbstractController
     /**
      * Event new.
      *
-     * @Route("/new", name="admin_event_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/new', name: 'admin_event_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
         $em = $this->entityManager;
@@ -191,10 +188,9 @@ class AdminEventController extends AbstractController
     /**
      * Event edit.
      *
-     * @Route("/{id}/edit", name="admin_event_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/{id}/edit', name: 'admin_event_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, Event $event)
     {
         $em = $this->entityManager;
@@ -223,10 +219,9 @@ class AdminEventController extends AbstractController
     /**
      * Event delete.
      *
-     * @Route("/{id}", name="admin_event_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/{id}', name: 'admin_event_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, Event $event)
     {
         $em = $this->entityManager;
@@ -247,10 +242,9 @@ class AdminEventController extends AbstractController
     /**
      * Lists all proxy.
      *
-     * @Route("/proxies", name="admin_proxies_list", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/proxies', name: 'admin_proxies_list', methods: ['GET'])]
     public function listProxiesAction()
     {
         $em = $this->entityManager;
@@ -267,10 +261,9 @@ class AdminEventController extends AbstractController
     /**
      * Lists all proxy for one event.
      *
-     * @Route("/{id}/proxies", name="admin_event_proxies_list", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/{id}/proxies', name: 'admin_event_proxies_list', methods: ['GET'])]
     public function listEventProxiesAction(Event $event, Request $request)
     {
         $proxies = $event->getProxies();
@@ -284,10 +277,9 @@ class AdminEventController extends AbstractController
     /**
      * Proxy edit.
      *
-     * @Route("/{id}/proxies/{proxy}", name="admin_event_proxy_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/{id}/proxies/{proxy}', name: 'admin_event_proxy_edit', methods: ['GET', 'POST'])]
     public function editEventProxyAction(Event $event, Proxy $proxy, Request $request, EventDispatcherInterface $event_dispatcher)
     {
         $em = $this->entityManager;
@@ -384,10 +376,9 @@ class AdminEventController extends AbstractController
     /**
      * Proxy delete.
      *
-     * @Route("/{id}/proxies/{proxy}", name="admin_event_proxy_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/{id}/proxies/{proxy}', name: 'admin_event_proxy_delete', methods: ['DELETE'])]
     public function deleteEventProxyAction(Event $event, Proxy $proxy, Request $request)
     {
         $em = $this->entityManager;
@@ -410,10 +401,9 @@ class AdminEventController extends AbstractController
      * Automatically remove the withdrawn members and if a registration_duration is defined,
      * the member with an expired registration.
      *
-     * @Route("/{id}/signatures/", name="admin_event_signatures", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/{id}/signatures/', name: 'admin_event_signatures', methods: ['GET', 'POST'])]
     public function signaturesListAction(Request $request, Event $event): Response
     {
         $em = $this->entityManager;
@@ -452,16 +442,15 @@ class AdminEventController extends AbstractController
     /**
      * Event widget generator.
      *
-     * @Route("/widget_generator", name="admin_event_widget_generator", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/widget_generator', name: 'admin_event_widget_generator', methods: ['GET', 'POST'])]
     public function widgetGeneratorAction(Request $request)
     {
         $form = $this->createFormBuilder()
             ->add('kind', EntityType::class, [
                 'label' => "Quel type d'événement ?",
-                'class' => 'App:EventKind',
+                'class' => EventKind::class,
                 'choice_label' => 'name',
                 'multiple' => false,
                 'required' => false,

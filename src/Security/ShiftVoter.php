@@ -33,7 +33,7 @@ class ShiftVoter extends Voter
         $this->shiftService = $container->get('shift_service');
     }
 
-    protected function supports($attribute, $subject)
+    protected function supports(string $attribute, mixed $subject): bool
     {
         // if the attribute isn't one we support, return false
         if (!in_array($attribute, [self::BOOK, self::REJECT, self::FREE, self::ACCEPT, self::LOCK, self::VALIDATE])) {
@@ -48,7 +48,7 @@ class ShiftVoter extends Voter
         return true;
     }
 
-    protected function voteOnAttribute($attribute, $subject, TokenInterface $token)
+    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
     {
         $user = $token->getUser();
 

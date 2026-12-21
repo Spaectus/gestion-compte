@@ -9,13 +9,14 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
+use App\Entity\Beneficiary;
 
 class CommissionFixtures extends Fixture implements FixtureGroupInterface, OrderedFixtureInterface
 {
     /**
      * @throws \Exception
      */
-    public function load(ObjectManager $manager)
+    public function load(ObjectManager $manager): void
     {
         FixtureTools::seedRandomGenerator(static::class);
 
@@ -39,7 +40,7 @@ class CommissionFixtures extends Fixture implements FixtureGroupInterface, Order
             $commission->setNextMeetingDate($date);
 
             // if beneficiaries have been set ( in order for group commission to function )
-            if ($this->hasReference('beneficiary_1')) {
+            if ($this->hasReference('beneficiary_1', Beneficiary::class)) {
 
                 $ownersCount = 4;
                 $beneficiariesCount = 6;
@@ -57,7 +58,7 @@ class CommissionFixtures extends Fixture implements FixtureGroupInterface, Order
                     $ownerId = $i + 1;
                 }
 
-                $beneficiary_owner = $this->getReference('beneficiary_' . $ownerId);
+                $beneficiary_owner = $this->getReference('beneficiary_' . $ownerId, Beneficiary::class);
                 $commission->addBeneficiary($beneficiary_owner);
                 $commission->addOwner($beneficiary_owner);
                 $beneficiary_owner->setOwn($commission);
@@ -68,7 +69,7 @@ class CommissionFixtures extends Fixture implements FixtureGroupInterface, Order
                 // add beneficiaries for each commission
                 if ($i == 0) {
                     foreach ((array) $roleGoesToId['IN_FIRST_COMMISSION'] as $j) {
-                        $beneficiary = $this->getReference('beneficiary_' . $j);
+                        $beneficiary = $this->getReference('beneficiary_' . $j, Beneficiary::class);
                         $commission->addBeneficiary($beneficiary);
                         $beneficiary->addCommission($commission);
                         $manager->persist($beneficiary);
@@ -77,7 +78,7 @@ class CommissionFixtures extends Fixture implements FixtureGroupInterface, Order
 
                 if ($i == 1) {
                     foreach ((array) $roleGoesToId['IN_SECOND_COMMISSION'] as $j) {
-                        $beneficiary = $this->getReference('beneficiary_' . $j);
+                        $beneficiary = $this->getReference('beneficiary_' . $j, Beneficiary::class);
                         $commission->addBeneficiary($beneficiary);
                         $beneficiary->addCommission($commission);
                         $manager->persist($beneficiary);
@@ -85,7 +86,7 @@ class CommissionFixtures extends Fixture implements FixtureGroupInterface, Order
                 }
                 if ($i == 2) {
                     foreach ((array) $roleGoesToId['IN_THIRD_COMMISSION'] as $j) {
-                        $beneficiary = $this->getReference('beneficiary_' . $j);
+                        $beneficiary = $this->getReference('beneficiary_' . $j, Beneficiary::class);
                         $commission->addBeneficiary($beneficiary);
                         $beneficiary->addCommission($commission);
                         $manager->persist($beneficiary);
@@ -94,7 +95,7 @@ class CommissionFixtures extends Fixture implements FixtureGroupInterface, Order
 
                 if ($i == 3) {
                     foreach ((array) $roleGoesToId['IN_FOURTH_COMMISSION'] as $j) {
-                        $beneficiary = $this->getReference('beneficiary_' . $j);
+                        $beneficiary = $this->getReference('beneficiary_' . $j, Beneficiary::class);
                         $commission->addBeneficiary($beneficiary);
                         $beneficiary->addCommission($commission);
                         $manager->persist($beneficiary);

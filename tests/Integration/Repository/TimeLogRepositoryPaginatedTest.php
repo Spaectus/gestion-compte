@@ -6,9 +6,9 @@ use App\Entity\Membership;
 use App\Entity\TimeLog;
 use App\Repository\TimeLogRepository;
 use App\Tests\Support\Builder\MembershipBuilder;
+use App\Tests\Support\QueryLog;
 use App\Tests\Support\Builder\ShiftBuilder;
 use App\Tests\Support\PersistsEntities;
-use Doctrine\DBAL\Logging\DebugStack;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -82,14 +82,13 @@ class TimeLogRepositoryPaginatedTest extends KernelTestCase
         $em = static::entityManager();
         $em->clear();
         $reloaded = $em->find(Membership::class, $membership->getId());
-        $queries = new DebugStack();
-        $em->getConnection()->getConfiguration()->setSQLLogger($queries);
+        $queries = static::getContainer()->get(QueryLog::class);
+        $queries->reset();
 
         $ids = [];
         foreach ($this->find($reloaded, '2031-03-10', '2031-03-11') as $timeLog) {
             $ids[] = [$timeLog->getId(), $timeLog->getCreatedAt(), $timeLog->getTime(), $timeLog->getType(), $timeLog->getDescription(), $timeLog->getShift()->getId()];
         }
-        $em->getConnection()->getConfiguration()->setSQLLogger(null);
 
         $this->assertCount(3, $ids);
         $this->assertCount(1, $queries->queries, 'One query for the page, not one per log');

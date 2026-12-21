@@ -16,12 +16,12 @@ class AutocompleteBeneficiaryHiddenType extends AbstractType
         $this->transformer = $transformer;
     }
 
-    public function getParent()
+    public function getParent(): ?string
     {
         return HiddenType::class;
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->addModelTransformer($this->transformer);
     }

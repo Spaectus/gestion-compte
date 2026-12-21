@@ -5,15 +5,14 @@ namespace App\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\OpeningHour;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use App\Entity\OpeningHourKind;
 
 /**
  * OpeningHour controller.
- *
- * @Route("openinghours")
  */
+#[Route(path: 'openinghours')]
 class OpeningHourController extends AbstractController
 {
     /**
@@ -28,9 +27,8 @@ class OpeningHourController extends AbstractController
 
     /**
      * Opening hours widget display.
-     *
-     * @Route("/widget", name="openinghour_widget", methods={"GET"})
      */
+    #[Route(path: '/widget', name: 'openinghour_widget', methods: ['GET'])]
     public function widgetAction(Request $request)
     {
         $em = $this->entityManager;

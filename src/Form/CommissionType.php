@@ -26,15 +26,10 @@ class CommissionType extends AbstractType
         $this->tokenStorage = $tokenStorage;
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        // grab the user, do a quick sanity check that one exists
-        $user = $this->tokenStorage->getToken()->getUser();
-        if (!$user) {
-            throw new \LogicException(
-                'cannot be used without an authenticated user!'
-            );
-        }
+        // an anonymous visitor has no token since Symfony 6: no user
+        $user = $this->tokenStorage->getToken()?->getUser();
         if ($user->hasRole('ROLE_ADMIN') || $user->hasRole('ROLE_SUPER_ADMIN')) {
             $builder
                 ->add('name', TextType::class, ['constraints' => [new NotBlank()], 'label' => 'Nom'])
@@ -73,14 +68,14 @@ class CommissionType extends AbstractType
         });
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => Commission::class,
         ]);
     }
 
-    public function getBlockPrefix()
+    public function getBlockPrefix(): string
     {
         return 'App_commission';
     }

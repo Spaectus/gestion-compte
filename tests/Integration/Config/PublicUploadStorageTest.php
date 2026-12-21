@@ -34,9 +34,9 @@ final class PublicUploadStorageTest extends KernelTestCase
     public function testEveryUploadMappingStoresItsFilesWhereItsPublicUriIsServed(): void
     {
         self::bootKernel();
-        $publicDir = self::$container->getParameter('kernel.project_dir') . '/public';
+        $publicDir = self::getContainer()->getParameter('kernel.project_dir') . '/public';
 
-        $mappings = self::$container->getParameter('vich_uploader.mappings');
+        $mappings = self::getContainer()->getParameter('vich_uploader.mappings');
         $this->assertNotEmpty($mappings);
 
         foreach ($mappings as $name => $mapping) {
@@ -51,7 +51,7 @@ final class PublicUploadStorageTest extends KernelTestCase
     public function testTheImageFiltersReadAnUploadedLogoFromItsPublicUri(): void
     {
         self::bootKernel();
-        $mapping = self::$container->getParameter('vich_uploader.mappings')['service_logo'];
+        $mapping = self::getContainer()->getParameter('vich_uploader.mappings')['service_logo'];
 
         $name = 'public-upload-storage-test-' . bin2hex(random_bytes(4)) . '.png';
         if (!is_dir($mapping['upload_destination'])) {
@@ -61,7 +61,7 @@ final class PublicUploadStorageTest extends KernelTestCase
         file_put_contents($this->createdFile, base64_decode(self::PNG));
 
         // Same path as the templates pass to imagine_filter(): asset(vich_uploader_asset(...)).
-        $binary = self::$container->get('liip_imagine.data.manager')->find('service_logo', $mapping['uri_prefix'] . '/' . $name);
+        $binary = self::getContainer()->get('liip_imagine.data.manager')->find('service_logo', $mapping['uri_prefix'] . '/' . $name);
 
         $this->assertSame(base64_decode(self::PNG), $binary->getContent());
     }

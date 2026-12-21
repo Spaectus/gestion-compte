@@ -10,13 +10,14 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
+use App\Entity\User;
 
 class OpeningHourFixtures extends Fixture implements FixtureGroupInterface, OrderedFixtureInterface
 {
     /**
      * @throws \Exception
      */
-    public function load(ObjectManager $manager)
+    public function load(ObjectManager $manager): void
     {
         FixtureTools::seedRandomGenerator(static::class);
 
@@ -39,7 +40,7 @@ class OpeningHourFixtures extends Fixture implements FixtureGroupInterface, Orde
             $openingType->setEndDate($endDateTime);
 
             // creator
-            $creator = $this->getReference('admin_' . rand(1, FixturesConstants::ADMINS_COUNT));
+            $creator = $this->getReference('admin_' . rand(1, FixturesConstants::ADMINS_COUNT), User::class);
             $openingType->setCreatedBy($creator);
 
             $this->addReference('opening_hour_kind_' . ($i + 1), $openingType);

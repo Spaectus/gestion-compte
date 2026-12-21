@@ -7,7 +7,7 @@ use App\Entity\Membership;
 use App\Entity\User;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * Who the bearer token belongs to: lets a tool that signed a member in with
@@ -16,16 +16,14 @@ use Symfony\Component\Routing\Annotation\Route;
  * It only tells about the user of the token: the contact details are the
  * ones of that very user. See AbstractApiController for the format of the
  * answers.
- *
- * @Route("api/v1")
  */
+#[Route(path: 'api/v1')]
 class ApiMeController extends AbstractApiController
 {
     /**
-     * @Route("/me", name="api_v1_me", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER') and is_granted('ROLE_API_ME_READ')")
      */
+    #[Route(path: '/me', name: 'api_v1_me', methods: ['GET'])]
     public function meAction(): JsonResponse
     {
         /** @var User $user */

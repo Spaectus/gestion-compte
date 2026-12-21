@@ -6,6 +6,7 @@ namespace app\Migrations;
 
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 
 /**
  * Some entites we had in the past but forgot to remove them.
@@ -15,7 +16,7 @@ final class Version20181111111529_drop_unmapped_tables extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql', 'Migration can only be executed safely on \'mysql\'.');
+        $this->abortIf(!$this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform, 'Migration can only be executed safely on \'mysql\'.');
 
         if ($schema->hasTable('beneficiary_task')) {
             $this->addSql('DROP TABLE beneficiary_task');
@@ -34,7 +35,7 @@ final class Version20181111111529_drop_unmapped_tables extends AbstractMigration
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql', 'Migration can only be executed safely on \'mysql\'.');
+        $this->abortIf(!$this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform, 'Migration can only be executed safely on \'mysql\'.');
 
         $this->addSql('CREATE TABLE beneficiary_task (beneficiary_id INT NOT NULL, task_id INT NOT NULL, INDEX IDX_D37D23E9ECCAAFA0 (beneficiary_id), INDEX IDX_D37D23E98DB60186 (task_id), PRIMARY KEY(beneficiary_id, task_id)) DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci ENGINE = InnoDB');
         $this->addSql('CREATE TABLE helloasso_notification (id INT AUTO_INCREMENT NOT NULL, registration_id INT DEFAULT NULL, created_at DATETIME NOT NULL, notification_id INT NOT NULL, date DATETIME NOT NULL, amount DOUBLE PRECISION NOT NULL, url VARCHAR(255) NOT NULL COLLATE utf8_unicode_ci, payer_first_name VARCHAR(255) NOT NULL COLLATE utf8_unicode_ci, payer_last_name VARCHAR(255) NOT NULL COLLATE utf8_unicode_ci, url_receipt VARCHAR(255) NOT NULL COLLATE utf8_unicode_ci, url_tax_receipt VARCHAR(255) NOT NULL COLLATE utf8_unicode_ci, content LONGTEXT NOT NULL COLLATE utf8_unicode_ci, UNIQUE INDEX UNIQ_FE8CA030EF1A9D84 (notification_id), UNIQUE INDEX UNIQ_FE8CA030833D8F43 (registration_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci ENGINE = InnoDB');

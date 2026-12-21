@@ -135,7 +135,7 @@ class DefaultControllerReregistrationMessageTest extends FunctionalTestCase
 
     private function remainingDays(Membership $member): int
     {
-        return intval(static::$container->get(MembershipService::class)->getRemainder($member)->format('%R%a'));
+        return intval(static::getContainer()->get(MembershipService::class)->getRemainder($member)->format('%R%a'));
     }
 
     private function setContent(string $content): void

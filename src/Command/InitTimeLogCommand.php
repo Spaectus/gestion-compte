@@ -11,7 +11,9 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Doctrine\ORM\ORMException;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:user:init_time_log', description: 'Init time logs data')]
 class InitTimeLogCommand extends Command
 {
     private $em;
@@ -33,8 +35,6 @@ class InitTimeLogCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:user:init_time_log')
-            ->setDescription('Init time logs data')
             ->setHelp('This command allows you to init time logs data')
         ;
     }

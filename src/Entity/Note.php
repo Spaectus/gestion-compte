@@ -32,10 +32,9 @@ class Note
     /**
      * @var string
      *
-     * @Assert\NotBlank()
-     *
      * @ORM\Column(name="text", type="text")
      */
+    #[Assert\NotBlank]
     private $text;
 
     /**

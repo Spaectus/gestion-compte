@@ -21,16 +21,15 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 
 /**
  * User controller.
- *
- * @Route("user")
  */
+#[Route(path: 'user')]
 class UserController extends AbstractController
 {
     /**
@@ -62,9 +61,8 @@ class UserController extends AbstractController
 
     /**
      * install admin.
-     *
-     * @Route("/install_admin", name="user_install_admin", methods={"GET","POST"})
      */
+    #[Route(path: '/install_admin', name: 'user_install_admin', methods: ['GET', 'POST'])]
     public function installAdminAction(Request $request)
     {
         $em = $this->entityManager;
@@ -105,10 +103,9 @@ class UserController extends AbstractController
     /**
      * change_password.
      *
-     * @Route("/change_password", name="user_change_password", methods={"GET","POST"})
-     *
      * @return Response
      */
+    #[Route(path: '/change_password', name: 'user_change_password', methods: ['GET', 'POST'])]
     public function changePasswordAction(Request $request, EventDispatcherInterface $event_dispatcher)
     {
         if (!$this->isGranted('IS_AUTHENTICATED_FULLY')) {
@@ -147,10 +144,9 @@ class UserController extends AbstractController
     /**
      * Creates a new user entity.
      *
-     * @Route("/quick_new", name="user_quick_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER_VIEWER')")
      */
+    #[Route(path: '/quick_new', name: 'user_quick_new', methods: ['GET', 'POST'])]
     public function quickNewAction(Request $request, MailerInterface $mailer, EventDispatcherInterface $event_dispatcher)
     {
         $em = $this->entityManager;
@@ -181,14 +177,13 @@ class UserController extends AbstractController
     /**
      * remove role of user.
      *
-     * @Route("/{id}/removeRole/{role}", name="user_remove_role", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      *
      * @param mixed $role
      *
      * @return RedirectResponse
      */
+    #[Route(path: '/{id}/removeRole/{role}', name: 'user_remove_role', methods: ['POST'])]
     public function removeRoleAction(Request $request, User $user, $role)
     {
         $em = $this->entityManager;
@@ -225,14 +220,13 @@ class UserController extends AbstractController
     /**
      * add role of user.
      *
-     * @Route("/{id}/addRole/{role}", name="user_add_role", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      *
      * @param mixed $role
      *
      * @return RedirectResponse
      */
+    #[Route(path: '/{id}/addRole/{role}', name: 'user_add_role', methods: ['POST'])]
     public function addRoleAction(Request $request, User $user, $role)
     {
         $em = $this->entityManager;
@@ -269,10 +263,9 @@ class UserController extends AbstractController
     /**
      * self_register.
      *
-     * @Route("/self_register", name="user_self_register", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/self_register', name: 'user_self_register', methods: ['GET'])]
     public function selfRegistrationAction(MembershipService $membership_service)
     {
         $membership = $this->getCurrentAppUser()->getBeneficiary()->getMembership();
@@ -288,10 +281,9 @@ class UserController extends AbstractController
     /**
      * remove client from user.
      *
-     * @Route("/{username}/remove_client/{client_id}", name="user_client_remove", methods={"GET","POST"})
-     *
      * @param mixed $client_id
      */
+    #[Route(path: '/{username}/remove_client/{client_id}', name: 'user_client_remove', methods: ['GET', 'POST'])]
     public function removeClientUserAction(User $user, $client_id)
     {
         if (!$this->isGranted('IS_AUTHENTICATED_FULLY')) {
@@ -323,12 +315,11 @@ class UserController extends AbstractController
     /**
      * Deletes a user entity.
      *
-     * @Route("/{id}/delete", name="user_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      *
      * @return RedirectResponse
      */
+    #[Route(path: '/{id}/delete', name: 'user_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, User $user)
     {
         $em = $this->entityManager;
@@ -349,10 +340,9 @@ class UserController extends AbstractController
     /**
      * List all unconfirmed users.
      *
-     * @Route("/pre_users", name="pre_user_index", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER_VIEWER')")
      */
+    #[Route(path: '/pre_users', name: 'pre_user_index', methods: ['GET'])]
     public function preUsersAction()
     {
         /** @var AnonymousBeneficiary[] $anonymousBeneficiaries */
@@ -369,10 +359,9 @@ class UserController extends AbstractController
     /**
      * Recall unconfirmed user.
      *
-     * @Route("/pre_users/{id}/recall", name="pre_user_recall", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER_VIEWER')")
      */
+    #[Route(path: '/pre_users/{id}/recall', name: 'pre_user_recall', methods: ['GET'])]
     public function quickNewRecallAction(Request $request, AnonymousBeneficiary $anonymousBeneficiary, EventDispatcherInterface $event_dispatcher)
     {
         $event_dispatcher->dispatch(new AnonymousBeneficiaryRecallEvent($anonymousBeneficiary), AnonymousBeneficiaryRecallEvent::NAME);
@@ -392,10 +381,9 @@ class UserController extends AbstractController
     /**
      * Delete unconfirmed user.
      *
-     * @Route("/pre_users/{id}/delete", name="pre_user_delete", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[Route(path: '/pre_users/{id}/delete', name: 'pre_user_delete', methods: ['GET'])]
     public function preUsersDeleteAction(AnonymousBeneficiary $anonymousBeneficiary, SessionInterface $session)
     {
         $this->entityManager->remove($anonymousBeneficiary);

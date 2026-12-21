@@ -12,7 +12,9 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:shift:reminder', description: 'Send reminder for shifts')]
 class ShiftReminderCommand extends Command
 {
     private $em;
@@ -31,8 +33,6 @@ class ShiftReminderCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:shift:reminder')
-            ->setDescription('Send reminder for shifts')
             ->setHelp('This command sends email reminder for all shifter of date given in param')
             ->addArgument('date', InputArgument::REQUIRED, 'The date format yyyy-mm-dd')
         ;

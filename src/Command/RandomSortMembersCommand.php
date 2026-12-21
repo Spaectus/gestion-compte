@@ -13,7 +13,9 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:beneficiary:randomise', description: 'Get a random list of beneficiary up on uptodate membership')]
 class RandomSortMembersCommand extends Command
 {
     private $em;
@@ -32,8 +34,6 @@ class RandomSortMembersCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:beneficiary:randomise')
-            ->setDescription('Get a random list of beneficiary up on uptodate membership')
             ->setHelp('This command give you a file containing a list of up to date beneficiary sorted randomly')
             ->addArgument('date', InputArgument::REQUIRED, 'The date for last registration to be valid (event date) (format yyyy-mm-dd)')
             ->addOption('max_date', 'm', InputOption::VALUE_OPTIONAL, 'The maximum date for last registration (format yyyy-mm-dd)')

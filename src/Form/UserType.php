@@ -26,15 +26,10 @@ class UserType extends AbstractType
         $this->authorizationChecker = $authorizationChecker;
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        // grab the user, do a quick sanity check that one exists
-        $user = $this->tokenStorage->getToken()->getUser();
-        if (!$user) {
-            throw new \LogicException(
-                'cannot be used without an authenticated user!'
-            );
-        }
+        // an anonymous visitor has no token since Symfony 6: no user
+        $user = $this->tokenStorage->getToken()?->getUser();
 
         $builder->add('email', EmailType::class);
 
@@ -54,7 +49,7 @@ class UserType extends AbstractType
         });
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => User::class,

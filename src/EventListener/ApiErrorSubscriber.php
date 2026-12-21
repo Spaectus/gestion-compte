@@ -36,7 +36,7 @@ class ApiErrorSubscriber implements EventSubscriberInterface
         405 => 'Method not allowed.',
     ];
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             // after the security (which turns a refusal into a 403) and the logging, before the error page

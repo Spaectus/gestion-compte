@@ -13,10 +13,11 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\GreaterThan;
+use App\Entity\Job;
 
 class ShiftType extends AbstractType
 {
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         if (!$options['only_add_formation']) {
             $builder
@@ -28,7 +29,7 @@ class ShiftType extends AbstractType
                         ])]])
                 ->add('job', EntityType::class, [
                     'label' => 'Poste',
-                    'class' => 'App:Job',
+                    'class' => Job::class,
                     'choice_label' => 'name',
                     'multiple' => false,
                     'required' => true,
@@ -73,12 +74,12 @@ class ShiftType extends AbstractType
         });
     }
 
-    public function getBlockPrefix()
+    public function getBlockPrefix(): string
     {
         return 'App_shift';
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'only_add_formation' => false,

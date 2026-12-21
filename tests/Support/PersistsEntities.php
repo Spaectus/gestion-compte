@@ -14,11 +14,11 @@ trait PersistsEntities
 {
     protected static function entityManager(): EntityManagerInterface
     {
-        if (null === static::$container) {
+        if (!static::$booted) {
             static::bootKernel();
         }
 
-        return static::$container->get('doctrine')->getManager();
+        return static::getContainer()->get('doctrine')->getManager();
     }
 
     /**

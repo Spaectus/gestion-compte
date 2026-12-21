@@ -23,6 +23,8 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\LessThanOrEqual;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use App\Entity\Membership;
+use App\Entity\Commission;
+use App\Entity\Formation;
 
 class SearchUserFormHelper
 {
@@ -244,7 +246,7 @@ class SearchUserFormHelper
         }
         if (!$type) {
             $formBuilder->add('formations', EntityType::class, [
-                'class' => 'App:Formation',
+                'class' => Formation::class,
                 'choice_label' => 'name',
                 'multiple' => true,
                 'required' => false,
@@ -264,7 +266,7 @@ class SearchUserFormHelper
                     ],
                 ])
                 ->add('commissions', EntityType::class, [
-                    'class' => 'App:Commission',
+                    'class' => Commission::class,
                     'choice_label' => 'name',
                     'multiple' => true,
                     'required' => false,
@@ -276,7 +278,7 @@ class SearchUserFormHelper
                     },
                 ])
                 ->add('not_formations', EntityType::class, [
-                    'class' => 'App:Formation',
+                    'class' => Formation::class,
                     'choice_label' => 'name',
                     'multiple' => true,
                     'required' => false,
@@ -288,7 +290,7 @@ class SearchUserFormHelper
                     },
                 ])
                 ->add('not_commissions', EntityType::class, [
-                    'class' => 'App:Commission',
+                    'class' => Commission::class,
                     'choice_label' => 'name',
                     'multiple' => true,
                     'required' => false,

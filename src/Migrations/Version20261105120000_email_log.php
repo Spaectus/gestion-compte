@@ -6,6 +6,7 @@ namespace app\Migrations;
 
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 
 /**
  * History of the sent mails.
@@ -19,7 +20,7 @@ final class Version20261105120000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql', 'Migration can only be executed safely on \'mysql\'.');
+        $this->abortIf(!$this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform, 'Migration can only be executed safely on \'mysql\'.');
 
         $this->addSql('CREATE TABLE email_log (id INT AUTO_INCREMENT NOT NULL, sent_by_id INT DEFAULT NULL, created_at DATETIME NOT NULL, source VARCHAR(16) NOT NULL, from_address VARCHAR(255) NOT NULL, recipients LONGTEXT NOT NULL, recipient_count INT NOT NULL, subject VARCHAR(255) NOT NULL, body LONGTEXT DEFAULT NULL, status VARCHAR(16) NOT NULL, error LONGTEXT DEFAULT NULL, message_id VARCHAR(255) DEFAULT NULL, batch_id VARCHAR(36) DEFAULT NULL, INDEX IDX_6FB4883A45BB98C (sent_by_id), INDEX email_log_created_at_idx (created_at), INDEX email_log_status_idx (status), INDEX email_log_message_id_idx (message_id), INDEX email_log_batch_id_idx (batch_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ENGINE = InnoDB');
         $this->addSql('ALTER TABLE email_log ADD CONSTRAINT FK_6FB4883A45BB98C FOREIGN KEY (sent_by_id) REFERENCES fos_user (id) ON DELETE SET NULL');
@@ -27,7 +28,7 @@ final class Version20261105120000 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql', 'Migration can only be executed safely on \'mysql\'.');
+        $this->abortIf(!$this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform, 'Migration can only be executed safely on \'mysql\'.');
 
         $this->addSql('ALTER TABLE email_log DROP FOREIGN KEY FK_6FB4883A45BB98C');
         $this->addSql('DROP TABLE email_log');

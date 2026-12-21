@@ -7,11 +7,11 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:custom-purge', description: 'Purges the database with a custom purger.')]
 class CustomPurgerCommand extends Command
 {
-    protected static $defaultName = 'app:custom-purge';
-
     private $entityManager;
     private $purgerFactory;
 
@@ -25,7 +25,6 @@ class CustomPurgerCommand extends Command
     protected function configure()
     {
         $this
-            ->setDescription('Purges the database with a custom purger.')
             ->setHelp('This command allows you to purge the database while excluding specific tables (migration_versions, dynamic_content)')
         ;
     }

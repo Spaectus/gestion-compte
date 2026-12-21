@@ -66,7 +66,7 @@ class MailControllerSendTest extends FunctionalTestCase
         $this->assertStringContainsString('<a href="/admin/mails/historique/"', $flashes['success'][0], 'The history is one click away.');
         $this->assertTrue($client->getResponse()->isRedirect('/admin/mail/'));
 
-        $batchIds = array_unique(static::$container->get('doctrine')->getConnection()->fetchFirstColumn("SELECT batch_id FROM email_log WHERE subject = 'Hello queue'"));
+        $batchIds = array_unique(static::getContainer()->get('doctrine')->getConnection()->fetchFirstColumn("SELECT batch_id FROM email_log WHERE subject = 'Hello queue'"));
         $this->assertCount(1, $batchIds, 'The mails of one sending form one group.');
     }
 
@@ -155,7 +155,7 @@ class MailControllerSendTest extends FunctionalTestCase
      */
     private function send($client, array $names, array $fields = [])
     {
-        static::$container->get('doctrine')->getConnection()->executeStatement("DELETE FROM email_log WHERE subject = 'Hello queue'");
+        static::getContainer()->get('doctrine')->getConnection()->executeStatement("DELETE FROM email_log WHERE subject = 'Hello queue'");
         $to = [];
         foreach (array_values($names) as $i => $name) {
             [$first, $last] = explode(' ', $name);
@@ -166,7 +166,7 @@ class MailControllerSendTest extends FunctionalTestCase
             ;
             static::persist($membership);
             // The form finds a beneficiary from this text, as the page builds it.
-            $to[$i] = static::$container->get('doctrine')->getConnection()->fetchOne(
+            $to[$i] = static::getContainer()->get('doctrine')->getConnection()->fetchOne(
                 "SELECT CONCAT('#', m.member_number, ' ', b.firstname, ' ', b.lastname) FROM beneficiary b JOIN membership m ON m.id = b.membership_id WHERE b.id = ?",
                 [$membership->getMainBeneficiary()->getId()]
             );
@@ -193,16 +193,16 @@ class MailControllerSendTest extends FunctionalTestCase
      */
     private function statuses(string $subject): array
     {
-        return static::$container->get('doctrine')->getConnection()->fetchFirstColumn('SELECT status FROM email_log WHERE subject = ? ORDER BY id', [$subject]);
+        return static::getContainer()->get('doctrine')->getConnection()->fetchFirstColumn('SELECT status FROM email_log WHERE subject = ? ORDER BY id', [$subject]);
     }
 
     private function queueStatus(): MailQueueStatus
     {
-        if (null === static::$container) {
+        if (!static::$booted) {
             static::bootKernel();
         }
 
-        return static::$container->get(MailQueueStatus::class);
+        return static::getContainer()->get(MailQueueStatus::class);
     }
 
     private function queueEnabled(?string $value): void

@@ -10,13 +10,14 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
+use App\Entity\User;
 
 class EventFixtures extends Fixture implements OrderedFixtureInterface, FixtureGroupInterface
 {
     /**
      * @throws \Exception
      */
-    public function load(ObjectManager $manager)
+    public function load(ObjectManager $manager): void
     {
         FixtureTools::seedRandomGenerator(static::class);
 
@@ -49,12 +50,12 @@ class EventFixtures extends Fixture implements OrderedFixtureInterface, FixtureG
 
             $event->setDisplayedHome((bool) rand(0, 1));
 
-            $event->setCreatedBy($this->getReference('admin_' . rand(1, 5)));
+            $event->setCreatedBy($this->getReference('admin_' . rand(1, 5), User::class));
 
             $event->setNeedProxy((bool) rand(0, 1));
             $event->setAnonymousProxy((bool) rand(0, 1));
 
-            $kind = $this->getReference('event_kind_' . rand(1, $eventKindsCount));
+            $kind = $this->getReference('event_kind_' . rand(1, $eventKindsCount), EventKind::class);
             $event->setKind($kind);
 
             $event->setLocation($eventLocations[$i]);

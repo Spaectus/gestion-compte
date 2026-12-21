@@ -69,7 +69,7 @@ class EmailingEventListenerTest extends KernelTestCase
     public function testListenerIsSubscribedToTheMailingEvents(string $eventName, string $method): void
     {
         $subscribed = [];
-        foreach (static::$container->get('event_dispatcher')->getListeners($eventName) as $listener) {
+        foreach (static::getContainer()->get('event_dispatcher')->getListeners($eventName) as $listener) {
             if (is_array($listener) && $listener[0] instanceof EmailingEventListener) {
                 $subscribed[] = $listener[1];
             }
@@ -589,9 +589,9 @@ class EmailingEventListenerTest extends KernelTestCase
             static::entityManager(),
             new Logger('test', [new NullHandler()]),
             static::$kernel->getContainer(),
-            static::$container->get('mailer.mailer'),
+            static::getContainer()->get('mailer.mailer'),
             $copyToAdmin,
-            static::$container->get(SwipeCard::class)
+            static::getContainer()->get(SwipeCard::class)
         );
     }
 

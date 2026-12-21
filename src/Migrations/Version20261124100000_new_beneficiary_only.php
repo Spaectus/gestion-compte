@@ -6,6 +6,7 @@ namespace app\Migrations;
 
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 
 /**
  * Shifts and period positions can be reserved to new beneficiaries
@@ -20,7 +21,7 @@ final class Version20261124100000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql', 'Migration can only be executed safely on \'mysql\'.');
+        $this->abortIf(!$this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform, 'Migration can only be executed safely on \'mysql\'.');
 
         $this->addSql('ALTER TABLE shift ADD new_beneficiary_only TINYINT(1) DEFAULT \'0\' NOT NULL');
         $this->addSql('ALTER TABLE period_position ADD new_beneficiary_only TINYINT(1) DEFAULT \'0\' NOT NULL');
@@ -28,7 +29,7 @@ final class Version20261124100000 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql', 'Migration can only be executed safely on \'mysql\'.');
+        $this->abortIf(!$this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform, 'Migration can only be executed safely on \'mysql\'.');
 
         $this->addSql('ALTER TABLE shift DROP new_beneficiary_only');
         $this->addSql('ALTER TABLE period_position DROP new_beneficiary_only');

@@ -13,14 +13,13 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use App\Entity\EventKind;
 
 /**
  * Event controller.
- *
- * @Route("events")
  */
+#[Route(path: 'events')]
 class EventController extends AbstractController
 {
     /**
@@ -35,9 +34,8 @@ class EventController extends AbstractController
 
     /**
      * Event widget display.
-     *
-     * @Route("/widget", name="event_widget", methods={"GET"})
      */
+    #[Route(path: '/widget', name: 'event_widget', methods: ['GET'])]
     public function widgetAction(Request $request)
     {
         $em = $this->entityManager;
@@ -74,10 +72,9 @@ class EventController extends AbstractController
     /**
      * Event home.
      *
-     * @Route("/", name="event_index", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/', name: 'event_index', methods: ['GET'])]
     public function indexAction(Request $request)
     {
         $em = $this->entityManager;
@@ -95,9 +92,8 @@ class EventController extends AbstractController
 
     /**
      * Event detail.
-     *
-     * @Route("/{id}", name="event_detail", methods={"GET"})
      */
+    #[Route(path: '/{id}', name: 'event_detail', methods: ['GET'])]
     public function detailAction(Request $request, Event $event)
     {
         $em = $this->entityManager;
@@ -110,10 +106,9 @@ class EventController extends AbstractController
     /**
      * Proxy new.
      *
-     * @Route("/{id}/proxy/give", name="event_proxy_give", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/{id}/proxy/give', name: 'event_proxy_give', methods: ['GET', 'POST'])]
     public function giveProxyAction(Event $event, Request $request, EventDispatcherInterface $event_dispatcher)
     {
         $em = $this->entityManager;
@@ -296,10 +291,9 @@ class EventController extends AbstractController
      *
      * Goes with the Twig template views/beneficiary/find_member_number.html.twig
      *
-     * @Route("/{id}/proxy/find_beneficiary", name="event_proxy_find_beneficiary", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/{id}/proxy/find_beneficiary', name: 'event_proxy_find_beneficiary', methods: ['POST'])]
     public function findBeneficiaryAction(Event $event, Request $request)
     {
         $em = $this->entityManager;
@@ -378,10 +372,9 @@ class EventController extends AbstractController
     /**
      * Proxy remove.
      *
-     * @Route("/{id}/proxy/{proxy}/remove", name="event_proxy_lite_delete", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/{id}/proxy/{proxy}/remove', name: 'event_proxy_lite_delete', methods: ['GET'])]
     public function deleteProxyLiteAction(Event $event, Proxy $proxy, Request $request)
     {
         $em = $this->entityManager;
@@ -400,10 +393,9 @@ class EventController extends AbstractController
     /**
      * Proxy take.
      *
-     * @Route("/{id}/proxy/take", name="event_proxy_take", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/{id}/proxy/take', name: 'event_proxy_take', methods: ['GET', 'POST'])]
     public function acceptProxyAction(Event $event, Request $request, EventDispatcherInterface $event_dispatcher)
     {
         $em = $this->entityManager;

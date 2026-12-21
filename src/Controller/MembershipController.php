@@ -38,7 +38,7 @@ use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Form;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -48,9 +48,8 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
  * User controller.
- *
- * @Route("member")
  */
+#[Route(path: 'member')]
 class MembershipController extends AbstractController
 {
     /**
@@ -91,10 +90,9 @@ class MembershipController extends AbstractController
      * Finds and displays a membership entity.
      * Why the '/show' in the route? Because routing conflict if not.
      *
-     * @Route("/{member_number}/show", name="member_show", methods={"GET"})
-     *
      * @return RedirectResponse|Response
      */
+    #[Route(path: '/{member_number}/show', name: 'member_show', methods: ['GET'])]
     public function showAction(Request $request, Membership $member, MembershipService $membership_service)
     {
         if ($member->getMemberNumber() <= 0) {
@@ -244,10 +242,9 @@ class MembershipController extends AbstractController
     /**
      * Add a new registration.
      *
-     * @Route("/{member_number}/newRegistration", name="member_new_registration", methods={"GET","POST"})
-     *
      * @return RedirectResponse|Response
      */
+    #[Route(path: '/{member_number}/newRegistration', name: 'member_new_registration', methods: ['GET', 'POST'])]
     public function newRegistration(Request $request, Membership $member, MembershipService $membership_service)
     {
         $this->denyAccessUnlessGranted('edit', $member);
@@ -329,10 +326,9 @@ class MembershipController extends AbstractController
     /**
      * Add a beneficiary from admin to a member.
      *
-     * @Route("/{member_number}/newBeneficiary", name="member_new_beneficiary", methods={"GET","POST"})
-     *
      * @return RedirectResponse|Response
      */
+    #[Route(path: '/{member_number}/newBeneficiary', name: 'member_new_beneficiary', methods: ['GET', 'POST'])]
     public function newBeneficiary(Request $request, Membership $member, EventDispatcherInterface $event_dispatcher, ValidatorInterface $validator)
     {
         $this->denyAccessUnlessGranted(MembershipVoter::BENEFICIARY_ADD, $member);
@@ -389,12 +385,11 @@ class MembershipController extends AbstractController
     /**
      * Displays a form to edit an existing member entity.
      *
-     * @Route("/edit", name="member_edit_firewall", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER_VIEWER')")
      *
      * @return RedirectResponse|Response
      */
+    #[Route(path: '/edit', name: 'member_edit_firewall', methods: ['GET', 'POST'])]
     public function editFirewallAction(Request $request)
     {
 
@@ -451,10 +446,9 @@ class MembershipController extends AbstractController
     }
 
     /**
-     * @Route("/{id}/set_email", name="set_email", methods={"POST"})
-     *
      * @return Response
      */
+    #[Route(path: '/{id}/set_email', name: 'set_email', methods: ['POST'])]
     public function setEmailAction(Beneficiary $beneficiary, Request $request, MailerService $mailer_service)
     {
         $email = $request->request->get('email');
@@ -477,10 +471,9 @@ class MembershipController extends AbstractController
     }
 
     /**
-     * @Route("/find_me", name="find_me")
-     *
      * @return Response
      */
+    #[Route(path: '/find_me', name: 'find_me')]
     public function activeUserAccountAction(Request $request)
     {
         $form = $this->createFormBuilder()
@@ -518,12 +511,11 @@ class MembershipController extends AbstractController
     /**
      * Change flying status member.
      *
-     * @Route("/{id}/flying", name="member_flying", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_USER_MANAGER')")
      *
      * @return RedirectResponse
      */
+    #[Route(path: '/{id}/flying', name: 'member_flying', methods: ['POST'])]
     public function flyingAction(Request $request, Membership $member)
     {
         $this->denyAccessUnlessGranted('flying', $member);
@@ -567,10 +559,9 @@ class MembershipController extends AbstractController
     /**
      * Freeze member.
      *
-     * @Route("/{id}/freeze", name="member_freeze", methods={"POST"})
-     *
      * @return RedirectResponse
      */
+    #[Route(path: '/{id}/freeze', name: 'member_freeze', methods: ['POST'])]
     public function freezeAction(Request $request, Membership $member)
     {
         $this->denyAccessUnlessGranted('freeze', $member);
@@ -595,10 +586,9 @@ class MembershipController extends AbstractController
     /**
      * Unfreeze member.
      *
-     * @Route("/{id}/unfreeze", name="member_unfreeze", methods={"POST"})
-     *
      * @return RedirectResponse
      */
+    #[Route(path: '/{id}/unfreeze', name: 'member_unfreeze', methods: ['POST'])]
     public function unfreezeAction(Request $request, Membership $member)
     {
         $this->denyAccessUnlessGranted('freeze', $member);
@@ -623,10 +613,9 @@ class MembershipController extends AbstractController
     /**
      * Ask freeze status change for user.
      *
-     * @Route("/{id}/freeze_change", name="member_freeze_change", methods={"POST"})
-     *
      * @return RedirectResponse
      */
+    #[Route(path: '/{id}/freeze_change', name: 'member_freeze_change', methods: ['POST'])]
     public function freezeChangeAction(Request $request, Membership $member)
     {
         $this->denyAccessUnlessGranted('freeze_change', $member);
@@ -667,12 +656,11 @@ class MembershipController extends AbstractController
     /**
      * Close/Re-open member.
      *
-     * @Route("/{id}/withdrawn", name="member_withdrawn", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_USER_MANAGER')")
      *
      * @return RedirectResponse
      */
+    #[Route(path: '/{id}/withdrawn', name: 'member_withdrawn', methods: ['POST'])]
     public function withdrawnAction(Request $request, Membership $member)
     {
         $em = $this->entityManager;
@@ -717,12 +705,11 @@ class MembershipController extends AbstractController
     /**
      * Delete member.
      *
-     * @Route("/{id}", name="member_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      *
      * @return RedirectResponse
      */
+    #[Route(path: '/{id}', name: 'member_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, Membership $member, BeneficiaryRemovalChecker $removalChecker)
     {
 
@@ -754,9 +741,8 @@ class MembershipController extends AbstractController
 
     /**
      * Creates a new membership entity.
-     *
-     * @Route("/new", name="member_new", methods={"GET","POST"})
      */
+    #[Route(path: '/new', name: 'member_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request, EventDispatcherInterface $event_dispatcher, SwipeCardHelper $swipeCardHelper)
     {
         $em = $this->entityManager;
@@ -887,10 +873,9 @@ class MembershipController extends AbstractController
     /**
      * Add a new beneficiary from an anonymous one to an existing membership.
      *
-     * @Route("/add_beneficiary", name="member_add_beneficiary", methods={"GET","POST"})
-     *
      * @return Response
      */
+    #[Route(path: '/add_beneficiary', name: 'member_add_beneficiary', methods: ['GET', 'POST'])]
     public function addBeneficiaryAction(Request $request, EventDispatcherInterface $event_dispatcher, SwipeCardHelper $swipeCardHelper, ValidatorInterface $validator)
     {
 
@@ -984,10 +969,9 @@ class MembershipController extends AbstractController
     /**
      * Join two members.
      *
-     * @Route("/join", name="member_join", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/join', name: 'member_join', methods: ['GET', 'POST'])]
     public function joinAction(Request $request)
     {
         $form = $this->createFormBuilder()
@@ -1036,10 +1020,9 @@ class MembershipController extends AbstractController
     /**
      * Office tools: membership creation & management.
      *
-     * @Route("/office_tools", name="user_office_tools", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER_VIEWER')")
      */
+    #[Route(path: '/office_tools', name: 'user_office_tools', methods: ['GET', 'POST'])]
     public function officeToolsAction(Request $request)
     {
         $note = new Note();
@@ -1096,10 +1079,9 @@ class MembershipController extends AbstractController
     /**
      * Export all emails of members (including beneficiary).
      *
-     * @Route("/emails_csv", name="admin_emails_csv", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/emails_csv', name: 'admin_emails_csv', methods: ['GET'])]
     public function exportEmails(Request $request, MailerService $mailer_service)
     {
         $beneficiaries = $this->entityManager->getRepository(Beneficiary::class)->findAll();

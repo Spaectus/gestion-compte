@@ -11,6 +11,7 @@ use Symfony\Component\Validator\Constraint;
  *
  * @Annotation
  */
+#[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::TARGET_METHOD | \Attribute::TARGET_CLASS)]
 class ImageExtension extends Constraint
 {
     public const EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];

@@ -12,7 +12,7 @@ use Doctrine\Persistence\ObjectManager;
 
 class ServiceFixtures extends Fixture implements FixtureGroupInterface, OrderedFixtureInterface
 {
-    public function load(ObjectManager $manager)
+    public function load(ObjectManager $manager): void
     {
         FixtureTools::seedRandomGenerator(static::class);
 

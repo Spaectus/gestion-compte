@@ -10,7 +10,9 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use App\Entity\Membership;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:doc', description: 'Fix db data')]
 class DoctorCommand extends Command
 {
     private $em;
@@ -26,8 +28,6 @@ class DoctorCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:doc')
-            ->setDescription('Fix db data')
             ->setHelp('This command may fix some data in DB')
             ->addOption('phone', 'p', InputOption::VALUE_NONE, 'Fix phones numbers')
             ->addOption('status', 's', InputOption::VALUE_NONE, 'Fix status ')

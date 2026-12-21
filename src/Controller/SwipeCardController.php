@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -25,9 +25,8 @@ use App\Entity\SwipeCard;
 
 /**
  * User controller.
- *
- * @Route("sw") //keep it short for qr size
  */
+#[Route(path: 'sw')]
 class SwipeCardController extends AbstractController
 {
     /**
@@ -59,9 +58,8 @@ class SwipeCardController extends AbstractController
      * @param string $code
      *
      * @return Response
-     *
-     * @Route("/in/{code}", name="swipe_in", methods={"GET"})
      */
+    #[Route(path: '/in/{code}', name: 'swipe_in', methods: ['GET'])]
     public function swipeInAction(Request $request, $code, EventDispatcherInterface $event_dispatcher)
     {
         $em = $this->entityManager;
@@ -94,10 +92,9 @@ class SwipeCardController extends AbstractController
     /**
      * activate (pair) Swipe Card.
      *
-     * @Route("/activate", name="activate_swipe", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/activate', name: 'activate_swipe', methods: ['POST'])]
     public function activateSwipeCardAction(Request $request)
     {
         if (!$this->isCsrfTokenValid(self::CSRF_TOKEN_ID, $request->request->get('_token'))) {
@@ -179,10 +176,9 @@ class SwipeCardController extends AbstractController
     /**
      * enable existing Swipe Card.
      *
-     * @Route("/enable", name="enable_swipe", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/enable', name: 'enable_swipe', methods: ['POST'])]
     public function enableSwipeCardAction(Request $request)
     {
         if (!$this->isCsrfTokenValid(self::CSRF_TOKEN_ID, $request->request->get('_token'))) {
@@ -236,10 +232,9 @@ class SwipeCardController extends AbstractController
     /**
      * disable Swipe Card.
      *
-     * @Route("/disable", name="disable_swipe", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/disable', name: 'disable_swipe', methods: ['POST'])]
     public function disableSwipeCardAction(Request $request)
     {
         if (!$this->isCsrfTokenValid(self::CSRF_TOKEN_ID, $request->request->get('_token'))) {
@@ -284,10 +279,9 @@ class SwipeCardController extends AbstractController
     /**
      * remove Swipe Card.
      *
-     * @Route("/delete", name="delete_swipe", methods={"POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/delete', name: 'delete_swipe', methods: ['POST'])]
     public function deleteAction(Request $request)
     {
         if (!$this->isCsrfTokenValid(self::CSRF_TOKEN_ID, $request->request->get('_token'))) {
@@ -320,10 +314,9 @@ class SwipeCardController extends AbstractController
      *
      * @return Response A Response instance
      *
-     * @Route("/{id}/show", name="swipe_show", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER_MANAGER')")
      */
+    #[Route(path: '/{id}/show', name: 'swipe_show', methods: ['GET'])]
     public function showAction(SwipeCardEntity $card)
     {
         return $this->render('user/swipe_card.html.twig', [
@@ -338,10 +331,9 @@ class SwipeCardController extends AbstractController
      *
      * @return Response A Response instance
      *
-     * @Route("/{code}/qr.png", name="swipe_qr", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/{code}/qr.png', name: 'swipe_qr', methods: ['GET'])]
     public function qrAction(Request $request, $code)
     {
         $code = urldecode($code);
@@ -372,10 +364,9 @@ class SwipeCardController extends AbstractController
      *
      * @return Response A Response instance
      *
-     * @Route("/{code}/br.png", name="swipe_br", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/{code}/br.png', name: 'swipe_br', methods: ['GET'])]
     public function brAction(Request $request, $code)
     {
         $code = urldecode($code);

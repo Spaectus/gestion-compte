@@ -7,16 +7,15 @@ use App\Entity\AbstractRegistration;
 use App\Entity\Registration;
 use App\Form\RegistrationType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\Form\FormInterface;
 
 /**
  * Registrations controller.
- *
- * @Route("registrations")
  */
+#[Route(path: 'registrations')]
 class RegistrationsController extends AbstractController
 {
     /**
@@ -32,10 +31,9 @@ class RegistrationsController extends AbstractController
     /**
      * Registrations list.
      *
-     * @Route("/", name="registrations", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_FINANCE_MANAGER')")
      */
+    #[Route(path: '/', name: 'registrations', methods: ['GET', 'POST'])]
     public function registrationsAction(Request $request)
     {
 
@@ -104,7 +102,7 @@ class RegistrationsController extends AbstractController
         $registrations = $queryb->getQuery()->getResult();
         $delete_forms = [];
 
-        $table_name = $em->getClassMetadata('App:AbstractRegistration')->getTableName();
+        $table_name = $em->getClassMetadata(AbstractRegistration::class)->getTableName();
         $connection = $em->getConnection();
         $statement = $connection->prepare("SELECT date, SUM(sum_1) as sum_1,SUM(sum_2) as sum_2,SUM(sum_3) as sum_3,SUM(sum_4) as sum_4,SUM(sum_5) as sum_5,SUM(sum_6) as sum_6,SUM(grand_total) as grand_total FROM
 (SELECT date_format(date,\"%Y-%m-%d\") as date,
@@ -122,8 +120,7 @@ GROUP BY date) as sum GROUP BY date ORDER BY date DESC;');
         if ($to) {
             $statement->bindValue('to', $to->format('Y-m-d'));
         }
-        $statement->execute();
-        $results = $statement->fetchAll();
+        $results = $statement->executeQuery()->fetchAllAssociative();
 
         $totaux = [];
         foreach ($results as $result) {
@@ -145,8 +142,7 @@ WHERE date >= :from ' . (($to) ? 'AND date <= :to' : '') . ';');
         if ($to) {
             $statement->bindValue('to', $to->format('Y-m-d'));
         }
-        $statement->execute();
-        $grand_total = $statement->fetch();
+        $grand_total = $statement->executeQuery()->fetchAssociative();
 
 
         $re = '/1_([0-9]+)$/m';
@@ -177,10 +173,9 @@ WHERE date >= :from ' . (($to) ? 'AND date <= :to' : '') . ';');
     /**
      * edit registration.
      *
-     * @Route("/{id}/edit", name="registration_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_FINANCE_MANAGER')")
      */
+    #[Route(path: '/{id}/edit', name: 'registration_edit', methods: ['GET', 'POST'])]
     public function editRegistrationAction(Request $request, Registration $registration)
     {
         $edit_form = $this->createForm(RegistrationType::class, $registration);
@@ -200,10 +195,9 @@ WHERE date >= :from ' . (($to) ? 'AND date <= :to' : '') . ';');
     /**
      * remove registration.
      *
-     * @Route("/{id}/remove", name="registration_remove", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/{id}/remove', name: 'registration_remove', methods: ['DELETE'])]
     public function removeRegistrationAction(Request $request, Registration $registration)
     {
         $form = $this->getRegistrationDeleteForm($registration->getId());

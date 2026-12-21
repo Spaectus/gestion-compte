@@ -6,16 +6,15 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\OpeningHourKind;
 use App\Form\OpeningHourKindType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\Form\FormInterface;
 
 /**
  * AdminOpeningHourKind controller.
- *
- * @Route("admin/openinghours/kinds")
  */
+#[Route(path: 'admin/openinghours/kinds')]
 class AdminOpeningHourKindController extends AbstractController
 {
     /**
@@ -31,10 +30,9 @@ class AdminOpeningHourKindController extends AbstractController
     /**
      * Lists all opening hour kinds.
      *
-     * @Route("/", name="admin_openinghour_kind_list", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/', name: 'admin_openinghour_kind_list', methods: ['GET'])]
     public function listAction()
     {
         $em = $this->entityManager;
@@ -49,10 +47,9 @@ class AdminOpeningHourKindController extends AbstractController
     /**
      * Add new opening hour kind.
      *
-     * @Route("/new", name="admin_openinghour_kind_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/new', name: 'admin_openinghour_kind_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
         $em = $this->entityManager;
@@ -80,10 +77,9 @@ class AdminOpeningHourKindController extends AbstractController
     /**
      * Edit opening hour kind.
      *
-     * @Route("/{id}/edit", name="admin_openinghour_kind_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_PROCESS_MANAGER')")
      */
+    #[Route(path: '/{id}/edit', name: 'admin_openinghour_kind_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, OpeningHourKind $openingHourKind)
     {
         $em = $this->entityManager;
@@ -112,10 +108,9 @@ class AdminOpeningHourKindController extends AbstractController
     /**
      * Delete opening hour kind.
      *
-     * @Route("/{id}", name="admin_openinghour_kind_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/{id}', name: 'admin_openinghour_kind_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, OpeningHourKind $openingHourKind)
     {
         $em = $this->entityManager;

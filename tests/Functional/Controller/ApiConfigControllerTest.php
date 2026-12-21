@@ -25,7 +25,7 @@ class ApiConfigControllerTest extends FunctionalTestCase
         $body = $this->get($client, $token, self::PATH);
 
         $this->assertSame(200, $client->getResponse()->getStatusCode(), $client->getResponse()->getContent());
-        $container = static::$container;
+        $container = static::getContainer();
         $this->assertSame(
             [
                 'cycleType' => (string) $container->getParameter('cycle_type'),

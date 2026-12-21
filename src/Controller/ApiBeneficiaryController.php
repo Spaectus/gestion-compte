@@ -8,15 +8,14 @@ use App\Repository\BeneficiaryRepository;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * Search of the beneficiaries, for the autocomplete of the tools (the names and
  * the member number only), and their contact details on request. See AbstractApiController for the format
  * of the answers.
- *
- * @Route("api/v1")
  */
+#[Route(path: 'api/v1')]
 class ApiBeneficiaryController extends AbstractApiController
 {
     /**
@@ -37,10 +36,9 @@ class ApiBeneficiaryController extends AbstractApiController
      * the "search" query: each word must begin the first name, the last name
      * or the member number.
      *
-     * @Route("/beneficiaries", name="api_v1_beneficiaries", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER_VIEWER') and is_granted('ROLE_API_BENEFICIARIES_READ')")
      */
+    #[Route(path: '/beneficiaries', name: 'api_v1_beneficiaries', methods: ['GET'])]
     public function searchAction(Request $request): JsonResponse
     {
         $search = $request->query->get('search');
@@ -78,10 +76,9 @@ class ApiBeneficiaryController extends AbstractApiController
      *
      * Query: ids, comma separated (at most MAX_CONTACT_IDS).
      *
-     * @Route("/beneficiaries/contacts", name="api_v1_beneficiaries_contacts", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER_VIEWER') and is_granted('ROLE_API_BENEFICIARIES_READ')")
      */
+    #[Route(path: '/beneficiaries/contacts', name: 'api_v1_beneficiaries_contacts', methods: ['GET'])]
     public function contactsAction(Request $request): JsonResponse
     {
         $raw = $request->query->get('ids');

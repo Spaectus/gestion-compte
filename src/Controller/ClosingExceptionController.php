@@ -5,14 +5,13 @@ namespace App\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\ClosingException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
  * ClosingException controller.
- *
- * @Route("closingexceptions")
  */
+#[Route(path: 'closingexceptions')]
 class ClosingExceptionController extends AbstractController
 {
     /**
@@ -27,9 +26,8 @@ class ClosingExceptionController extends AbstractController
 
     /**
      * Closing exception widget display.
-     *
-     * @Route("/widget", name="closingexception_widget", methods={"GET"})
      */
+    #[Route(path: '/widget', name: 'closingexception_widget', methods: ['GET'])]
     public function widgetAction(Request $request)
     {
         $em = $this->entityManager;

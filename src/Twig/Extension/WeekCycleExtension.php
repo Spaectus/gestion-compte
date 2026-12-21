@@ -23,8 +23,8 @@ class WeekCycleExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('week_cycle_index', [$this->weekCycleService, 'getWeekCycleIndex']),
-            new TwigFunction('week_cycle_letter', [$this->weekCycleService, 'getWeekCycleLetter']),
+            new TwigFunction('week_cycle_index', $this->weekCycleService->getWeekCycleIndex(...)),
+            new TwigFunction('week_cycle_letter', $this->weekCycleService->getWeekCycleLetter(...)),
         ];
     }
 }

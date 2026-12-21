@@ -15,10 +15,9 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
  *
  * @ORM\HasLifecycleCallbacks()
  *
- * @UniqueEntity("email")
- *
  * @ORM\Entity(repositoryClass="App\Repository\AnonymousBeneficiaryRepository")
  */
+#[UniqueEntity('email')]
 class AnonymousBeneficiary
 {
     /**
@@ -36,22 +35,18 @@ class AnonymousBeneficiary
      * @var string
      *
      * @ORM\Column(name="email", type="string", length=191, unique=true)
-     *
-     * @Assert\Email(mode="strict")
-     *
-     * @Assert\NotBlank(message="L'email doit être saisie")
-     *
-     * @AppAssert\UniqueEmail
      */
+    #[Assert\Email(mode: 'strict')]
+    #[Assert\NotBlank(message: "L'email doit être saisie")]
+    #[AppAssert\UniqueEmail]
     private $email;
 
     /**
      * @ORM\OneToOne(targetEntity="Beneficiary", fetch="EAGER")
      *
      * @ORM\JoinColumn(name="join_to", referencedColumnName="id", onDelete="SET NULL")
-     *
-     * @AppAssert\BeneficiaryCanHost
      */
+    #[AppAssert\BeneficiaryCanHost]
     private $join_to;
 
     /**
@@ -301,10 +296,9 @@ class AnonymousBeneficiary
     }
 
     /**
-     * @Assert\Callback
-     *
      * @param mixed $payload
      */
+    #[Assert\Callback]
     public function validate(ExecutionContextInterface $context, $payload)
     {
         // check data consistency

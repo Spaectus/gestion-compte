@@ -11,11 +11,13 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
 use App\Entity\Shift;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * Works only for coops with 'reserve_new_shift_to_prior_shifter' true.
  * Note: should be run 'reserve_new_shift_to_prior_shifter_delay' days after ShiftGenerateCommand.
  */
+#[AsCommand(name: 'app:shift:free', description: 'Free reserved shifts')]
 class FreeReservedShiftsCommand extends Command
 {
     private $em;
@@ -34,8 +36,6 @@ class FreeReservedShiftsCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:shift:free')
-            ->setDescription('Free reserved shifts')
             ->setHelp('This command allows you to free reserved shifts for a given date')
             ->addArgument('date', InputArgument::REQUIRED, 'The date format yyyy-mm-dd')
         ;

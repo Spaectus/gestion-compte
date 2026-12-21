@@ -10,7 +10,9 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:user:fix_time_log', description: 'Fix time logs data')]
 class FixTimeLogCommand extends Command
 {
     private $em;
@@ -32,8 +34,6 @@ class FixTimeLogCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:user:fix_time_log')
-            ->setDescription('Fix time logs data')
             ->setHelp('This command allows you to fix time logs data')
         ;
     }

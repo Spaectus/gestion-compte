@@ -9,10 +9,11 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
+use App\Entity\User;
 
 class JobFixtures extends Fixture implements FixtureGroupInterface, OrderedFixtureInterface
 {
-    public function load(ObjectManager $manager)
+    public function load(ObjectManager $manager): void
     {
         FixtureTools::seedRandomGenerator(static::class);
         $jobTitles = FixturesConstants::JOB_TITLES;
@@ -34,7 +35,7 @@ class JobFixtures extends Fixture implements FixtureGroupInterface, OrderedFixtu
                 $job->setEnabled(true);
             }
 
-            $admin = $this->getReference('admin_' . rand(1, $adminsCount));
+            $admin = $this->getReference('admin_' . rand(1, $adminsCount), User::class);
             $job->setCreatedBy($admin);
 
             $this->setReference('job_' . ($i + 1), $job);

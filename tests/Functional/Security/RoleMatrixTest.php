@@ -126,7 +126,7 @@ class RoleMatrixTest extends FunctionalTestCase
     {
         // Data providers run before any test, hence a kernel of their own.
         static::bootKernel();
-        $routes = static::$container->get('router')->getRouteCollection()->all();
+        $routes = static::getContainer()->get('router')->getRouteCollection()->all();
         static::ensureKernelShutdown();
 
         $cases = [];

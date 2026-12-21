@@ -10,15 +10,14 @@ use App\Security\MembershipEditToken;
 use App\Service\TimeLogService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
  * Time Log controller.
- *
- * @Route("time_log")
  */
+#[Route(path: 'time_log')]
 class TimeLogController extends AbstractController
 {
     /**
@@ -41,10 +40,9 @@ class TimeLogController extends AbstractController
     /**
      * Create a new log.
      *
-     * @Route("/{id}/new", name="timelog_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_SHIFT_MANAGER')")
      */
+    #[Route(path: '/{id}/new', name: 'timelog_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request, Membership $member, TimeLogService $time_log_service)
     {
         $current_user = $this->getUser();
@@ -81,14 +79,13 @@ class TimeLogController extends AbstractController
     /**
      * Delete time log.
      *
-     * @Route("/{id}/timelog_delete/{timelog_id}", name="member_timelog_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      *
      * @param mixed $timelog_id
      *
      * @return RedirectResponse
      */
+    #[Route(path: '/{id}/timelog_delete/{timelog_id}', name: 'member_timelog_delete', methods: ['DELETE'])]
     public function timelogDeleteAction(Membership $member, $timelog_id)
     {
         $em = $this->entityManager;

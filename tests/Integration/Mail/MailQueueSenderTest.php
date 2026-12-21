@@ -7,7 +7,9 @@ use App\Mail\MailMetadata;
 use App\Mail\MailQueueSender;
 use App\Mail\RecordingMailer;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Configuration;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Schema\DefaultSchemaManagerFactory;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Mailer\Envelope;
@@ -124,7 +126,7 @@ class MailQueueSenderTest extends KernelTestCase
     public function testOnlyOneSenderWorksAtATime(): void
     {
         $this->queue('a@example.org');
-        $other = DriverManager::getConnection($this->connection()->getParams());
+        $other = DriverManager::getConnection($this->connection()->getParams(), (new Configuration())->setSchemaManagerFactory(new DefaultSchemaManagerFactory()));
         $this->assertSame(1, (int) $other->fetchOne("SELECT GET_LOCK('app_mail_queue', 0)"));
 
         try {
@@ -140,7 +142,7 @@ class MailQueueSenderTest extends KernelTestCase
 
     public function testTheSenderOfTheApplicationIsWiredToTheRealMailer(): void
     {
-        $this->assertInstanceOf(MailQueueSender::class, static::$container->get(MailQueueSender::class));
+        $this->assertInstanceOf(MailQueueSender::class, static::getContainer()->get(MailQueueSender::class));
     }
 
     private function queue(string ...$recipients): void
@@ -185,7 +187,7 @@ class MailQueueSenderTest extends KernelTestCase
 
     private function connection(): Connection
     {
-        return static::$container->get('doctrine')->getConnection();
+        return static::getContainer()->get('doctrine')->getConnection();
     }
 
     private function waiting(): int

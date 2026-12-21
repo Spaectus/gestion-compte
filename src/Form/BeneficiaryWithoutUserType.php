@@ -17,7 +17,7 @@ class BeneficiaryWithoutUserType extends BeneficiaryType
         parent::__construct($use_fly_and_fixed, $fly_and_fixed_entity_flying, $address_required_for_membership, $display_address_field, $phone_required_for_membership, $tokenStorage, $validator, $beneficiaryInitializationSubscriber);
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         parent::buildForm($builder, $options);
         $builder->remove('user');

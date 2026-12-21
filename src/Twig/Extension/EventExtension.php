@@ -31,15 +31,16 @@ class EventExtension extends AbstractExtension
     public function getFilters()
     {
         return [
-            new TwigFilter('givenProxy', [$this, 'givenProxy']),
-            new TwigFilter('receivedProxies', [$this, 'receivedProxies']),
+            new TwigFilter('givenProxy', $this->givenProxy(...)),
+            new TwigFilter('receivedProxies', $this->receivedProxies(...)),
         ];
     }
 
     public function givenProxy(Event $event): ?Proxy
     {
         /** @var User $user */
-        $user = $this->tokenStorage->getToken()->getUser();
+        // an anonymous visitor has no token since Symfony 6: no user
+        $user = $this->tokenStorage->getToken()?->getUser();
         if (!$user) {
             return null;
         }
@@ -50,7 +51,8 @@ class EventExtension extends AbstractExtension
     public function receivedProxies(Event $event): array
     {
         /** @var User $user */
-        $user = $this->tokenStorage->getToken()->getUser();
+        // an anonymous visitor has no token since Symfony 6: no user
+        $user = $this->tokenStorage->getToken()?->getUser();
         if (!$user) {
             return [];
         }

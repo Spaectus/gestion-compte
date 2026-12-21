@@ -11,7 +11,7 @@ use App\Security\CodeVoter;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Form;
@@ -23,9 +23,8 @@ use Symfony\Component\Form\FormInterface;
 
 /**
  * Code controller.
- *
- * @Route("codes")
  */
+#[Route(path: 'codes')]
 class CodeController extends AbstractController
 {
     /**
@@ -65,15 +64,14 @@ class CodeController extends AbstractController
     /**
      * Lists all codes.
      *
-     * @Route("/", name="codes_list", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/', name: 'codes_list', methods: ['GET'])]
     public function listAction(Request $request)
     {
         $em = $this->entityManager;
 
-        $this->logger->info('CODE : codes_list', ['username' => $this->getUser()->getUsername()]);
+        $this->logger->info('CODE : codes_list', ['username' => $this->getUser()->getUserIdentifier()]);
 
         if ($this->getUser()->hasRole('ROLE_ADMIN')) {
             $codes = $em->getRepository(Code::class)->findBy([], ['createdAt' => 'DESC'], 100);
@@ -100,10 +98,9 @@ class CodeController extends AbstractController
     /**
      * add new code.
      *
-     * @Route("/new", name="code_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/new', name: 'code_edit', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
         $em = $this->entityManager;
@@ -155,10 +152,9 @@ class CodeController extends AbstractController
     /**
      * generate new code.
      *
-     * @Route("/generate", name="code_generate", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/generate', name: 'code_generate', methods: ['GET', 'POST'])]
     public function generateAction(Request $request, EventDispatcherInterface $event_dispatcher)
     {
         $em = $this->entityManager;
@@ -176,7 +172,7 @@ class CodeController extends AbstractController
         }
 
         if (count($my_open_codes)) {
-            $this->logger->info('CODE : code_new make change screen', ['username' => $current_app_user->getUsername()]);
+            $this->logger->info('CODE : code_new make change screen', ['username' => $current_app_user->getUserIdentifier()]);
             if (count($old_codes) > 1) {
                 return $this->render('default/code/generate.html.twig', [
                     'display' =>  true,
@@ -196,7 +192,7 @@ class CodeController extends AbstractController
         // no code open for this user
 
         if ($request->get('generate') === null) { // first visit
-            $this->logger->info('CODE : code_new create screen', ['username' => $current_app_user->getUsername()]);
+            $this->logger->info('CODE : code_new create screen', ['username' => $current_app_user->getUserIdentifier()]);
 
             return $this->render('default/code/generate.html.twig');
         }
@@ -210,7 +206,7 @@ class CodeController extends AbstractController
         $em->persist($code);
         $em->flush();
 
-        $this->logger->info('CODE : code_new created', ['username' => $this->getUser()->getUsername()]);
+        $this->logger->info('CODE : code_new created', ['username' => $this->getUser()->getUserIdentifier()]);
 
         $event_dispatcher->dispatch(new CodeNewEvent($code, $old_codes), CodeNewEvent::NAME);
 
@@ -226,10 +222,9 @@ class CodeController extends AbstractController
     /**
      * toggle code.
      *
-     * @Route("/{id}/toggle", name="code_toggle", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/{id}/toggle', name: 'code_toggle', methods: ['GET', 'POST'])]
     public function toggleAction(Request $request, Code $code)
     {
         $em = $this->entityManager;
@@ -252,9 +247,8 @@ class CodeController extends AbstractController
 
     /**
      * close all codes.
-     *
-     * @Route("/close_all", name="code_change_done", methods={"GET"})
      */
+    #[Route(path: '/close_all', name: 'code_change_done', methods: ['GET'])]
     public function closeAllButMineAction(Request $request, SwipeCardHelper $swipeCardHelper)
     {
         $em = $this->entityManager;
@@ -265,7 +259,7 @@ class CodeController extends AbstractController
 
         if ($securityContext->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
             $current_app_user = $this->getUser();
-            $this->logger->info('CODE : confirm code change (logged in)', ['username' => $current_app_user->getUsername()]);
+            $this->logger->info('CODE : confirm code change (logged in)', ['username' => $current_app_user->getUserIdentifier()]);
         } else {
             $token = $request->get('token');
             $parts = explode(',', $swipeCardHelper->vigenereDecode($token));
@@ -319,9 +313,8 @@ class CodeController extends AbstractController
 
     /**
      * delete code.
-     *
-     * @Route("/{id}", name="code_delete", methods={"DELETE"})
      */
+    #[Route(path: '/{id}', name: 'code_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, Code $code)
     {
         $this->denyAccessUnlessGranted('delete', $code);

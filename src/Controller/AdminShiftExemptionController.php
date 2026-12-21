@@ -5,16 +5,15 @@ namespace App\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\ShiftExemption;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\Form\Form;
 
 /**
  * Admin Shiftexemption controller.
- *
- * @Route("admin/shifts/exemptions")
  */
+#[Route(path: 'admin/shifts/exemptions')]
 class AdminShiftExemptionController extends AbstractController
 {
     /**
@@ -30,10 +29,9 @@ class AdminShiftExemptionController extends AbstractController
     /**
      * Lists all shiftExemption entities.
      *
-     * @Route("/", name="admin_shiftexemption_index", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/', name: 'admin_shiftexemption_index', methods: ['GET'])]
     public function indexAction(Request $request)
     {
         $em = $this->entityManager;
@@ -48,10 +46,9 @@ class AdminShiftExemptionController extends AbstractController
     /**
      * Creates a new shiftExemption entity.
      *
-     * @Route("/new", name="admin_shiftexemption_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/new', name: 'admin_shiftexemption_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
         $em = $this->entityManager;
@@ -78,10 +75,9 @@ class AdminShiftExemptionController extends AbstractController
     /**
      * Displays a form to edit an existing shiftExemption entity.
      *
-     * @Route("/{id}/edit", name="admin_shiftexemption_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/{id}/edit', name: 'admin_shiftexemption_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, ShiftExemption $shiftExemption)
     {
         $em = $this->entityManager;
@@ -107,10 +103,9 @@ class AdminShiftExemptionController extends AbstractController
     /**
      * Deletes a shiftExemption entity.
      *
-     * @Route("/{id}", name="admin_shiftexemption_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/{id}', name: 'admin_shiftexemption_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, ShiftExemption $shiftExemption)
     {
         $em = $this->entityManager;

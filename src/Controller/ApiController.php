@@ -6,14 +6,13 @@ use App\Entity\User;
 use App\Service\GravatarService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 
 /**
  * User controller.
- *
- * @Route("api")
  */
+#[Route(path: 'api')]
 class ApiController extends AbstractController
 {
     /**
@@ -37,10 +36,9 @@ class ApiController extends AbstractController
     }
 
     /**
-     * @Route("/swipe/in", name="api_swipe_in",  methods={"POST"})
-     *
      * @Security("is_granted('ROLE_OAUTH_LOGIN')")
      */
+    #[Route(path: '/swipe/in', name: 'api_swipe_in', methods: ['POST'])]
     public function swipeInAction()
     {
         return new JsonResponse([
@@ -49,10 +47,9 @@ class ApiController extends AbstractController
     }
 
     /**
-     * @Route("/oauth/user", name="api_user",  methods={"GET"})
-     *
      * @Security("is_granted('ROLE_OAUTH_LOGIN')")
      */
+    #[Route(path: '/oauth/user', name: 'api_user', methods: ['GET'])]
     public function userAction()
     {
         if ($this->isGranted('IS_IMPERSONATOR')) { // DO NOT ALLOW OAUTH ON LOGIN AS
@@ -70,10 +67,9 @@ class ApiController extends AbstractController
     }
 
     /**
-     * @Route("/oauth/nextcloud_user", name="api_nextcloud_user",  methods={"GET"})
-     *
      * @Security("is_granted('ROLE_OAUTH_LOGIN')")
      */
+    #[Route(path: '/oauth/nextcloud_user', name: 'api_nextcloud_user', methods: ['GET'])]
     public function nextcloudUserAction()
     {
         if ($this->isGranted('IS_IMPERSONATOR')) { // DO NOT ALLOW OAUTH ON LOGIN AS
@@ -98,9 +94,7 @@ class ApiController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/v4/user", name="api_gitlab_user",  methods={"GET"})
-     */
+    #[Route(path: '/v4/user', name: 'api_gitlab_user', methods: ['GET'])]
     public function gitlabUserAction()
     {
         if (!$this->isGranted('IS_AUTHENTICATED_FULLY')) {

@@ -29,7 +29,7 @@ class RecordingMailerTest extends KernelTestCase
 
     public function testTheMailerOfTheApplicationRecordsEveryMail(): void
     {
-        $mailer = static::$container->get('mailer.mailer');
+        $mailer = static::getContainer()->get('mailer.mailer');
         $this->assertInstanceOf(RecordingMailer::class, $mailer);
 
         $mailer->send((new Email())
@@ -55,7 +55,7 @@ class RecordingMailerTest extends KernelTestCase
         $email = (new Email())->from('sender@example.org')->to('a@example.org')->subject('🎉 Fête de la coop')->html('<p>À bientôt 🥕</p>');
         MailMetadata::written($email);
 
-        static::$container->get('mailer.mailer')->send($email);
+        static::getContainer()->get('mailer.mailer')->send($email);
 
         $row = $this->lastRow();
         $this->assertSame('🎉 Fête de la coop', $row['subject']);
@@ -67,7 +67,7 @@ class RecordingMailerTest extends KernelTestCase
         $email = (new Email())->from('sender@example.org')->to('a@example.org')->subject('Written')->html('<p>Dear member</p>');
         MailMetadata::written($email);
 
-        static::$container->get('mailer.mailer')->send($email);
+        static::getContainer()->get('mailer.mailer')->send($email);
 
         $row = $this->lastRow();
         $this->assertSame(EmailLog::SOURCE_MANUAL, $row['source']);
@@ -76,7 +76,7 @@ class RecordingMailerTest extends KernelTestCase
 
     public function testEveryMailOfAGroupHasItsLineAndTheLinesShareTheBatch(): void
     {
-        $mailer = static::$container->get('mailer.mailer');
+        $mailer = static::getContainer()->get('mailer.mailer');
 
         foreach (['a@example.org', 'b@example.org', 'c@example.org'] as $i => $to) {
             $mailer->send(MailMetadata::written((new Email())->from('sender@example.org')->to($to)->subject('Hello all')->html('<p>Dear ' . $to . '</p>'), null, 'group-1', 0 === $i));
@@ -95,12 +95,12 @@ class RecordingMailerTest extends KernelTestCase
 
     public function testTheTextOfAGroupCanBeKeptWithItsFirstMail(): void
     {
-        $mailer = static::$container->get('mailer.mailer');
+        $mailer = static::getContainer()->get('mailer.mailer');
         foreach (['a@example.org', 'b@example.org'] as $to) {
             $mailer->send(MailMetadata::written((new Email())->from('sender@example.org')->to($to)->subject('Hello all')->html('<p>Dear ' . $to . '</p>'), null, 'group-2', false));
         }
 
-        static::$container->get('doctrine')->getRepository(EmailLog::class)->keepBatchBody('group-2', '<p>Dear {{ beneficiary.firstname }}</p>');
+        static::getContainer()->get('doctrine')->getRepository(EmailLog::class)->keepBatchBody('group-2', '<p>Dear {{ beneficiary.firstname }}</p>');
 
         $rows = $this->connection()->fetchAllAssociative("SELECT * FROM email_log WHERE batch_id = 'group-2' ORDER BY id");
         $this->assertSame('<p>Dear {{ beneficiary.firstname }}</p>', $rows[0]['body']);
@@ -210,7 +210,7 @@ class RecordingMailerTest extends KernelTestCase
 
     private function connection(): Connection
     {
-        return static::$container->get('doctrine')->getConnection();
+        return static::getContainer()->get('doctrine')->getConnection();
     }
 
     /**

@@ -7,7 +7,7 @@ use App\Entity\Service;
 use App\Form\ServiceType;
 use Liip\ImagineBundle\Imagine\Cache\CacheManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Form\Form;
 use Symfony\Component\HttpFoundation\Request;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
@@ -16,9 +16,8 @@ use Symfony\Component\Form\FormInterface;
 
 /**
  * Service controller.
- *
- * @Route("services")
  */
+#[Route(path: 'services')]
 class ServiceController extends AbstractController
 {
     /**
@@ -39,10 +38,9 @@ class ServiceController extends AbstractController
     /**
      * Lists all services.
      *
-     * @Route("/", name="service_list", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/', name: 'service_list', methods: ['GET'])]
     public function listAction(Request $request)
     {
         $em = $this->entityManager;
@@ -57,10 +55,9 @@ class ServiceController extends AbstractController
     /**
      * Lists all services (header navlist).
      *
-     * @Route("/navlist", name="service_navlist", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER')")
      */
+    #[Route(path: '/navlist', name: 'service_navlist', methods: ['GET'])]
     public function navlistAction()
     {
         $em = $this->entityManager;
@@ -74,10 +71,9 @@ class ServiceController extends AbstractController
     /**
      * add new services.
      *
-     * @Route("/new", name="service_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/new', name: 'service_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
 
@@ -108,10 +104,9 @@ class ServiceController extends AbstractController
     /**
      * edit service.
      *
-     * @Route("/{id}/edit", name="service_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/{id}/edit', name: 'service_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, Service $service)
     {
 
@@ -141,10 +136,9 @@ class ServiceController extends AbstractController
     /**
      * delete service.
      *
-     * @Route("/{id}", name="service_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/{id}', name: 'service_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, Service $service)
     {
 

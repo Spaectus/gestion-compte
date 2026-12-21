@@ -38,27 +38,24 @@ class Registration
      * @var \DateTime
      *
      * @ORM\Column(name="date", type="datetime")
-     *
-     * @Assert\Type("\DateTimeInterface")
      */
+    #[Assert\Type('\DateTimeInterface')]
     private $date;
 
     /**
      * @var string
      *
      * @ORM\Column(name="amount", type="string", length=255)
-     *
-     * @Assert\NotBlank(message="Un montant est requis")
      */
+    #[Assert\NotBlank(message: 'Un montant est requis')]
     private $amount;
 
     /**
      * @var string
      *
      * @ORM\Column(name="mode", type="integer")
-     *
-     * @Assert\NotBlank(message="Un mode de paiement est requis")
      */
+    #[Assert\NotBlank(message: 'Un mode de paiement est requis')]
     private $mode;
 
     /**
@@ -86,9 +83,8 @@ class Registration
      * @var \DateTime
      *
      * @ORM\Column(name="created_at", type="datetime")
-     *
-     * @Assert\Type("\DateTimeInterface")
      */
+    #[Assert\Type('\DateTimeInterface')]
     private $createdAt;
 
     /**

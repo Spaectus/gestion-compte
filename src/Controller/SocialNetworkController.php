@@ -6,16 +6,15 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\SocialNetwork;
 use App\Form\SocialNetworkType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\Form\FormInterface;
 
 /**
  * SocialNetwork controller.
- *
- * @Route("admin/socialnetworks")
  */
+#[Route(path: 'admin/socialnetworks')]
 class SocialNetworkController extends AbstractController
 {
     /**
@@ -31,10 +30,9 @@ class SocialNetworkController extends AbstractController
     /**
      * List all social networks.
      *
-     * @Route("/", name="admin_socialnetwork_list", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/', name: 'admin_socialnetwork_list', methods: ['GET'])]
     public function listAction(Request $request)
     {
         $em = $this->entityManager;
@@ -48,10 +46,9 @@ class SocialNetworkController extends AbstractController
     /**
      * Add new social network.
      *
-     * @Route("/new", name="admin_socialnetwork_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/new', name: 'admin_socialnetwork_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
 
@@ -78,10 +75,9 @@ class SocialNetworkController extends AbstractController
     /**
      * Edit social network.
      *
-     * @Route("/edit/{id}", name="admin_socialnetwork_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/edit/{id}', name: 'admin_socialnetwork_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, SocialNetwork $socialNetwork)
     {
 
@@ -107,10 +103,9 @@ class SocialNetworkController extends AbstractController
     /**
      * Delete social network.
      *
-     * @Route("/{id}", name="admin_socialnetwork_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/{id}', name: 'admin_socialnetwork_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, SocialNetwork $socialNetwork)
     {
 

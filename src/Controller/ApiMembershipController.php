@@ -10,7 +10,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * Read access to the situation of the memberships, as figures: what the tools
@@ -19,9 +19,8 @@ use Symfony\Component\Routing\Annotation\Route;
  *
  * Called with an OAuth bearer token (api firewall) of a user allowed to view
  * the users. See AbstractApiController for the format of the answers.
- *
- * @Route("api/v1")
  */
+#[Route(path: 'api/v1')]
 class ApiMembershipController extends AbstractApiController
 {
     /**
@@ -40,10 +39,9 @@ class ApiMembershipController extends AbstractApiController
      * Query: status (active, the default: not withdrawn; withdrawn; frozen:
      * not withdrawn and frozen; all), page and limit.
      *
-     * @Route("/memberships", name="api_v1_memberships", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER_VIEWER') and is_granted('ROLE_API_MEMBERSHIPS_READ')")
      */
+    #[Route(path: '/memberships', name: 'api_v1_memberships', methods: ['GET'])]
     public function listAction(Request $request): JsonResponse
     {
         $query = $request->query;
@@ -88,10 +86,9 @@ class ApiMembershipController extends AbstractApiController
      *
      * Query: page and limit.
      *
-     * @Route("/memberships/participation", name="api_v1_memberships_participation", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_USER_VIEWER') and is_granted('ROLE_API_MEMBERSHIPS_READ')")
      */
+    #[Route(path: '/memberships/participation', name: 'api_v1_memberships_participation', methods: ['GET'])]
     public function participationAction(Request $request, MembershipService $membershipService): JsonResponse
     {
         $pagination = $this->readPage($request->query);
@@ -204,10 +201,9 @@ class ApiMembershipController extends AbstractApiController
      * The cycles are null when they cannot be told: the cycles of a
      * membership that begin at its first shift date, before it has one.
      *
-     * @Route("/memberships/{memberNumber}", name="api_v1_membership", methods={"GET"}, requirements={"memberNumber": "\d{1,10}"})
-     *
      * @Security("is_granted('ROLE_USER_VIEWER') and is_granted('ROLE_API_MEMBERSHIPS_READ')")
      */
+    #[Route(path: '/memberships/{memberNumber}', name: 'api_v1_membership', methods: ['GET'], requirements: ['memberNumber' => '\d{1,10}'])]
     public function showAction(int $memberNumber, MembershipService $membershipService): JsonResponse
     {
         /** @var MembershipRepository $repository */

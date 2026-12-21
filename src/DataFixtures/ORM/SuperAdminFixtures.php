@@ -10,7 +10,7 @@ use Doctrine\Persistence\ObjectManager;
 
 class SuperAdminFixtures extends Fixture implements FixtureGroupInterface, OrderedFixtureInterface
 {
-    public function load(ObjectManager $manager)
+    public function load(ObjectManager $manager): void
     {
 
         // 1 super admin ( id = 56 )

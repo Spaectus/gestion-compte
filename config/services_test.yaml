@@ -1,0 +1,10 @@
+# Test-only services (Kernel loads this file in the test environment).
+services:
+  App\Tests\Support\QueryLog:
+    public: true
+
+  # Logs every statement to QueryLog: tests count the queries a page costs.
+  app.test.query_log_middleware:
+    class: Doctrine\DBAL\Logging\Middleware
+    arguments: ['@App\Tests\Support\QueryLog']
+    tags: ['doctrine.middleware']

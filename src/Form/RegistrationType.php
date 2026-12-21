@@ -14,6 +14,7 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Validator\Constraints\GreaterThan;
+use App\Entity\User;
 
 class RegistrationType extends AbstractType
 {
@@ -26,15 +27,10 @@ class RegistrationType extends AbstractType
         $this->tokenStorage = $tokenStorage;
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        // grab the user, do a quick sanity check that one exists
-        $user = $this->tokenStorage->getToken()->getUser();
-        if (!$user) {
-            throw new \LogicException(
-                'cannot be used without an authenticated user!'
-            );
-        }
+        // an anonymous visitor has no token since Symfony 6: no user
+        $user = $this->tokenStorage->getToken()?->getUser();
 
         $builder->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) use ($user): void {
             // ... adding the name field if needed
@@ -61,7 +57,7 @@ class RegistrationType extends AbstractType
                     }
                     $form->add('registrar', EntityType::class, [
                         'label' => 'Enregistrée par',
-                        'class' => 'App:User',
+                        'class' => User::class,
                         'query_builder' => function (EntityRepository $er) {
                             return $er->createQueryBuilder('u')
                                 ->leftJoin('u.beneficiary', 'b')
@@ -91,7 +87,7 @@ class RegistrationType extends AbstractType
                 $form->add('amount', TextType::class, ['label' => 'Montant', 'attr' => ['placeholder' => '15']]);
                 $form->add('registrar', EntityType::class, [
                     'label' => 'Enregistrée par',
-                    'class' => 'App:User',
+                    'class' => User::class,
                     'query_builder' => function (EntityRepository $er) {
                         return $er->createQueryBuilder('u')
                             ->leftJoin('u.beneficiary', 'b')

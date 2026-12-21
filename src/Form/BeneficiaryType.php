@@ -19,6 +19,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use App\Entity\Commission;
+use App\Entity\Formation;
 
 class BeneficiaryType extends AbstractType
 {
@@ -43,15 +45,10 @@ class BeneficiaryType extends AbstractType
         $this->beneficiaryInitializationSubscriber = $beneficiaryInitializationSubscriber;
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        // grab the user, do a quick sanity check that one exists
-        $user = $this->tokenStorage->getToken()->getUser();
-        if (!$user) {
-            throw new \LogicException(
-                'cannot be used without an authenticated user!'
-            );
-        }
+        // an anonymous visitor (member creation from an invitation link) has no token since Symfony 6: no user
+        $user = $this->tokenStorage->getToken()?->getUser();
 
         $builder
             ->add('user', UserType::class)
@@ -93,14 +90,14 @@ class BeneficiaryType extends AbstractType
                     ]);
                 }
                 $form->add('commissions', EntityType::class, [
-                    'class' => 'App:Commission',
+                    'class' => Commission::class,
                     'choice_label' => 'name',
                     'multiple' => true,
                     'required' => false,
                     'label' => 'Commission(s)',
                 ]);
                 $form->add('formations', EntityType::class, [
-                    'class' => 'App:Formation',
+                    'class' => Formation::class,
                     'choice_label' => 'name',
                     'multiple' => true,
                     'required' => false,
@@ -113,7 +110,7 @@ class BeneficiaryType extends AbstractType
                 ]);
             } elseif (is_object($user) && ($user->getBeneficiary() && count($user->getBeneficiary()->getOwnedCommissions()))) {
                 $form->add('commissions', EntityType::class, [
-                    'class' => 'App:Commission',
+                    'class' => Commission::class,
                     'choices' => $user->getBeneficiary()->getOwnedCommissions(),
                     'choice_label' => 'name',
                     'multiple' => true,
@@ -141,14 +138,14 @@ class BeneficiaryType extends AbstractType
         $builder->addEventSubscriber($this->beneficiaryInitializationSubscriber);
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => Beneficiary::class,
         ]);
     }
 
-    public function getBlockPrefix()
+    public function getBlockPrefix(): string
     {
         return 'App_beneficiary';
     }

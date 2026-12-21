@@ -28,15 +28,15 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
+use App\Entity\EmailTemplate;
 
 /**
  * Email controller.
  *
- * @Route("admin/mail")
- *
  * @Security("is_granted('ROLE_USER_MANAGER')")
  */
+#[Route(path: 'admin/mail')]
 class MailController extends AbstractController
 {
     /**
@@ -51,9 +51,8 @@ class MailController extends AbstractController
 
     /**
      * Edit a message.
-     *
-     * @Route("/to/{id}", name="mail_edit_one_beneficiary", methods={"GET","POST"})
      */
+    #[Route(path: '/to/{id}', name: 'mail_edit_one_beneficiary', methods: ['GET', 'POST'])]
     public function editActionOneBeneficiary(Request $request, Beneficiary $beneficiary, MailerService $mailer_service)
     {
         $mailform = $this->getMailForm($mailer_service, [$beneficiary]);
@@ -65,9 +64,7 @@ class MailController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/to_bucket/{id}", name="mail_bucketshift", methods={"GET","POST"})
-     */
+    #[Route(path: '/to_bucket/{id}', name: 'mail_bucketshift', methods: ['GET', 'POST'])]
     public function mailBucketShift(Request $request, Shift $shift, MailerService $mailer_service)
     {
         if ($shift) {
@@ -91,9 +88,8 @@ class MailController extends AbstractController
 
     /**
      * Edit a message.
-     *
-     * @Route("/", name="mail_edit", methods={"GET","POST"})
      */
+    #[Route(path: '/', name: 'mail_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, SearchUserFormHelper $formHelper, MailerService $mailer_service)
     {
         $form = $formHelper->getSearchForm($this->createFormBuilder());
@@ -122,9 +118,8 @@ class MailController extends AbstractController
 
     /**
      * Send a message.
-     *
-     * @Route("/send", name="mail_send", methods={"POST"})
      */
+    #[Route(path: '/send', name: 'mail_send', methods: ['POST'])]
     public function sendAction(Request $request, MailerInterface $mailer, MailerService $mailer_service, LoggerInterface $logger, MailQueueStatus $queueStatus, EditableText $editableText)
     {
         $mailform = $this->getMailForm($mailer_service);
@@ -268,7 +263,7 @@ class MailController extends AbstractController
             ])
             ->add('cci', HiddenType::class, ['label' => 'Non-membres', 'required' => false])
             ->add('template', EntityType::class, [
-                'class' => 'App:EmailTemplate',
+                'class' => EmailTemplate::class,
                 'placeholder' => '',
                 'choice_label' => 'name',
                 'multiple' => false,

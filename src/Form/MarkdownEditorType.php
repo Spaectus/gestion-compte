@@ -11,7 +11,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 // https://github.com/NobletSolutions/SimpleMDEBundle/blob/master/src/Form/Types/MarkdownEditorType.php
 class MarkdownEditorType extends AbstractType
 {
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefined([
             'autofocus',
@@ -81,18 +81,12 @@ class MarkdownEditorType extends AbstractType
         $view->vars['editor_config'] = json_encode($editor_config);
     }
 
-    /**
-     * @return string
-     */
-    public function getBlockPrefix()
+    public function getBlockPrefix(): string
     {
         return 'simplemde_editor';
     }
 
-    /**
-     * @return string
-     */
-    public function getParent()
+    public function getParent(): ?string
     {
         return TextareaType::class;
     }

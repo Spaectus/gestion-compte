@@ -37,10 +37,9 @@ class Event
     /**
      * @var string
      *
-     * @Assert\NotBlank()
-     *
      * @ORM\Column(name="title", type="string", length=255)
      */
+    #[Assert\NotBlank]
     private $title;
 
     /**
@@ -60,21 +59,18 @@ class Event
     /**
      * @var \DateTime
      *
-     * @Assert\Type("\DateTimeInterface")
-     *
-     * @Assert\NotNull()
-     *
      * @ORM\Column(name="date", type="datetime")
      */
+    #[Assert\Type('\DateTimeInterface')]
+    #[Assert\NotNull]
     private $date;
 
     /**
      * @var \DateTime
      *
-     * @Assert\Type("\DateTimeInterface")
-     *
      * @ORM\Column(name="end", type="datetime", nullable=true)
      */
+    #[Assert\Type('\DateTimeInterface')]
     private $end;
 
     /**
@@ -89,12 +85,10 @@ class Event
      *
      * @Vich\UploadableField(mapping="event_img", fileNameProperty="img", size="imgSize")
      *
-     * @Assert\Image(maxSize="5M", mimeTypes={"image/jpeg", "image/png", "image/gif", "image/webp"})
-     *
-     * @AppAssert\ImageExtension
-     *
      * @var File
      */
+    #[Assert\Image(maxSize: '5M', mimeTypes: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'])]
+    #[AppAssert\ImageExtension]
     private $imgFile;
 
     /**
@@ -314,9 +308,7 @@ class Event
         return $this;
     }
 
-    /**
-     * @Assert\IsTrue(message="La date de début doit être avant celle de fin")
-     */
+    #[Assert\IsTrue(message: 'La date de début doit être avant celle de fin')]
     public function isStartBeforeEnd()
     {
         if ($this->end) {

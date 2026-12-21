@@ -9,10 +9,11 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
+use App\Entity\User;
 
 class BeneficiaryFixtures extends Fixture implements OrderedFixtureInterface, FixtureGroupInterface
 {
-    public function load(ObjectManager $manager)
+    public function load(ObjectManager $manager): void
     {
         FixtureTools::seedRandomGenerator(static::class);
 
@@ -92,11 +93,11 @@ class BeneficiaryFixtures extends Fixture implements OrderedFixtureInterface, Fi
 
             // Set User
             if ($i == $roleGoesToId['ROLE_SUPER_ADMIN']) {
-                $user = $this->getReference('superadmin');
+                $user = $this->getReference('superadmin', User::class);
             } elseif (in_array($i, (array) $roleGoesToId['ROLE_ADMIN'])) {
-                $user = $this->getReference('admin_' . ($i - 50));
+                $user = $this->getReference('admin_' . ($i - 50), User::class);
             } else {
-                $user = $this->getReference('user_' . $i);
+                $user = $this->getReference('user_' . $i, User::class);
             }
             $beneficiary->setUser($user);
             $user->setBeneficiary($beneficiary);
@@ -119,7 +120,7 @@ class BeneficiaryFixtures extends Fixture implements OrderedFixtureInterface, Fi
         return ['period'];
     }
 
-    public function getOrder()
+    public function getOrder(): int
     {
         return 6;
     }

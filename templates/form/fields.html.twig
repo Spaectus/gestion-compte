@@ -10,9 +10,9 @@
 {%- endblock form_row -%}
 
 {% block autocomplete_membership_widget %}
-    {% spaceless %}
+    {% apply compact_html %}
         <input type="text" {{ block('widget_attributes') }} {% if value is not empty %}value="{{ value }}" {% endif %}/>
-    {% endspaceless %}
+    {% endapply %}
     <script>
         function autocomplete_membership_widget() {
             $('#{{ id }}').autocomplete({
@@ -28,9 +28,9 @@
 {% endblock %}
 
 {% block autocomplete_beneficiary_widget %}
-    {% spaceless %}
+    {% apply compact_html %}
         <input type="text" {{ block('widget_attributes') }} {% if value is not empty %}value="{{ value }}" {% endif %}/>
-    {% endspaceless %}
+    {% endapply %}
     <script>
         function autocomplete_beneficiary_widget() {
             $('#{{ id }}').autocomplete({
@@ -46,13 +46,13 @@
 {% endblock %}
 
 {% block autocomplete_beneficiary_collection_widget %}
-    {% spaceless %}
+    {% apply compact_html %}
         <div {{ block('widget_container_attributes') }}>
             {% for child in form %}
                 {{ form_widget(child) }}
             {% endfor %}
         </div>
-    {% endspaceless %}
+    {% endapply %}
     <div {% if id is not empty %}id="{{ id }}_chips"{% endif %} class="chips">
     </div>
     <script>
@@ -105,7 +105,7 @@
 {% endblock %}
 
 {% block radio_choice_widget %}
-    {% spaceless %}
+    {% apply compact_html %}
         <div {{ block('widget_container_attributes') }}>
             {% for child in form %}
                 <div>
@@ -119,7 +119,7 @@
                 {{ form_widget(child) }}
             {% endfor %}
         </div>
-    {% endspaceless %}
+    {% endapply %}
 {% endblock %}
 
 {% block simplemde_editor_row %}

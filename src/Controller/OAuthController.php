@@ -6,14 +6,12 @@ use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
 use KnpU\OAuth2ClientBundle\Client\Provider\KeycloakClient;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class OAuthController extends AbstractController
 {
-    /**
-     * @Route("/oauth/login", name="oauth_login")
-     */
+    #[Route(path: '/oauth/login', name: 'oauth_login')]
     public function login(ClientRegistry $clientRegistry): RedirectResponse
     {
         /** @var KeycloakClient $client */
@@ -22,9 +20,7 @@ class OAuthController extends AbstractController
         return $client->redirect();
     }
 
-    /**
-     * @Route("/oauth/logout", name="oauth_logout")
-     */
+    #[Route(path: '/oauth/logout', name: 'oauth_logout')]
     public function logout(ClientRegistry $clientRegistry): RedirectResponse
     {
         $oidc_enable = $this->getParameter('oidc_enable');
@@ -42,8 +38,6 @@ class OAuthController extends AbstractController
 
     }
 
-    /**
-     * @Route("/oauth/callback", name="oauth_check")
-     */
+    #[Route(path: '/oauth/callback', name: 'oauth_check')]
     public function check() {}
 }

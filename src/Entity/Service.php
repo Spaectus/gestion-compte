@@ -36,37 +36,33 @@ class Service
     /**
      * @var string
      *
-     * @Assert\NotBlank()
-     *
      * @ORM\Column(name="name", type="string", length=255)
      */
+    #[Assert\NotBlank]
     private $name;
 
     /**
      * @var string
      *
-     * @Assert\NotBlank()
-     *
      * @ORM\Column(name="description", type="string", length=255)
      */
+    #[Assert\NotBlank]
     private $description;
 
     /**
      * @var string
      *
-     * @Assert\NotBlank()
-     *
      * @ORM\Column(name="icon", type="string", length=255)
      */
+    #[Assert\NotBlank]
     private $icon;
 
     /**
      * @var string
      *
-     * @Assert\NotBlank()
-     *
      * @ORM\Column(name="slug", type="string", length=255)
      */
+    #[Assert\NotBlank]
     private $slug;
 
     /**
@@ -88,12 +84,10 @@ class Service
      *
      * @Vich\UploadableField(mapping="service_logo", fileNameProperty="logo", size="logoSize")
      *
-     * @Assert\Image(maxSize="5M", mimeTypes={"image/jpeg", "image/png", "image/gif", "image/webp"})
-     *
-     * @AppAssert\ImageExtension
-     *
      * @var File
      */
+    #[Assert\Image(maxSize: '5M', mimeTypes: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'])]
+    #[AppAssert\ImageExtension]
     private $logoFile;
 
     /**

@@ -40,7 +40,7 @@ class UploadedImageValidationTest extends KernelTestCase
         $service = new Service();
         $service->setLogoFile($this->anUpload($content, $clientName));
 
-        $this->assertSame($valid, 0 === count(static::$container->get('validator')->validateProperty($service, 'logoFile')));
+        $this->assertSame($valid, 0 === count(static::getContainer()->get('validator')->validateProperty($service, 'logoFile')));
     }
 
     /**
@@ -51,7 +51,7 @@ class UploadedImageValidationTest extends KernelTestCase
         $event = new Event();
         $event->setImgFile($this->anUpload($content, $clientName));
 
-        $this->assertSame($valid, 0 === count(static::$container->get('validator')->validateProperty($event, 'imgFile')));
+        $this->assertSame($valid, 0 === count(static::getContainer()->get('validator')->validateProperty($event, 'imgFile')));
     }
 
     /**

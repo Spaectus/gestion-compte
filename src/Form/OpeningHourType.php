@@ -12,10 +12,11 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use App\Entity\OpeningHourKind;
 
 class OpeningHourType extends AbstractType
 {
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('dayOfWeek', ChoiceType::class, [
@@ -39,7 +40,7 @@ class OpeningHourType extends AbstractType
             ])
             ->add('kind', EntityType::class, [
                 'label' => 'Type d\'horaire d\'ouverture',
-                'class' => 'App:OpeningHourKind',
+                'class' => OpeningHourKind::class,
                 'choice_label' => 'name',
                 'multiple' => false,
                 'query_builder' => function (OpeningHourKindRepository $repository) {
@@ -51,14 +52,14 @@ class OpeningHourType extends AbstractType
         ;
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => OpeningHour::class,
         ]);
     }
 
-    public function getBlockPrefix()
+    public function getBlockPrefix(): string
     {
         return 'App_opening_hour';
     }

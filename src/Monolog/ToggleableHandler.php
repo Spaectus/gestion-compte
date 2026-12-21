@@ -3,6 +3,7 @@
 namespace App\Monolog;
 
 use Monolog\Handler\AbstractHandler;
+use Monolog\LogRecord;
 
 /**
  * A special Monolog handler allowing an existing handler to be enabled or disabled based on a parameter.
@@ -37,7 +38,7 @@ class ToggleableHandler extends AbstractHandler
         return call_user_func_array([$this->nestedHandler, $method], $args);
     }
 
-    public function handle(array $record): bool
+    public function handle(LogRecord $record): bool
     {
         if ($this->enabled) {
             return $this->nestedHandler->handle($record);

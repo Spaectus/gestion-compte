@@ -14,7 +14,9 @@ use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use App\Entity\Membership;
 use App\Entity\Shift;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:user:cycle_half', description: 'Generate events on member half of cycle')]
 class CycleHalfCommand extends Command
 {
     private $em;
@@ -44,8 +46,6 @@ class CycleHalfCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:user:cycle_half')
-            ->setDescription('Generate events on member half of cycle')
             // usefull for tests
             ->addOption('date', 'date', InputOption::VALUE_OPTIONAL, 'Date to execute (format yyyy-mm-dd. default is today)', '')
             ->setHelp('This command allows you to generate events for the members on the middle of their cycle')

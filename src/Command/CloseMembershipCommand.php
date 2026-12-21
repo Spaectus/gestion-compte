@@ -9,7 +9,9 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'app:member:close', description: 'Close memberships with unrenewed registration')]
 class CloseMembershipCommand extends Command
 {
     private $em;
@@ -28,8 +30,6 @@ class CloseMembershipCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('app:member:close')
-            ->setDescription('Close memberships with unrenewed registration')
             ->setHelp('This command close memberships when the registration has not been renewed after a delay specified parameters')
             ->addArgument('delay', InputArgument::REQUIRED, "Delay (example: '1 month')")
         ;

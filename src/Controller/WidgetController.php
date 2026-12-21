@@ -5,16 +5,15 @@ namespace App\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\ShiftBucket;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use App\Entity\Job;
 use App\Entity\Shift;
 
 /**
  * Widget controller.
- *
- * @Route("widget")
  */
+#[Route(path: 'widget')]
 class WidgetController extends AbstractController
 {
     /**
@@ -31,9 +30,8 @@ class WidgetController extends AbstractController
      * Widget display.
      *
      * Note: moved to ShiftController. Duplicate left here to avoid breaking existing widgets.
-     *
-     * @Route("/", name="widget", methods={"GET"})
      */
+    #[Route(path: '/', name: 'widget', methods: ['GET'])]
     public function widgetAction(Request $request)
     {
         $job_id = $request->get('job_id');

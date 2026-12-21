@@ -11,7 +11,7 @@ use Doctrine\Persistence\ObjectManager;
 
 class UserFixtures extends Fixture implements FixtureGroupInterface, OrderedFixtureInterface
 {
-    public function load(ObjectManager $manager)
+    public function load(ObjectManager $manager): void
     {
 
         $firstnames = FixturesConstants::FIRSTNAMES;

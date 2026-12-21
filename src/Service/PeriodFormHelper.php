@@ -7,6 +7,7 @@ use App\Repository\JobRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use App\Entity\Job;
 
 class PeriodFormHelper
 {
@@ -15,7 +16,7 @@ class PeriodFormHelper
         $formBuilder
             ->add('job', EntityType::class, [
                 'label' => 'Type de créneau',
-                'class' => 'App:Job',
+                'class' => Job::class,
                 'choice_label' => 'name',
                 'multiple' => false,
                 'required' => false,

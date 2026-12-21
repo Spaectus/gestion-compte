@@ -32,26 +32,22 @@ class OpeningHourKind
     /**
      * @var string
      *
-     * @Assert\NotBlank()
-     *
      * @ORM\Column(name="name", type="string", length=255)
      */
+    #[Assert\NotBlank]
     private $name;
 
     /**
-     * @Assert\Type("\DateTimeInterface")
-     *
      * @ORM\Column(name="start_date", type="date", nullable=true)
      */
+    #[Assert\Type('\DateTimeInterface')]
     private $startDate;
 
     /**
-     * @Assert\Type("\DateTimeInterface")
-     *
-     * @Assert\GreaterThan(propertyPath="start_date")
-     *
      * @ORM\Column(name="end_date", type="date", nullable=true)
      */
+    #[Assert\Type('\DateTimeInterface')]
+    #[Assert\GreaterThan(propertyPath: 'start_date')]
     private $endDate;
 
     /**

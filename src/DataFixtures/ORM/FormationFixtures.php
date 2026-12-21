@@ -8,10 +8,11 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
+use App\Entity\Beneficiary;
 
 class FormationFixtures extends Fixture implements OrderedFixtureInterface, FixtureGroupInterface
 {
-    public function load(ObjectManager $manager)
+    public function load(ObjectManager $manager): void
     {
 
         $formation_names = FixturesConstants::FORMATION_NAMES;
@@ -26,7 +27,7 @@ class FormationFixtures extends Fixture implements OrderedFixtureInterface, Fixt
             $formation->setName($formation_names[$i]);
 
             // add beneficiary
-            $beneficiary = $this->getReference('beneficiary_' . ($i + 1));
+            $beneficiary = $this->getReference('beneficiary_' . ($i + 1), Beneficiary::class);
             $formation->addBeneficiary($beneficiary);
             $beneficiary->addFormation($formation);
 

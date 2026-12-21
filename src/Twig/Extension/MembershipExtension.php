@@ -23,10 +23,10 @@ class MembershipExtension extends AbstractExtension
     public function getFilters(): array
     {
         return [
-            new TwigFilter('can_register', [$this->membershipService, 'canRegister']),
-            new TwigFilter('remainder', [$this->membershipService, 'getRemainder']),
-            new TwigFilter('uptodate', [$this->membershipService, 'isUptodate']),
-            new TwigFilter('expire', [$this->membershipService, 'getExpire']),
+            new TwigFilter('can_register', $this->membershipService->canRegister(...)),
+            new TwigFilter('remainder', $this->membershipService->getRemainder(...)),
+            new TwigFilter('uptodate', $this->membershipService->isUptodate(...)),
+            new TwigFilter('expire', $this->membershipService->getExpire(...)),
         ];
     }
 }
