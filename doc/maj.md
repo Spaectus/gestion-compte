@@ -65,6 +65,22 @@ php bin/console cache:clear --env=prod
 
 ## Rétro-compatibilité et nouveautés
 
+### Décembre 2026 : nouveau serveur OAuth2 (Symfony 6.4)
+
+Le serveur OAuth2 (API et connexion des outils : wiki, messagerie, Nextcloud, outils des coopérateurs) change de bibliothèque : `league/oauth2-server-bundle` remplace `FOSOAuthServerBundle`. Les adresses sont les mêmes (`/oauth/v2/token`, `/oauth/v2/auth`).
+
+**À faire avant de relancer l'application**
+
+1. Renseigner dans le `.env` les variables du serveur (`OAUTH_PRIVATE_KEY`, `OAUTH_PUBLIC_KEY`, `OAUTH_PASSPHRASE`, `OAUTH_ENCRYPTION_KEY`, voir `.env.dist`), puis générer les clés qui signent les jetons (une fois par instance, elles ne sont pas dans le dépôt) :
+
+```shell
+php bin/console league:oauth2-server:generate-keypair --skip-if-exists
+```
+
+2. Jouer la migration (`doctrine:migrations:migrate`). Elle reprend les clients OAuth (identifiant, secret, URI de retour, grants, portées, service, membres qui les ont autorisés) ; les secrets sont désormais stockés hachés, l'administration ne les montre plus qu'à la création.
+
+**Ce qui change pour les outils** : les jetons déjà émis ne sont pas repris, chaque outil et chaque membre se reconnecte une fois. Le grant `token` s'appelle `implicit` ; un client qui n'avait que le grant « extensions » est désactivé. Le point d'entrée `/oauth/v2/token` n'accepte plus que `POST`. Un jeton sans membre (`client_credentials`) reste refusé par l'API (`401`).
+
 ### Décembre 2026 : l'extension PHP `intl` devient obligatoire
 
 Les dates en français sont maintenant écrites avec l'extension PHP `intl`, déclarée dans `composer.json`. **Sans elle, `composer install` s'arrête en erreur** (`ext-intl is missing from your system`) : installez-la avant de mettre à jour.

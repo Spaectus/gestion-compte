@@ -53,25 +53,25 @@ tables:
   # Dropped wholesale: none of it is reconstructible and all of it is
   # directly exploitable.
 
-  access_token:
+  oauth2_access_token:
     strategy: truncate
     reason: Live OAuth bearer tokens.
 
-  refresh_token:
+  oauth2_refresh_token:
     strategy: truncate
     reason: Live OAuth refresh tokens.
 
-  auth_code:
+  oauth2_authorization_code:
     strategy: truncate
     reason: Live OAuth authorization codes.
 
-  client:
+  oauth2_client:
     strategy: truncate
-    reason: OAuth client secrets. Cascades to the three token tables.
+    reason: OAuth client secrets (hashed, but still what a client is checked against). Cascades to the three token tables.
 
   users_clients:
     strategy: truncate
-    reason: Join table on `client`, which is truncated.
+    reason: Join table on `oauth2_client`, which is truncated.
 
   note:
     strategy: truncate

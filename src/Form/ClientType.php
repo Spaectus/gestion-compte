@@ -2,12 +2,13 @@
 
 namespace App\Form;
 
-use OAuth2\OAuth2;
+use League\Bundle\OAuth2ServerBundle\OAuth2Grants;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use App\Entity\Service;
 
 class ClientType extends AbstractType
 {
@@ -15,26 +16,24 @@ class ClientType extends AbstractType
     private $supportedScopes;
 
     /**
-     * @param string $supportedScopes the scopes of the OAuth2 server, separated by spaces
+     * @param string[] $supportedScopes the scopes of the OAuth2 server
      */
-    public function __construct(string $supportedScopes)
+    public function __construct(array $supportedScopes)
     {
-        $this->supportedScopes = preg_split('/\s+/', trim($supportedScopes), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $this->supportedScopes = array_values($supportedScopes);
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('urls', TextType::class, ['label' => 'return url(s)', 'attr' => [
             'placeholder' => 'https://www.example.com/a,https://www.example.com/b',
         ]])
             ->add('grant_types', ChoiceType::class, ['choices'  => [
-                OAuth2::GRANT_TYPE_AUTH_CODE => OAuth2::GRANT_TYPE_AUTH_CODE,
-                OAuth2::GRANT_TYPE_IMPLICIT => OAuth2::GRANT_TYPE_IMPLICIT,
-                OAuth2::GRANT_TYPE_USER_CREDENTIALS => OAuth2::GRANT_TYPE_USER_CREDENTIALS,
-                //                'lelefan user' => 'http://membres.lelefan.local/grants/user',
-                OAuth2::GRANT_TYPE_CLIENT_CREDENTIALS => OAuth2::GRANT_TYPE_CLIENT_CREDENTIALS,
-                OAuth2::GRANT_TYPE_REFRESH_TOKEN => OAuth2::GRANT_TYPE_REFRESH_TOKEN,
-                OAuth2::GRANT_TYPE_EXTENSIONS => OAuth2::GRANT_TYPE_EXTENSIONS], 'multiple' => true])
+                OAuth2Grants::AUTHORIZATION_CODE => OAuth2Grants::AUTHORIZATION_CODE,
+                OAuth2Grants::IMPLICIT => OAuth2Grants::IMPLICIT,
+                OAuth2Grants::PASSWORD => OAuth2Grants::PASSWORD,
+                OAuth2Grants::CLIENT_CREDENTIALS => OAuth2Grants::CLIENT_CREDENTIALS,
+                OAuth2Grants::REFRESH_TOKEN => OAuth2Grants::REFRESH_TOKEN], 'multiple' => true])
             ->add('scopes', ChoiceType::class, [
                 'label' => 'Portées autorisées',
                 'help' => 'Ce que les jetons de ce client peuvent ouvrir. oauth_login : connecter un membre. api_... : lire ou écrire par l\'API, à réserver au client créé pour l\'outil concerné.',
@@ -43,7 +42,7 @@ class ClientType extends AbstractType
                 'required' => false,
             ])
             ->add('service', EntityType::class, [
-                'class' => 'App:Service',
+                'class' => Service::class,
                 'choice_label'     => 'name',
                 'multiple'     => false,
                 'required' => true,

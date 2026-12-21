@@ -23,19 +23,21 @@ security:
       security:   false
     api:
       pattern:    ^/api
-      fos_oauth:  true
       stateless:  true
-      anonymous:  false
+      provider:   fos_userbundle
+      # the token of the OAuth2 server (league/oauth2-server-bundle)
+      oauth2:     true
+      user_checker: App\Security\ApiUserChecker
     main:
       pattern: ^/
-      fos_oauth:  true
+      provider: fos_userbundle
+      # The login form, not the OpenID Connect redirection, is what an
+      # anonymous visitor is sent to (OidcFirewallListener sends them on when OIDC is on)
+      entry_point: form_login
       form_login:
-        provider: fos_userbundle
-        csrf_token_generator: security.csrf.token_manager
+        enable_csrf: true
       logout:
         path:   /logout
-        success_handler: oidc_logout_handler
-      anonymous:    true
       remember_me:
         secret: '%env(APP_SECRET)%'
         lifetime: '%env(int:REMEMBER_ME_LIFETIME)%'
@@ -43,28 +45,13 @@ security:
       switch_user:
         role: ROLE_ADMIN
         parameter: _login_as
-      guard:
-        authenticators:
-          #            - keycloak_authenticator
-          - App\Security\KeycloakAuthenticator
-
-    # Never reached: main catches /oauth/v2/auth first, and the authorization
-    # flow relies on the session of main (see I-SEC-14 in TODO-PRIORISEE.md).
-    oauth_authorize:
-      pattern:    ^/oauth/v2/auth
-      form_login:
-        provider: fos_userbundle
-        csrf_token_generator: security.csrf.token_manager
-        check_path: fos_user_security_check
-        login_path: fos_user_security_login
-      remember_me:
-        secret: '%env(APP_SECRET)%'
-        lifetime: '%env(int:REMEMBER_ME_LIFETIME)%'
-        path: /
-      anonymous: true
+      custom_authenticators:
+        #          - keycloak_authenticator
+        - App\Security\KeycloakAuthenticator
   access_control:
     - { path: ^/oauth/v2/token, roles: PUBLIC_ACCESS }
-    - { path: ^/oauth/v2/auth, roles: PUBLIC_ACCESS }
+    # the member must be logged in to allow a service: the login form is shown first
+    - { path: ^/oauth/v2/auth, roles: IS_AUTHENTICATED_REMEMBERED }
     - { path: ^/login$, roles: PUBLIC_ACCESS }
     - { path: ^/register, roles: PUBLIC_ACCESS }
     - { path: ^/resetting, roles: PUBLIC_ACCESS }

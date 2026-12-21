@@ -16,7 +16,7 @@ use App\Event\BeneficiaryCreatedEvent;
 use Doctrine\ORM\EntityManagerInterface;
 use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
 use KnpU\OAuth2ClientBundle\Client\OAuth2Client;
-use KnpU\OAuth2ClientBundle\Security\Authenticator\SocialAuthenticator;
+use KnpU\OAuth2ClientBundle\Security\Authenticator\OAuth2Authenticator;
 use Stevenmaguire\OAuth2\Client\Provider\KeycloakResourceOwner;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -26,12 +26,16 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
-use Symfony\Component\Security\Core\User\UserProviderInterface;
+use Symfony\Component\Security\Core\Exception\UserNotFoundException;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
+use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
+use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
 
 /**
  * Class KeycloakAuthenticator.
  */
-class KeycloakAuthenticator extends SocialAuthenticator
+class KeycloakAuthenticator extends OAuth2Authenticator
 {
     /**
      * @var ClientRegistry
@@ -72,28 +76,30 @@ class KeycloakAuthenticator extends SocialAuthenticator
         $this->container = $container;
     }
 
-    public function start(Request $request, ?AuthenticationException $authException = null)
-    {
-        return new RedirectResponse(
-            '/oauth/login', // might be the site, where users choose their oauth provider
-            Response::HTTP_TEMPORARY_REDIRECT
-        );
-    }
-
-    public function supports(Request $request)
+    public function supports(Request $request): ?bool
     {
         return $request->attributes->get('_route') === 'oauth_check';
     }
 
-    public function getCredentials(Request $request)
+    public function authenticate(Request $request): Passport
     {
-        return $this->fetchAccessToken($this->getKeycloakClient());
+        $client = $this->getKeycloakClient();
+        $accessToken = $this->fetchAccessToken($client);
+
+        return new SelfValidatingPassport(
+            new UserBadge($accessToken->getToken(), function () use ($client, $accessToken): UserInterface {
+                $user = $this->findOrCreateUser($client->fetchUserFromToken($accessToken));
+                if (null === $user) {
+                    throw new UserNotFoundException();
+                }
+
+                return $user;
+            })
+        );
     }
 
-    public function getUser($credentials, UserProviderInterface $userProvider)
+    private function findOrCreateUser(KeycloakResourceOwner $keycloakUser): ?User
     {
-        $keycloakUser = $this->getKeycloakClient()->fetchUserFromToken($credentials);
-
         /** @var Beneficiary $existingBeneficiary */
         $existingBeneficiary = $this
             ->em
@@ -431,14 +437,14 @@ class KeycloakAuthenticator extends SocialAuthenticator
         return array_keys($keycloakUser->toArray());
     }
 
-    public function onAuthenticationFailure(Request $request, AuthenticationException $exception)
+    public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response
     {
         $message = strtr($exception->getMessageKey(), $exception->getMessageData());
 
         return new Response($message, Response::HTTP_FORBIDDEN);
     }
 
-    public function onAuthenticationSuccess(Request $request, TokenInterface $token, $providerKey)
+    public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
         $targetUrl = $this->router->generate('homepage');
 

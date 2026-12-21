@@ -2,13 +2,12 @@
 
 namespace App\Tests\Functional\Security;
 
-use App\Entity\AccessToken;
-use App\Entity\Client;
 use App\Entity\User;
 use App\Tests\Functional\FunctionalTestCase;
 use App\Tests\Support\Builder\BeneficiaryBuilder;
 use App\Tests\Support\Builder\MembershipBuilder;
 use App\Tests\Support\Builder\UserBuilder;
+use App\Tests\Support\OAuthTokens;
 
 /**
  * The /api routes, read by the OAuth clients of the cooperative (Nextcloud,
@@ -20,6 +19,8 @@ use App\Tests\Support\Builder\UserBuilder;
  */
 class ApiFirewallTest extends FunctionalTestCase
 {
+    use OAuthTokens;
+
     /**
      * @dataProvider apiUserRoutes
      */
@@ -86,15 +87,12 @@ class ApiFirewallTest extends FunctionalTestCase
     public function testAnOauthClientGetsAnAccessToken(): void
     {
         $client = static::createClient();
-        $oauthClient = new Client();
-        $oauthClient->setRedirectUris(['https://nextcloud.example.test/callback']);
-        $oauthClient->setAllowedGrantTypes(['client_credentials']);
-        static::persist($oauthClient);
+        $oauthClient = static::anOauthClient(['client_credentials']);
 
         $client->request('POST', '/oauth/v2/token', [
             'grant_type' => 'client_credentials',
-            'client_id' => $oauthClient->getPublicId(),
-            'client_secret' => $oauthClient->getSecret(),
+            'client_id' => $oauthClient->getIdentifier(),
+            'client_secret' => self::CLIENT_SECRET,
         ]);
 
         $this->assertSame(200, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
@@ -108,14 +106,11 @@ class ApiFirewallTest extends FunctionalTestCase
     public function testALoggedInMemberIsAskedToAuthorizeAClient(): void
     {
         static::createClient();
-        $oauthClient = new Client();
-        $oauthClient->setRedirectUris(['https://nextcloud.example.test/callback']);
-        $oauthClient->setAllowedGrantTypes(['authorization_code']);
-        static::persist($oauthClient);
+        $oauthClient = static::anOauthClient(['authorization_code'], null, 'https://nextcloud.example.test/callback');
         $client = static::createAuthenticatedClient($this->aMember());
 
         $client->request('GET', '/oauth/v2/auth', [
-            'client_id' => $oauthClient->getPublicId(),
+            'client_id' => $oauthClient->getIdentifier(),
             'response_type' => 'code',
             'redirect_uri' => 'https://nextcloud.example.test/callback',
         ]);
@@ -132,20 +127,6 @@ class ApiFirewallTest extends FunctionalTestCase
 
     private function anAccessTokenFor(User $user, ?string $scope = 'oauth_login'): string
     {
-        $client = new Client();
-        $client->setRedirectUris(['https://nextcloud.example.test/callback']);
-        $client->setAllowedGrantTypes(['authorization_code']);
-        static::persist($client);
-
-        $token = new AccessToken();
-        $token->setClient($client);
-        $token->setUser($user);
-        $token->setToken(bin2hex(random_bytes(16)));
-        $token->setExpiresAt(time() + 3600);
-        $token->setScope($scope);
-
-        static::persist($token);
-
-        return $token->getToken();
+        return static::bearerTokenFor($user, $scope, static::anOauthClient(['authorization_code'], null, 'https://nextcloud.example.test/callback'));
     }
 }

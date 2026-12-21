@@ -1,0 +1,47 @@
+league_oauth2_server:
+    authorization_server:
+        private_key: '%env(resolve:OAUTH_PRIVATE_KEY)%'
+        private_key_passphrase: '%env(default::OAUTH_PASSPHRASE)%'
+        encryption_key: '%env(resolve:OAUTH_ENCRYPTION_KEY)%'
+        # The python tools of the cooperative ask for a token with a member's
+        # login and password (/oauth/v2/token, grant_type=password): the bundle
+        # announces this grant is gone in its 2.0, to be replaced then.
+        enable_password_grant: true
+        # Kept for the clients created with the old server, which could use it
+        enable_implicit_grant: true
+        # adds the granted scopes to the answer of the token endpoint, as the former server did
+        response_type_class: App\Security\ScopeReportingBearerTokenResponse
+    resource_server:
+        public_key: '%env(resolve:OAUTH_PUBLIC_KEY)%'
+    # What the tokens can open; each client only gets its own share of them
+    # (Client::getAllowedScopes()). The role of a scope is ROLE_ + its name in
+    # capitals (ROLE_API_SHIFTS_READ).
+    scopes:
+        available: '%oauth_scopes%'
+        # only for an authorization request that names none: a token request without scope gets the scopes of its client (OAuthDefaultScopeListener)
+        default: [oauth_login]
+    role_prefix: ROLE_
+    persistence:
+        doctrine:
+            entity_manager: default
+    client:
+        # A client is an App\Entity\Client (the bundle's model, plus its service)
+        classname: App\Entity\Client
+        # Secrets are stored hashed: the clients of the former server have been
+        # hashed by the migration
+        allow_plaintext_secrets: false
+
+when@test:
+    league_oauth2_server:
+        authorization_server:
+            private_key: '%kernel.project_dir%/var/oauth-test/private.pem'
+            private_key_passphrase: null
+        resource_server:
+            public_key: '%kernel.project_dir%/var/oauth-test/public.pem'
+
+    services:
+        # Use the lowest bcrypt cost to speed up client secret hashing in tests.
+        league.oauth2_server.password_hasher:
+            class: Symfony\Component\PasswordHasher\Hasher\NativePasswordHasher
+            arguments:
+                $cost: 4 # Lowest possible value for bcrypt

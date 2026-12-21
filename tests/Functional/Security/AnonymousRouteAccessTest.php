@@ -49,8 +49,7 @@ class AnonymousRouteAccessTest extends FunctionalTestCase
         'fos_user_resetting_send_email' => 'password reset, the user cannot log in',
         'fos_user_resetting_check_email' => 'password reset, the user cannot log in',
         'fos_user_resetting_reset' => 'password reset, emailed reset token',
-        'fos_oauth_server_token' => 'OAuth2 token endpoint, authenticates clients itself',
-        'fos_oauth_server_authorize' => 'OAuth2 consent page, asks for a login itself',
+        'oauth2_token' => 'OAuth2 token endpoint, authenticates clients itself',
         'oauth_login' => 'OIDC login (Keycloak)',
         'oauth_logout' => 'OIDC logout (Keycloak)',
         'oauth_check' => 'OIDC callback (Keycloak)',
@@ -94,11 +93,19 @@ class AnonymousRouteAccessTest extends FunctionalTestCase
         'fos_user_security_logout' => 'the logout listener ends the (empty) session and redirects to the OIDC logout',
     ];
 
+    /**
+     * Protected routes an authenticator of the firewall takes: it answers
+     * before access_control, and a request with no credentials is a bad request.
+     */
+    private const HANDLED_BY_AN_AUTHENTICATOR = [
+        'fos_user_security_check' => 'the form_login authenticator reads the credentials of the login form',
+    ];
+
     public function testPublicRoutesAreExactlyTheWhitelist(): void
     {
         static::bootKernel();
-        $router = static::$container->get('router');
-        $accessMap = static::$container->get('security.access_map');
+        $router = static::getContainer()->get('router');
+        $accessMap = static::getContainer()->get('security.access_map');
 
         $public = [];
         foreach (RouteRequests::applicationRoutes($router) as $name => $route) {
@@ -146,6 +153,11 @@ class AnonymousRouteAccessTest extends FunctionalTestCase
 
             return;
         }
+        if (array_key_exists($name, self::HANDLED_BY_AN_AUTHENTICATOR)) {
+            $this->assertSame(400, $response->getStatusCode(), sprintf('%s answered %d, expected a bad request.', $name, $response->getStatusCode()));
+
+            return;
+        }
         if (array_key_exists($name, self::HANDLED_BEFORE_ACCESS_CONTROL)) {
             $this->assertTrue($response->isRedirection(), sprintf('%s answered %d, expected a redirect.', $name, $response->getStatusCode()));
 
@@ -171,7 +183,7 @@ class AnonymousRouteAccessTest extends FunctionalTestCase
     {
         // Data providers run before any test, hence a kernel of their own.
         static::bootKernel();
-        $names = array_keys(RouteRequests::applicationRoutes(static::$container->get('router')));
+        $names = array_keys(RouteRequests::applicationRoutes(static::getContainer()->get('router')));
         static::ensureKernelShutdown();
 
         $cases = [];

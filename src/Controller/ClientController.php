@@ -2,22 +2,23 @@
 
 namespace App\Controller;
 
-use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Client;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\PasswordHasher\PasswordHasherInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use App\Entity\Service;
 use App\Entity\Task;
 use App\Form\ClientType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\Form\FormInterface;
 
 /**
  * Task controller.
- *
- * @Route("admin/clients")
  */
+#[Route(path: 'admin/clients')]
 class ClientController extends AbstractController
 {
     /**
@@ -25,18 +26,26 @@ class ClientController extends AbstractController
      */
     private $entityManager;
 
-    public function __construct(EntityManagerInterface $entityManager)
-    {
+    /**
+     * @var PasswordHasherInterface hashes the secrets of the clients, as the OAuth2 server checks them
+     */
+    private $secretHasher;
+
+    public function __construct(
+        EntityManagerInterface $entityManager,
+        #[Autowire(service: 'league.oauth2_server.password_hasher')]
+        PasswordHasherInterface $secretHasher
+    ) {
         $this->entityManager = $entityManager;
+        $this->secretHasher = $secretHasher;
     }
 
     /**
      * Lists all clients.
      *
-     * @Route("/", name="client_list", methods={"GET"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/', name: 'client_list', methods: ['GET'])]
     public function listAction()
     {
         $clients = $this->entityManager->getRepository(Client::class)->findAll();
@@ -47,10 +56,9 @@ class ClientController extends AbstractController
     /**
      * Add new Client //todo put this auto in service création.
      *
-     * @Route("/new", name="client_new", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_ADMIN')")
      */
+    #[Route(path: '/new', name: 'client_new', methods: ['GET', 'POST'])]
     public function newAction(Request $request)
     {
 
@@ -62,25 +70,19 @@ class ClientController extends AbstractController
             $urls = $form->get('urls')->getData();
             $service = $form->get('service')->getData();
 
-            $clientManager = $this->container->get('fos_oauth_server.client_manager.default');
-
-            /** @var Client $client */
-            $client = $clientManager->createClient();
-            $client->setRedirectUris(explode(',', $urls));
-            $client->setAllowedGrantTypes($form->get('grant_types')->getData());
+            // The secret is only stored hashed: this is the only time it can be read
+            $secret = bin2hex(random_bytes(32));
+            $client = new Client($service ? $service->getName() : '', null, $this->secretHasher->hash($secret));
+            $client->setRedirectUriStrings(explode(',', $urls));
+            $client->setGrantNames($form->get('grant_types')->getData());
             $client->setAllowedScopes($form->get('scopes')->getData());
             $client->setService($service);
-            $clientManager->updateClient($client);
+            $this->entityManager->persist($client);
+            $this->entityManager->flush();
 
-            $this->addFlash('success', 'Le client a bien été créé !');
+            $this->addFlash('success', sprintf('Le client a bien été créé ! Identifiant : %s, secret : %s (à noter maintenant : il ne sera plus affiché).', $client->getIdentifier(), $secret));
 
             return $this->redirectToRoute('client_list');
-
-            //            return $this->redirect($this->generateUrl('fos_oauth_server_authorize', array(
-            //                'client_id' => $client->getPublicId(),
-            //                'redirect_uri' => $url,
-            //                'response_type' => 'code'
-            //            )));
         }
 
         return $this->render('admin/client/new.html.twig', [
@@ -92,17 +94,16 @@ class ClientController extends AbstractController
     /**
      * edit client.
      *
-     * @Route("/{id}/edit", name="client_edit", methods={"GET","POST"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/{id}/edit', name: 'client_edit', methods: ['GET', 'POST'])]
     public function editAction(Request $request, Client $client)
     {
 
         $em = $this->entityManager;
         $form = $this->createForm(ClientType::class);
         $form->get('urls')->setData($client->getUrls());
-        $form->get('grant_types')->setData($client->getAllowedGrantTypes());
+        $form->get('grant_types')->setData($client->getGrantNames());
         $form->get('scopes')->setData($client->getAllowedScopes());
         $form->get('service')->setData($client->getService());
 
@@ -110,11 +111,11 @@ class ClientController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $urls = $form->get('urls')->getData();
-            $client->setRedirectUris(explode(',', $urls));
+            $client->setRedirectUriStrings(explode(',', $urls));
             $service = $form->get('service')->getData();
             $client->setService($service);
             $grant_types = $form->get('grant_types')->getData();
-            $client->setAllowedGrantTypes($grant_types);
+            $client->setGrantNames($grant_types);
             $client->setAllowedScopes($form->get('scopes')->getData());
 
             $em->persist($client);
@@ -143,10 +144,9 @@ class ClientController extends AbstractController
     /**
      * delete client.
      *
-     * @Route("/{id}", name="client_delete", methods={"DELETE"})
-     *
      * @Security("is_granted('ROLE_SUPER_ADMIN')")
      */
+    #[Route(path: '/{id}', name: 'client_delete', methods: ['DELETE'])]
     public function deleteAction(Request $request, Client $client)
     {
 
@@ -170,7 +170,7 @@ class ClientController extends AbstractController
     protected function getDeleteForm(Client $client)
     {
         return $this->createFormBuilder()
-            ->setAction($this->generateUrl('client_delete', ['id' => $client->getId()]))
+            ->setAction($this->generateUrl('client_delete', ['id' => $client->getIdentifier()]))
             ->setMethod('DELETE')
             ->getForm()
         ;

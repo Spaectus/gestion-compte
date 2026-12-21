@@ -4,7 +4,6 @@
 
 namespace App\Entity;
 
-use FOS\OAuthServerBundle\Model\ClientInterface;
 use FOS\UserBundle\Model\User as BaseUser;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -17,10 +16,9 @@ use Doctrine\Common\Collections\Collection;
  * @ORM\Entity(repositoryClass="App\Repository\UserRepository")
  *
  * @ORM\Table(name="fos_user")
- *
- * @UniqueEntity(fields={"email"}, message="Cette adresse e-mail est déjà utilisée par un autre compte")
- * @UniqueEntity(fields={"username"}, message="Ce nom d'utilisateur est déjà utilisé par un autre compte")
  */
+#[UniqueEntity(fields: ['email'], message: 'Cette adresse e-mail est déjà utilisée par un autre compte')]
+#[UniqueEntity(fields: ['username'], message: "Ce nom d'utilisateur est déjà utilisé par un autre compte")]
 class User extends BaseUser
 {
     /**
@@ -42,10 +40,9 @@ class User extends BaseUser
     /**
      * Beneficiary's user.
      *
-     * @Assert\Valid()
-     *
      * @ORM\OneToOne(targetEntity="Beneficiary", mappedBy="user", fetch="EAGER")
      */
+    #[Assert\Valid]
     private $beneficiary;
 
     /**
@@ -53,7 +50,10 @@ class User extends BaseUser
      *
      * @ORM\ManyToMany(targetEntity="Client", inversedBy="users")
      *
-     * @ORM\JoinTable(name="users_clients")
+     * @ORM\JoinTable(name="users_clients",
+     *     joinColumns={@ORM\JoinColumn(name="user_id", referencedColumnName="id", onDelete="CASCADE")},
+     *     inverseJoinColumns={@ORM\JoinColumn(name="client_identifier", referencedColumnName="identifier", onDelete="CASCADE")}
+     * )
      */
     private $clients;
 
@@ -254,9 +254,7 @@ class User extends BaseUser
     }
 
     /**
-     * determine whether the given client (ClientInterface) is allowed by the user, or not.
-     *
-     * @param ClientInterface $client
+     * determine whether the given client is allowed by the user, or not.
      *
      * @return bool
      */

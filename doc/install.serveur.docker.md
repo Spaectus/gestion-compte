@@ -74,11 +74,25 @@ APP_SECRET=<openssl rand -hex 32>
 # Clé des badges : ne plus la changer une fois des badges imprimés
 SWIPE_CARD_SECRET=<openssl rand -hex 32>
 # Hôte "database", identifiants de .env, version exacte du serveur
-DATABASE_URL="mysql://gestion_compte:<MARIADB_PASSWORD>@database:3306/gestion_compte?serverVersion=mariadb-10.11.19&charset=utf8mb4"
+DATABASE_URL="mysql://gestion_compte:<MARIADB_PASSWORD>@database:3306/gestion_compte?serverVersion=10.11.19-MariaDB&charset=utf8mb4"
 MAILER_DSN=smtp://utilisateur:motdepasse@smtp.example.org:587
 ROUTER_REQUEST_CONTEXT_HOST=membres.macoop.fr
 ROUTER_REQUEST_CONTEXT_SCHEME=https
+# Serveur OAuth2 (API et connexion des outils) : clés du dossier oauth-keys, voir ci-dessous
+OAUTH_PASSPHRASE=
+OAUTH_ENCRYPTION_KEY=<openssl rand -hex 32>
 ```
+
+Le serveur OAuth2 signe ses jetons avec une paire de clés qui n'est pas dans l'image. À créer une fois, à côté de `app.env`, dans le dossier `oauth-keys` que `compose.yaml` monte dans le conteneur (`OAUTH_KEYS_DIR` en change l'emplacement) :
+
+```shell
+sudo mkdir oauth-keys
+sudo openssl genrsa -out oauth-keys/private.pem 4096
+sudo openssl rsa -in oauth-keys/private.pem -pubout -out oauth-keys/public.pem
+sudo chown -R root:33 oauth-keys && sudo chmod 750 oauth-keys && sudo chmod 640 oauth-keys/*.pem
+```
+
+Sans phrase secrète, `OAUTH_PASSPHRASE` reste vide. Ces clés sont à sauvegarder avec `app.env` : les perdre déconnecte les outils (les jetons déjà émis cessent de valoir), sans autre dommage.
 
 `serverVersion` doit correspondre au serveur réel : l'application ne se connecte pas à la base au démarrage pour la deviner. Le reste du fichier (nom de la coopérative, e-mails, fonctionnalités…) se règle comme pour toute installation : voir les commentaires de `app.env.dist`.
 

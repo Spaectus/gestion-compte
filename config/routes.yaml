@@ -1,12 +1,8 @@
 app:
   resource: '../src/Controller/'
-  type: annotation
+  type: attribute
 fos_user:
   resource: "@FOSUserBundle/Resources/config/routing/all.xml"
-fos_oauth_server_token:
-  resource: "@FOSOAuthServerBundle/Resources/config/routing/token.xml"
-fos_oauth_server_authorize:
-  resource: "@FOSOAuthServerBundle/Resources/config/routing/authorize.xml"
 _liip_imagine:
   resource: "@LiipImagineBundle/Resources/config/routing.yaml"
 root:

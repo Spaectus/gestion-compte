@@ -168,8 +168,11 @@ est désactivée à dessein (voir §5, `@coversNothing`). Les classes de test po
   enchaînées (SHIFT-QUOTA-CACHE, corrigé).
 - **Pare-feu** : `oauth_token` et `api` sont déclarés avant `main` (`^/`) : `/api` est sans
   état et n'accepte qu'un jeton Bearer (anonyme ou session → 401, voir `ApiFirewallTest`).
-  `oauth_authorize`, déclaré après `main`, reste inopérant : le flux d'autorisation SSO
-  s'appuie sur la session de `main` (I-SEC-14).
+  Le flux d'autorisation SSO (`/oauth/v2/auth`) s'appuie sur la session de `main` (I-SEC-14).
+- **Jetons OAuth** : `OAuthTokens` (`tests/Support`) écrit en base le jeton qu'émettrait le
+  serveur et le signe avec la clé de test (générée au démarrage des tests dans `var/oauth-test`, par `tests/bootstrap.php`) ; il permet
+  aussi de forger un jeton expiré, révoqué ou d'une portée que rien n'offre. Les flux du
+  serveur (`/oauth/v2/token`, `/oauth/v2/auth`) sont testés pour de vrai.
 - **Variables d'environnement** lues à la construction du conteneur : les poser *avant* le
   premier démarrage du noyau du test, avec `withEnv()` (`ShiftScenarios::withEnv([...], $callable)`
   pour les tests HTTP, `CommandTestCase::withEnv($nom, $valeur)` pour les commandes), qui

@@ -1,0 +1,10 @@
+# The URLs of the former server (FOSOAuthServerBundle) are kept: the tools
+# that use them do not change.
+oauth2_token:
+    path: /oauth/v2/token
+    controller: league.oauth2_server.controller.token::indexAction
+    methods: [POST]
+
+oauth2_authorize:
+    path: /oauth/v2/auth
+    controller: league.oauth2_server.controller.authorization::indexAction

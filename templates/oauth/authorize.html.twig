@@ -25,16 +25,13 @@
         </div>
     </div>
     {% endif %}
-    {{ form_start(form, {'method': 'POST', 'action': path('fos_oauth_server_authorize'), 'label_attr': {'class': 'fos_oauth_server_authorize'} }) }}
-    <input type="submit" name="accepted" class="btn green" value="{{ 'authorize.accept'|trans({}, 'FOSOAuthServerBundle') }}" />
-    <input type="submit" name="rejected" class="btn deep-orange" value="{{ 'authorize.reject'|trans({}, 'FOSOAuthServerBundle') }}" />
-
-    {{ form_row(form.client_id) }}
-    {{ form_row(form.response_type) }}
-    {{ form_row(form.redirect_uri) }}
-    {{ form_row(form.state) }}
-    {{ form_row(form.scope) }}
-    {{ form_rest(form) }}
+    {% if scopes %}
+        <p>Il demandera les accès suivants : {{ scopes|join(', ') }}</p>
+    {% endif %}
+    {# The answer goes back to the very same URL, which holds the request of the client #}
+    <form method="post" action="{{ app.request.requestUri }}">
+        <input type="hidden" name="_token" value="{{ csrf_token(csrf_token_id) }}" />
+        <input type="submit" name="accepted" class="btn green" value="Accepter" />
+        <input type="submit" name="rejected" class="btn deep-orange" value="Refuser" />
     </form>
-
 {% endblock %}

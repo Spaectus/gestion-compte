@@ -28,6 +28,12 @@ Lancer la configuration
 composer install
 ```
 
+Generer les cles du serveur OAuth2 (API et connexion des outils), apres avoir renseigne `OAUTH_ENCRYPTION_KEY` (et, si la cle privee a une phrase secrete, `OAUTH_PASSPHRASE`) dans le `.env`. Elles ne sont pas dans le depot et sont a sauvegarder avec le `.env` :
+
+```shell
+php bin/console league:oauth2-server:generate-keypair --skip-if-exists
+```
+
 Creer la base de donnée
 
 ```shell

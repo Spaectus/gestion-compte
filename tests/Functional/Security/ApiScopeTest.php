@@ -2,13 +2,12 @@
 
 namespace App\Tests\Functional\Security;
 
-use App\Entity\AccessToken;
-use App\Entity\Client;
 use App\Entity\User;
 use App\Tests\Functional\FunctionalTestCase;
 use App\Tests\Support\Builder\BeneficiaryBuilder;
 use App\Tests\Support\Builder\MembershipBuilder;
 use App\Tests\Support\Builder\UserBuilder;
+use App\Tests\Support\OAuthTokens;
 
 /**
  * The role of the user is not enough to use the JSON API (/api/v1): the token
@@ -21,6 +20,8 @@ use App\Tests\Support\Builder\UserBuilder;
  */
 class ApiScopeTest extends FunctionalTestCase
 {
+    use OAuthTokens;
+
     /**
      * @dataProvider routes
      */
@@ -110,19 +111,6 @@ class ApiScopeTest extends FunctionalTestCase
      */
     private function aTokenFor(User $user, ?string $scope): string
     {
-        $client = new Client();
-        $client->setRedirectUris(['https://tool.example.test/callback']);
-        $client->setAllowedGrantTypes(['authorization_code']);
-        static::persist($client);
-
-        $token = new AccessToken();
-        $token->setClient($client);
-        $token->setUser($user);
-        $token->setToken(bin2hex(random_bytes(16)));
-        $token->setExpiresAt(time() + 3600);
-        $token->setScope($scope);
-        static::persist($token);
-
-        return $token->getToken();
+        return static::bearerTokenFor($user, $scope, static::anOauthClient(['authorization_code'], array_merge(['oauth_login'], explode(' ', self::ALL_API_SCOPES))));
     }
 }

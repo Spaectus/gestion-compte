@@ -2,8 +2,6 @@
 
 namespace App\Tests\Support;
 
-use App\Entity\AccessToken;
-use App\Entity\Client;
 use App\Entity\User;
 use App\Tests\Support\Builder\BeneficiaryBuilder;
 use App\Tests\Support\Builder\MembershipBuilder;
@@ -19,6 +17,8 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
  */
 trait ApiRequests
 {
+    use OAuthTokens;
+
     /**
      * A member whose user has the given role.
      */
@@ -35,22 +35,9 @@ trait ApiRequests
      * An access token of the user, written in the database: by default the one
      * of a tool that asked for every scope of the API.
      */
-    protected function aTokenFor(User $user, string $scope = 'api_shifts_read api_shifts_write api_time_logs_read api_memberships_read api_beneficiaries_read api_config_read api_me_read'): string
+    protected function aTokenFor(User $user, string $scope = self::ALL_API_SCOPES): string
     {
-        $client = new Client();
-        $client->setRedirectUris(['https://tool.example.test/callback']);
-        $client->setAllowedGrantTypes(['authorization_code']);
-        static::persist($client);
-
-        $token = new AccessToken();
-        $token->setClient($client);
-        $token->setUser($user);
-        $token->setToken(bin2hex(random_bytes(16)));
-        $token->setExpiresAt(time() + 3600);
-        $token->setScope($scope);
-        static::persist($token);
-
-        return $token->getToken();
+        return static::bearerTokenFor($user, $scope, static::anOauthClient(['authorization_code'], explode(' ', self::ALL_API_SCOPES)));
     }
 
     /**

@@ -35,6 +35,12 @@ docker compose up
 
 Note: le premier lancement du docker-compose peut être long (~30s) du fait de plusieurs étapes : initialisation de la db, creation du fichier parameters.yml, ... La ligne `PHP 8.2 Development Server (http://0.0.0.0:8000) started` indique que le deploiement de l'espace membre est fonctionnel. La base de données est montée dans docker avec un volume, elle est donc persistente. Le fichier _parameters.yml_ doit être modifié suivant la configuration voulue.
 
+Les clés du serveur OAuth2 (`config/jwt`, ignoré par git) sont à générer une fois, sans quoi l'API et la connexion des outils ne répondent pas :
+
+```shell
+docker compose exec php php bin/console league:oauth2-server:generate-keypair --skip-if-exists
+```
+
 N'oubliez pas de définir la variable d'environnement `DEV_MODE_ENABLED` dans le container qui exécute le code de l'application.
 
 ### Avec nix

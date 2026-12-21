@@ -16,9 +16,9 @@
         {% for client in clients %}
             <div class="collection-item">
                 {% if client.service %}<h5>{{ client.service.name }}</h5>{% endif %}
-                public: <input type="text" value="{{ client.publicId }}"> secret:<input type="text" value="{{ client.secret }}">
+                public: <input type="text" value="{{ client.identifier }}"> (le secret n'est affiché qu'à la création du client)
                 portées : {{ client.allowedScopes|join(' ') }}
-                <a href="{{ path('client_edit', { 'id': client.id }) }}"><i class="material-icons">edit</i>editer</a>
+                <a href="{{ path('client_edit', { 'id': client.identifier }) }}"><i class="material-icons">edit</i>editer</a>
             </div>
         {% endfor %}
     </div>

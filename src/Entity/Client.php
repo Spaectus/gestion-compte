@@ -1,17 +1,26 @@
 <?php
 
-// src/App/Entity/Client.php
-
 namespace App\Entity;
 
-use FOS\OAuthServerBundle\Entity\Client as BaseClient;
-use Doctrine\ORM\Mapping as ORM;
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
+use League\Bundle\OAuth2ServerBundle\Model\AbstractClient;
+use League\Bundle\OAuth2ServerBundle\ValueObject\Grant;
+use League\Bundle\OAuth2ServerBundle\ValueObject\RedirectUri;
+use League\Bundle\OAuth2ServerBundle\ValueObject\Scope;
 
 /**
+ * An OAuth2 client: a service (or a tool of the cooperative) that asks the
+ * application for tokens. The model, the secret (stored hashed), the grants,
+ * the redirection URIs and the scopes come from league/oauth2-server-bundle;
+ * the service it belongs to and the members who allowed it are ours.
+ *
  * @ORM\Entity
+ *
+ * @ORM\Table(name="oauth2_client")
  */
-class Client extends BaseClient
+class Client extends AbstractClient
 {
     /**
      * The scope of the services that only log a member in: every client has
@@ -22,11 +31,9 @@ class Client extends BaseClient
     /**
      * @ORM\Id
      *
-     * @ORM\Column(type="integer")
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
+     * @ORM\Column(name="identifier", type="string", length=80)
      */
-    protected $id;
+    protected string $identifier;
 
     /**
      * @ORM\ManyToOne(targetEntity="Service", inversedBy="clients")
@@ -43,27 +50,50 @@ class Client extends BaseClient
     private $users;
 
     /**
-     * The scopes a token of this client may carry. Null: the login scope only.
-     *
-     * @var null|string[]
-     *
-     * @ORM\Column(name="allowed_scopes", type="simple_array", nullable=true)
+     * @param null|string $identifier the public id of the client (what the services call client_id): random when omitted
+     * @param null|string $secret     the secret, already hashed (see ClientController): none for a public client
      */
-    private $allowedScopes;
-
-    public function __construct()
+    public function __construct(string $name = '', ?string $identifier = null, ?string $secret = null)
     {
-        parent::__construct();
-        // your own logic
+        parent::__construct($name, $identifier ?? bin2hex(random_bytes(16)), $secret);
+        $this->users = new ArrayCollection();
+        $this->setScopes(new Scope(self::DEFAULT_SCOPE));
     }
 
     /**
-     * @return string
+     * @return string the redirection URIs, separated by commas (what the form shows)
      */
-    public function getUrls()
+    public function getUrls(): string
     {
-        return implode(',', $this->getRedirectUris());
+        return implode(',', array_map('strval', $this->getRedirectUris()));
+    }
 
+    /**
+     * @param string[] $uris
+     */
+    public function setRedirectUriStrings(array $uris): self
+    {
+        $this->setRedirectUris(...array_map(static fn(string $uri): RedirectUri => new RedirectUri($uri), array_values(array_filter(array_map('trim', $uris)))));
+
+        return $this;
+    }
+
+    /**
+     * @return string[] the names of the grants the client may use
+     */
+    public function getGrantNames(): array
+    {
+        return array_map('strval', $this->getGrants());
+    }
+
+    /**
+     * @param string[] $grants
+     */
+    public function setGrantNames(array $grants): self
+    {
+        $this->setGrants(...array_map(static fn(string $grant): Grant => new Grant($grant), array_values($grants)));
+
+        return $this;
     }
 
     /**
@@ -81,7 +111,7 @@ class Client extends BaseClient
     /**
      * Get service.
      *
-     * @return Service
+     * @return null|Service
      */
     public function getService()
     {
@@ -119,13 +149,14 @@ class Client extends BaseClient
     }
 
     /**
-     * The scopes a token of this client may carry.
+     * The scopes a token of this client may carry: never an empty list, for
+     * the OAuth2 server lets a client without scope ask for any.
      *
      * @return string[]
      */
     public function getAllowedScopes(): array
     {
-        return $this->allowedScopes ?: [self::DEFAULT_SCOPE];
+        return array_map('strval', $this->getScopes()) ?: [self::DEFAULT_SCOPE];
     }
 
     /**
@@ -133,7 +164,8 @@ class Client extends BaseClient
      */
     public function setAllowedScopes(array $scopes): self
     {
-        $this->allowedScopes = array_values(array_unique(array_filter($scopes))) ?: null;
+        $names = array_values(array_unique(array_filter($scopes))) ?: [self::DEFAULT_SCOPE];
+        $this->setScopes(...array_map(static fn(string $scope): Scope => new Scope($scope), $names));
 
         return $this;
     }

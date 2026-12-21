@@ -9,6 +9,7 @@ use App\Tests\Support\Builder\BeneficiaryBuilder;
 use App\Tests\Support\Builder\MembershipBuilder;
 use App\Tests\Support\Builder\ShiftBuilder;
 use App\Tests\Support\Builder\UserBuilder;
+use App\Tests\Support\OAuthTokens;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
@@ -20,20 +21,22 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
  */
 class ApiShiftOauthFlowTest extends FunctionalTestCase
 {
+    use OAuthTokens;
+
     private const DAY = '2031-03-10';
 
     public function testAShiftManagerReadsTheShiftsWithATokenOfThePasswordGrant(): void
     {
         $client = static::createClient();
-        $oauthClient = $this->anOauthClient('password');
+        $oauthClient = $this->aClientOf('password');
         $manager = $this->aUser('ROLE_SHIFT_MANAGER');
         $shift = ShiftBuilder::aShift()->startingAt(new \DateTime(self::DAY . ' 09:00'))->build();
         static::persist($shift->getJob(), $shift);
 
         $token = $this->tokenOf($client, [
             'grant_type' => 'password',
-            'client_id' => $oauthClient->getPublicId(),
-            'client_secret' => $oauthClient->getSecret(),
+            'client_id' => $oauthClient->getIdentifier(),
+            'client_secret' => self::CLIENT_SECRET,
             'username' => $manager->getUsername(),
             'password' => 'password',
             'scope' => 'api_shifts_read',
@@ -51,13 +54,13 @@ class ApiShiftOauthFlowTest extends FunctionalTestCase
     public function testATokenOfAMemberWhoDoesNotManageTheShiftsIsRefused(): void
     {
         $client = static::createClient();
-        $oauthClient = $this->anOauthClient('password');
+        $oauthClient = $this->aClientOf('password');
         $member = $this->aUser('ROLE_USER');
 
         $token = $this->tokenOf($client, [
             'grant_type' => 'password',
-            'client_id' => $oauthClient->getPublicId(),
-            'client_secret' => $oauthClient->getSecret(),
+            'client_id' => $oauthClient->getIdentifier(),
+            'client_secret' => self::CLIENT_SECRET,
             'username' => $member->getUsername(),
             'password' => 'password',
             'scope' => 'api_shifts_read',
@@ -74,13 +77,13 @@ class ApiShiftOauthFlowTest extends FunctionalTestCase
     public function testATokenAskedForALoginOnlyCannotReadTheShifts(): void
     {
         $client = static::createClient();
-        $oauthClient = $this->anOauthClient('password');
+        $oauthClient = $this->aClientOf('password');
         $manager = $this->aUser('ROLE_SHIFT_MANAGER');
 
         $token = $this->tokenOf($client, [
             'grant_type' => 'password',
-            'client_id' => $oauthClient->getPublicId(),
-            'client_secret' => $oauthClient->getSecret(),
+            'client_id' => $oauthClient->getIdentifier(),
+            'client_secret' => self::CLIENT_SECRET,
             'username' => $manager->getUsername(),
             'password' => 'password',
             'scope' => 'oauth_login',
@@ -93,13 +96,13 @@ class ApiShiftOauthFlowTest extends FunctionalTestCase
     public function testAnUnknownScopeGetsNoToken(): void
     {
         $client = static::createClient();
-        $oauthClient = $this->anOauthClient('password');
+        $oauthClient = $this->aClientOf('password');
         $manager = $this->aUser('ROLE_SHIFT_MANAGER');
 
         $client->request('POST', '/oauth/v2/token', [
             'grant_type' => 'password',
-            'client_id' => $oauthClient->getPublicId(),
-            'client_secret' => $oauthClient->getSecret(),
+            'client_id' => $oauthClient->getIdentifier(),
+            'client_secret' => self::CLIENT_SECRET,
             'username' => $manager->getUsername(),
             'password' => 'password',
             'scope' => 'api_everything',
@@ -112,13 +115,13 @@ class ApiShiftOauthFlowTest extends FunctionalTestCase
     public function testAWrongPasswordGetsNoToken(): void
     {
         $client = static::createClient();
-        $oauthClient = $this->anOauthClient('password');
+        $oauthClient = $this->aClientOf('password');
         $manager = $this->aUser('ROLE_SHIFT_MANAGER');
 
         $client->request('POST', '/oauth/v2/token', [
             'grant_type' => 'password',
-            'client_id' => $oauthClient->getPublicId(),
-            'client_secret' => $oauthClient->getSecret(),
+            'client_id' => $oauthClient->getIdentifier(),
+            'client_secret' => self::CLIENT_SECRET,
             'username' => $manager->getUsername(),
             'password' => 'not-the-password',
         ]);
@@ -136,27 +139,21 @@ class ApiShiftOauthFlowTest extends FunctionalTestCase
     public function testATokenWithoutUserCannotReadTheShifts(): void
     {
         $client = static::createClient();
-        $oauthClient = $this->anOauthClient('client_credentials');
+        $oauthClient = $this->aClientOf('client_credentials');
 
         $token = $this->tokenOf($client, [
             'grant_type' => 'client_credentials',
-            'client_id' => $oauthClient->getPublicId(),
-            'client_secret' => $oauthClient->getSecret(),
+            'client_id' => $oauthClient->getIdentifier(),
+            'client_secret' => self::CLIENT_SECRET,
         ]);
         $client->request('GET', '/api/v1/shifts', ['from' => self::DAY, 'to' => self::DAY], [], ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
 
         $this->assertSame(401, $client->getResponse()->getStatusCode());
     }
 
-    private function anOauthClient(string $grantType): Client
+    private function aClientOf(string $grantType): Client
     {
-        $oauthClient = new Client();
-        $oauthClient->setRedirectUris(['https://tool.example.test/callback']);
-        $oauthClient->setAllowedGrantTypes([$grantType]);
-        $oauthClient->setAllowedScopes(['oauth_login', 'api_shifts_read']);
-        static::persist($oauthClient);
-
-        return $oauthClient;
+        return static::anOauthClient([$grantType], ['oauth_login', 'api_shifts_read']);
     }
 
     private function aUser(string $role): User

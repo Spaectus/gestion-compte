@@ -12,6 +12,13 @@ des autres erreurs.
 Les droits sont ceux de l'utilisateur auquel le jeton est lié : un jeton d'un compte sans le rôle demandé par la route
 obtient `403`, avec le code `forbidden`.
 
+Un jeton lié à aucun membre (grant `client_credentials`) n'ouvre rien : il est refusé comme un jeton absent (`401`, et non
+`403`). Un outil agit pour un membre, avec le grant `password` ou `authorization_code`.
+
+Le serveur OAuth2 est `league/oauth2-server-bundle` ; ses adresses sont `POST /oauth/v2/token` (jeton) et `GET /oauth/v2/auth`
+(page d'autorisation). Le jeton est un JWT signé (clés `OAUTH_PRIVATE_KEY` / `OAUTH_PUBLIC_KEY`, voir « Installation »
+ci-dessous) ; la réponse du serveur rappelle les portées accordées (`scope`).
+
 Le rôle ne suffit pas : le jeton doit aussi porter la **portée** de la route, demandée par l'outil quand il obtient le
 jeton (paramètre `scope`, plusieurs portées séparées par des espaces). Chaque section indique la sienne. Sans elle, la
 réponse est `403` `forbidden`.
@@ -29,8 +36,30 @@ service déjà autorisé à connecter un membre de demander ensuite la portée d
 Une demande de jeton pour une portée que le client n'a pas est refusée (`400`, `invalid_scope`), quel que soit le grant.
 Sur la page d'autorisation (`/oauth/v2/auth`), le refus est renvoyé au client : le membre est redirigé vers l'URI de retour
 du client avec `error=invalid_scope` et le `state` de la demande (dans la query pour le flux `code`, dans le fragment pour
-le flux implicite). Si l'URI de retour n'est pas une de celles du client, il n'y a pas de redirection.
+le flux implicite). Si l'URI de retour n'est pas une de celles du client, il n'y a pas de redirection (`401`, `invalid_client`).
 Une demande sans `scope` (grants `password` et `client_credentials`) reçoit les portées du client.
+
+Le secret d'un client n'est stocké que haché : l'administration l'affiche une seule fois, à la création du client.
+
+### Installation du serveur OAuth2
+
+Les clés qui signent les jetons ne sont pas dans le dépôt. Générez-les une fois par instance, sans les commiter
+(`config/jwt/*.pem` est ignoré par git) :
+
+```
+php bin/console league:oauth2-server:generate-keypair --skip-if-exists
+```
+
+Avant de la lancer, renseignez dans l'environnement (`.env`) `OAUTH_PRIVATE_KEY` et `OAUTH_PUBLIC_KEY` (où écrire les clés, par
+défaut `config/jwt/private.pem` et `config/jwt/public.pem`), `OAUTH_PASSPHRASE` (la phrase secrète de la clé privée, vide pour
+une clé sans phrase) et `OAUTH_ENCRYPTION_KEY` (une chaîne secrète, par exemple `openssl rand -hex 32`, qui chiffre les codes
+d'autorisation et les jetons de rafraîchissement). Le serveur ne démarre pas sans ces clés : un environnement de
+développement neuf doit lancer la commande une fois. Perdre la clé privée ou changer la clé de chiffrement invalide les jetons déjà émis.
+
+À la mise à jour depuis l'ancien serveur (FOSOAuthServerBundle), la migration reprend les clients (identifiant, secret
+haché, URI de retour, grants, portées, service) mais pas les jetons déjà émis : chaque outil et chaque membre se
+reconnecte une fois. Le grant `token` s'appelle désormais `implicit`, et le grant « extensions » n'existe plus (un client
+qui n'avait que lui est désactivé).
 
 ## Format
 

@@ -26,6 +26,8 @@ x-app: &app
     FPM_MAX_CHILDREN: ${FPM_MAX_CHILDREN:-10}
   volumes:
     - ${APP_ENV_FILE:-./app.env}:/var/www/app/.env:ro
+    # Keys that sign the OAuth2 tokens (see doc/install.serveur.docker.md)
+    - ${OAUTH_KEYS_DIR:-./oauth-keys}:/var/www/app/config/jwt:ro
     - uploads:/var/www/app/public/uploads
     - media_cache:/var/www/app/public/media/cache
     - sessions:/var/www/app/var/sessions

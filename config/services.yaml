@@ -1,6 +1,8 @@
 # Learn more about services, parameters and containers at
 # https://symfony.com/doc/current/service_container.html
 parameters:
+  # The scopes of the OAuth2 server (the tokens of the API): see league_oauth2_server.yaml
+  oauth_scopes: [oauth_login, api_shifts_read, api_shifts_write, api_time_logs_read, api_memberships_read, api_beneficiaries_read, api_config_read, api_me_read]
   address_required_for_membership: '%env(default:address_required_for_membership_default:bool:ADDRESS_REQUIRED_FOR_MEMBERSHIP)%'
   address_required_for_membership_default: false
   admin_member_display_period_position_free_log: '%env(bool:ADMIN_MEMBER_DISPLAY_PERIOD_POSITION_FREE_LOG)%'
@@ -244,6 +246,10 @@ services:
       $igloohomeApiDevice: '%igloohome_api_device%'
       $sendEmailCopyToAdminForBookedShift: '%send_email_copy_to_admin_for_booked_shift%'
 
+  # Several classes (voters, listeners, the Keycloak authenticator) fetch their services and parameters
+  # from the container: Symfony 6 no longer autowires it, so it is aliased here.
+  Symfony\Component\DependencyInjection\ContainerInterface: '@service_container'
+
   # makes classes in src available to be used as services
   # this creates a service per class whose id is the fully-qualified class name
   App\:
@@ -350,30 +356,10 @@ services:
     tags:
       - { name: kernel.event_listener, event: security.interactive_login, method: onSecurityInteractiveLogin }
 
-  # The storage of the OAuth2 server, with the scopes of each client: same
-  # arguments as the storage of the bundle.
-  App\Security\ScopedOAuthStorage:
-    autowire: false
-    arguments:
-      - "@fos_oauth_server.client_manager"
-      - "@fos_oauth_server.access_token_manager"
-      - "@fos_oauth_server.refresh_token_manager"
-      - "@fos_oauth_server.auth_code_manager"
-      - "@?fos_oauth_server.user_provider"
-      - "@security.encoder_factory"
-
   App\Form\ClientType:
     arguments:
-      $supportedScopes: "@=parameter('fos_oauth_server.server.options')['supported_scopes']"
+      $supportedScopes: '%oauth_scopes%'
 
-  # listeners
-  oauth_event_listener:
-    class: App\EventListener\OAuthEventListener
-    arguments:
-      $entityManager: "@doctrine.orm.entity_manager"
-    tags:
-      - { name: kernel.event_listener, event: FOS\OAuthServerBundle\Event\PreAuthorizationEvent, method: onPreAuthorizationProcess }
-      - { name: kernel.event_listener, event: FOS\OAuthServerBundle\Event\PostAuthorizationEvent, method: onPostAuthorizationProcess }
   helloasso_event_listener:
     class: App\EventListener\HelloassoEventListener
     arguments:
@@ -461,8 +447,6 @@ services:
       $container: "@service_container"
     tags:
       - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest }
-  oidc_logout_handler:
-    class: App\EventListener\OidcLogoutHandler
   set_password:
     class: App\EventListener\SetFirstPasswordListener
     public: true

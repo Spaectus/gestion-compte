@@ -9,6 +9,7 @@ use App\Tests\Functional\FunctionalTestCase;
 use App\Tests\Support\Builder\BeneficiaryBuilder;
 use App\Tests\Support\Builder\MembershipBuilder;
 use App\Tests\Support\Builder\UserBuilder;
+use App\Tests\Support\OAuthTokens;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
@@ -22,6 +23,8 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
  */
 class OauthClientScopesTest extends FunctionalTestCase
 {
+    use OAuthTokens;
+
     private const CALLBACK = 'https://service.example.test/callback';
     private const DAY = '2031-03-10';
     private const STATE = 'af0ifjsldkj';
@@ -29,7 +32,7 @@ class OauthClientScopesTest extends FunctionalTestCase
     public function testAClientApprovedForTheLoginIsRefusedTheScopeOfTheApi(): void
     {
         static::createClient();
-        $wiki = $this->anOauthClient(['authorization_code']);
+        $wiki = static::anOauthClient(['authorization_code'], null, self::CALLBACK);
         $manager = $this->aShiftManagerWhoApproved($wiki);
         $client = static::createAuthenticatedClient($manager);
 
@@ -42,7 +45,7 @@ class OauthClientScopesTest extends FunctionalTestCase
     public function testTheRefusalHoldsWhenTheApiScopeComesWithTheLoginScope(): void
     {
         static::createClient();
-        $wiki = $this->anOauthClient(['authorization_code']);
+        $wiki = static::anOauthClient(['authorization_code'], null, self::CALLBACK);
         $client = static::createAuthenticatedClient($this->aShiftManagerWhoApproved($wiki));
 
         $this->askToAuthorize($client, $wiki, 'oauth_login api_shifts_read');
@@ -58,7 +61,7 @@ class OauthClientScopesTest extends FunctionalTestCase
     public function testTheImplicitFlowIsRefusedTheSameWay(): void
     {
         static::createClient();
-        $wiki = $this->anOauthClient(['token']);
+        $wiki = static::anOauthClient(['implicit'], null, self::CALLBACK);
         $client = static::createAuthenticatedClient($this->aShiftManagerWhoApproved($wiki));
 
         $this->askToAuthorize($client, $wiki, 'api_shifts_read', 'token');
@@ -75,7 +78,7 @@ class OauthClientScopesTest extends FunctionalTestCase
     public function testTheConsentOfAMemberDoesNotGiveTheScopeEither(): void
     {
         static::createClient();
-        $wiki = $this->anOauthClient(['authorization_code']);
+        $wiki = static::anOauthClient(['authorization_code'], null, self::CALLBACK);
         $client = static::createAuthenticatedClient($this->aUser('ROLE_SHIFT_MANAGER'));
 
         $this->askToAuthorize($client, $wiki, 'api_shifts_read');
@@ -93,18 +96,19 @@ class OauthClientScopesTest extends FunctionalTestCase
     public function testARefusalIsNeverRedirectedToAnUriThatIsNotOfTheClient(): void
     {
         static::createClient();
-        $wiki = $this->anOauthClient(['authorization_code']);
+        $wiki = static::anOauthClient(['authorization_code'], null, self::CALLBACK);
         $client = static::createAuthenticatedClient($this->aShiftManagerWhoApproved($wiki));
 
         $client->request('GET', '/oauth/v2/auth', [
-            'client_id' => $wiki->getPublicId(),
+            'client_id' => $wiki->getIdentifier(),
             'response_type' => 'code',
             'redirect_uri' => 'https://elsewhere.example.test/callback',
             'scope' => 'api_shifts_read',
             'state' => self::STATE,
         ]);
 
-        $this->assertSame(400, $client->getResponse()->getStatusCode());
+        // the server answers invalid_client (401) for a URI that is not the client's
+        $this->assertSame(401, $client->getResponse()->getStatusCode());
         $this->assertFalse($client->getResponse()->headers->has('Location'));
         $this->assertNothingWasIssuedTo($wiki);
     }
@@ -115,7 +119,7 @@ class OauthClientScopesTest extends FunctionalTestCase
     public function testAClientApprovedForTheLoginStillLogsTheMemberIn(): void
     {
         static::createClient();
-        $wiki = $this->anOauthClient(['authorization_code']);
+        $wiki = static::anOauthClient(['authorization_code'], null, self::CALLBACK);
         $client = static::createAuthenticatedClient($this->aShiftManagerWhoApproved($wiki));
 
         $this->askToAuthorize($client, $wiki, 'oauth_login');
@@ -128,7 +132,7 @@ class OauthClientScopesTest extends FunctionalTestCase
     public function testTheClientMadeForTheToolGetsTheScopeOfTheApi(): void
     {
         static::createClient();
-        $tool = $this->anOauthClient(['authorization_code'], ['api_shifts_read']);
+        $tool = static::anOauthClient(['authorization_code'], ['api_shifts_read'], self::CALLBACK);
         $client = static::createAuthenticatedClient($this->aShiftManagerWhoApproved($tool));
 
         $this->askToAuthorize($client, $tool, 'api_shifts_read');
@@ -141,7 +145,7 @@ class OauthClientScopesTest extends FunctionalTestCase
     public function testThePasswordGrantIsRefusedAScopeTheClientDoesNotHave(): void
     {
         $client = static::createClient();
-        $wiki = $this->anOauthClient(['password']);
+        $wiki = static::anOauthClient(['password']);
         $manager = $this->aUser('ROLE_SHIFT_MANAGER');
 
         $client->request('POST', '/oauth/v2/token', $this->passwordGrant($wiki, $manager) + ['scope' => 'api_shifts_read']);
@@ -162,7 +166,7 @@ class OauthClientScopesTest extends FunctionalTestCase
     public function testARequestWithoutScopeGetsTheScopesOfItsClient(?array $allowedScopes, string $scope, int $status): void
     {
         $client = static::createClient();
-        $oauthClient = $this->anOauthClient(['password'], $allowedScopes);
+        $oauthClient = static::anOauthClient(['password'], $allowedScopes);
         $manager = $this->aUser('ROLE_SHIFT_MANAGER');
 
         $client->request('POST', '/oauth/v2/token', $this->passwordGrant($oauthClient, $manager));
@@ -184,12 +188,12 @@ class OauthClientScopesTest extends FunctionalTestCase
     public function testAClientCredentialsRequestWithoutScopeGetsTheScopesOfItsClient(): void
     {
         $client = static::createClient();
-        $wiki = $this->anOauthClient(['client_credentials']);
+        $wiki = static::anOauthClient(['client_credentials']);
 
         $client->request('POST', '/oauth/v2/token', [
             'grant_type' => 'client_credentials',
-            'client_id' => $wiki->getPublicId(),
-            'client_secret' => $wiki->getSecret(),
+            'client_id' => $wiki->getIdentifier(),
+            'client_secret' => self::CLIENT_SECRET,
         ]);
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -203,19 +207,19 @@ class OauthClientScopesTest extends FunctionalTestCase
     public function testARefreshTokenDoesNotOutliveTheScopeOfItsClient(): void
     {
         $client = static::createClient();
-        $tool = $this->anOauthClient(['password', 'refresh_token'], ['api_shifts_read']);
+        $tool = static::anOauthClient(['password', 'refresh_token'], ['api_shifts_read']);
         $manager = $this->aUser('ROLE_SHIFT_MANAGER');
         $client->request('POST', '/oauth/v2/token', $this->passwordGrant($tool, $manager));
         $refreshToken = json_decode($client->getResponse()->getContent(), true)['refresh_token'];
 
         $em = static::entityManager();
-        $stored = $em->getRepository(Client::class)->find($tool->getId());
+        $stored = $em->getRepository(Client::class)->find($tool->getIdentifier());
         $stored->setAllowedScopes([]);
         $em->flush();
         $client->request('POST', '/oauth/v2/token', [
             'grant_type' => 'refresh_token',
-            'client_id' => $tool->getPublicId(),
-            'client_secret' => $tool->getSecret(),
+            'client_id' => $tool->getIdentifier(),
+            'client_secret' => self::CLIENT_SECRET,
             'refresh_token' => $refreshToken,
         ]);
 
@@ -228,10 +232,10 @@ class OauthClientScopesTest extends FunctionalTestCase
         static::createClient();
         $service = (new Service())->setName('Outil des créneaux')->setDescription('Un outil')->setIcon('build')->setSlug('outil-creneaux')->setPublic(false);
         static::persist($service);
-        $tool = $this->anOauthClient(['password']);
+        $tool = static::anOauthClient(['password']);
         $client = static::createAuthenticatedClient($this->aUser('ROLE_SUPER_ADMIN'));
 
-        $crawler = $client->request('GET', '/admin/clients/' . $tool->getId() . '/edit');
+        $crawler = $client->request('GET', '/admin/clients/' . $tool->getIdentifier() . '/edit');
         $this->assertSame(200, $client->getResponse()->getStatusCode());
         $form = $crawler->filterXPath('//form[@name="client"]')->form();
         $this->assertSame(['oauth_login'], $form['client[scopes]']->getValue());
@@ -241,24 +245,7 @@ class OauthClientScopesTest extends FunctionalTestCase
 
         $this->assertSame(302, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
         static::entityManager()->clear();
-        $this->assertSame(['api_shifts_read'], static::entityManager()->getRepository(Client::class)->find($tool->getId())->getAllowedScopes());
-    }
-
-    /**
-     * @param string[]      $grantTypes
-     * @param null|string[] $allowedScopes null: a client as they all were before the scopes
-     */
-    private function anOauthClient(array $grantTypes, ?array $allowedScopes = null): Client
-    {
-        $oauthClient = new Client();
-        $oauthClient->setRedirectUris([self::CALLBACK]);
-        $oauthClient->setAllowedGrantTypes($grantTypes);
-        if (null !== $allowedScopes) {
-            $oauthClient->setAllowedScopes($allowedScopes);
-        }
-        static::persist($oauthClient);
-
-        return $oauthClient;
+        $this->assertSame(['api_shifts_read'], static::entityManager()->getRepository(Client::class)->find($tool->getIdentifier())->getAllowedScopes());
     }
 
     private function aUser(string $role): User
@@ -286,7 +273,7 @@ class OauthClientScopesTest extends FunctionalTestCase
     private function askToAuthorize(KernelBrowser $client, Client $oauthClient, string $scope, string $responseType = 'code'): void
     {
         $client->request('GET', '/oauth/v2/auth', [
-            'client_id' => $oauthClient->getPublicId(),
+            'client_id' => $oauthClient->getIdentifier(),
             'response_type' => $responseType,
             'redirect_uri' => self::CALLBACK,
             'scope' => $scope,
@@ -307,8 +294,8 @@ class OauthClientScopesTest extends FunctionalTestCase
 
         $client->request('POST', '/oauth/v2/token', [
             'grant_type' => 'authorization_code',
-            'client_id' => $oauthClient->getPublicId(),
-            'client_secret' => $oauthClient->getSecret(),
+            'client_id' => $oauthClient->getIdentifier(),
+            'client_secret' => self::CLIENT_SECRET,
             'redirect_uri' => self::CALLBACK,
             'code' => $query['code'],
         ]);
@@ -324,8 +311,8 @@ class OauthClientScopesTest extends FunctionalTestCase
     {
         return [
             'grant_type' => 'password',
-            'client_id' => $oauthClient->getPublicId(),
-            'client_secret' => $oauthClient->getSecret(),
+            'client_id' => $oauthClient->getIdentifier(),
+            'client_secret' => self::CLIENT_SECRET,
             'username' => $user->getUsername(),
             'password' => 'password',
         ];
@@ -358,9 +345,9 @@ class OauthClientScopesTest extends FunctionalTestCase
 
     private function assertNothingWasIssuedTo(Client $oauthClient): void
     {
-        $em = static::entityManager();
-        foreach (['AuthCode', 'AccessToken', 'RefreshToken'] as $entity) {
-            $this->assertSame(0, $em->getRepository('App\Entity\\' . $entity)->count(['client' => $oauthClient->getId()]), $entity);
-        }
+        $connection = static::entityManager()->getConnection();
+        $this->assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM oauth2_authorization_code WHERE client = ?', [$oauthClient->getIdentifier()]), 'authorization codes');
+        $this->assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM oauth2_access_token WHERE client = ?', [$oauthClient->getIdentifier()]), 'access tokens');
+        $this->assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM oauth2_refresh_token r INNER JOIN oauth2_access_token a ON a.identifier = r.access_token WHERE a.client = ?', [$oauthClient->getIdentifier()]), 'refresh tokens');
     }
 }

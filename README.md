@@ -34,12 +34,13 @@ _cliquez pour voir l'image en grand_
 * [Guide d'installation sur serveur sans Docker](doc/install.serveur.md)
 * [Guide de mise à jour](doc/maj.md)
 * [Guide de mise en route](doc/start.md)
+* Serveur OAuth2 (API, SSO des outils) : [génération des clés](doc/api.md#installation-du-serveur-oauth2)
 
 ## Developpement
 
 * Stack technique :
   * PHP 8.2
-  * Symfony 3.4
+  * Symfony 6.4
   * jQuery 3.6
   * Materialize 1.2.2
   * MySQL/MariaDB
