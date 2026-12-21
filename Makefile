@@ -96,7 +96,7 @@ compose.yaml:
 	@echo "✔ .env créé depuis .env.dist"
 
 .env.test.local:
-	@echo 'DATABASE_URL="mysql://root:secret@database:3306/symfony?serverVersion=5.7&charset=utf8mb4"' > .env.test.local
+	@echo 'DATABASE_URL="mysql://root:secret@database:3306/symfony?serverVersion=10.11.19-MariaDB&charset=utf8mb4"' > .env.test.local
 	@echo "✔ .env.test.local créé"
 
 # ------------------------------------------------------------------
@@ -229,7 +229,7 @@ phpstan:
 	$(EXEC) php vendor/bin/phpstan analyse src
 
 phpstan-generate-baseline:
-	$(EXEC) php vendor/bin/phpstan analyse src --generate-baseline
+	$(EXEC) php vendor/bin/phpstan analyse --generate-baseline
 
 cs-fixer-check:
 	$(EXEC) php vendor/bin/php-cs-fixer check

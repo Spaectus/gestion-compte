@@ -1,22 +1,10 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Parameter \#1 \$envKey of class Symfony\\Component\\Dotenv\\Dotenv constructor expects string, false given\.$#'
-			identifier: argument.type
-			count: 2
-			path: config/bootstrap.php
-
-		-
 			message: '#^Call to function is_string\(\) with non\-empty\-string will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: src/Anonymization/RuleRegistry.php
-
-		-
-			message: '#^Method App\\Command\\AmbassadorShiftTimeLogCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/AmbassadorShiftTimeLogCommand.php
 
 		-
 			message: '#^Method App\\Command\\AmbassadorShiftTimeLogCommand\:\:sendAlertsByEmail\(\) has no return type specified\.$#'
@@ -55,10 +43,10 @@ parameters:
 			path: src/Command/AmbassadorShiftTimeLogCommand.php
 
 		-
-			message: '#^Method App\\Command\\CloseMembershipCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
+			message: '#^Property App\\Command\\AmbassadorShiftTimeLogCommand\:\:\$twig has no type specified\.$#'
+			identifier: missingType.property
 			count: 1
-			path: src/Command/CloseMembershipCommand.php
+			path: src/Command/AmbassadorShiftTimeLogCommand.php
 
 		-
 			message: '#^Property App\\Command\\CloseMembershipCommand\:\:\$em has no type specified\.$#'
@@ -121,12 +109,6 @@ parameters:
 			path: src/Command/CsvCommand.php
 
 		-
-			message: '#^Method App\\Command\\CustomPurgerCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/CustomPurgerCommand.php
-
-		-
 			message: '#^Property App\\Command\\CustomPurgerCommand\:\:\$entityManager has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -137,12 +119,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Command/CustomPurgerCommand.php
-
-		-
-			message: '#^Method App\\Command\\CycleHalfCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/CycleHalfCommand.php
 
 		-
 			message: '#^Property App\\Command\\CycleHalfCommand\:\:\$em has no type specified\.$#'
@@ -169,12 +145,6 @@ parameters:
 			path: src/Command/CycleHalfCommand.php
 
 		-
-			message: '#^Method App\\Command\\CycleStartCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/CycleStartCommand.php
-
-		-
 			message: '#^Property App\\Command\\CycleStartCommand\:\:\$em has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -193,34 +163,16 @@ parameters:
 			path: src/Command/CycleStartCommand.php
 
 		-
-			message: '#^Method App\\Command\\DoctorCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/DoctorCommand.php
-
-		-
 			message: '#^Property App\\Command\\DoctorCommand\:\:\$em has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: src/Command/DoctorCommand.php
 
 		-
-			message: '#^Method App\\Command\\FixBeneficiariesWithoutAddressCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/FixBeneficiariesWithoutAddressCommand.php
-
-		-
 			message: '#^Property App\\Command\\FixBeneficiariesWithoutAddressCommand\:\:\$em has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: src/Command/FixBeneficiariesWithoutAddressCommand.php
-
-		-
-			message: '#^Method App\\Command\\FixShiftMissingPositionCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/FixShiftMissingPositionCommand.php
 
 		-
 			message: '#^Property App\\Command\\FixShiftMissingPositionCommand\:\:\$em has no type specified\.$#'
@@ -233,12 +185,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Command/FixShiftMissingPositionCommand.php
-
-		-
-			message: '#^Method App\\Command\\FixTimeLogCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/FixTimeLogCommand.php
 
 		-
 			message: '#^Property App\\Command\\FixTimeLogCommand\:\:\$em has no type specified\.$#'
@@ -259,12 +205,6 @@ parameters:
 			path: src/Command/FixTimeLogCommand.php
 
 		-
-			message: '#^Method App\\Command\\FreeReservedShiftsCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/FreeReservedShiftsCommand.php
-
-		-
 			message: '#^Property App\\Command\\FreeReservedShiftsCommand\:\:\$em has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -277,12 +217,6 @@ parameters:
 			path: src/Command/FreeReservedShiftsCommand.php
 
 		-
-			message: '#^Method App\\Command\\HelloassoPaymentCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/HelloassoPaymentCommand.php
-
-		-
 			message: '#^Property App\\Command\\HelloassoPaymentCommand\:\:\$em has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -293,12 +227,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Command/HelloassoPaymentCommand.php
-
-		-
-			message: '#^Method App\\Command\\ImportUsersCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/ImportUsersCommand.php
 
 		-
 			message: '#^Parameter \#1 \$key of method App\\Command\\CsvCommand\:\:getField\(\) expects int, string given\.$#'
@@ -325,22 +253,10 @@ parameters:
 			path: src/Command/ImportUsersCommand.php
 
 		-
-			message: '#^Method App\\Command\\InitShiftFreeLogShiftStringFieldCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/InitShiftFreeLogShiftStringFieldCommand.php
-
-		-
 			message: '#^Property App\\Command\\InitShiftFreeLogShiftStringFieldCommand\:\:\$em has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: src/Command/InitShiftFreeLogShiftStringFieldCommand.php
-
-		-
-			message: '#^Method App\\Command\\InitTimeLogCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/InitTimeLogCommand.php
 
 		-
 			message: '#^Property App\\Command\\InitTimeLogCommand\:\:\$em has no type specified\.$#'
@@ -361,22 +277,10 @@ parameters:
 			path: src/Command/InitTimeLogCommand.php
 
 		-
-			message: '#^Method App\\Command\\InitUsersFirstShiftDateCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/InitUsersFirstShiftDateCommand.php
-
-		-
 			message: '#^Property App\\Command\\InitUsersFirstShiftDateCommand\:\:\$em has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: src/Command/InitUsersFirstShiftDateCommand.php
-
-		-
-			message: '#^Method App\\Command\\RandomSortMembersCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/RandomSortMembersCommand.php
 
 		-
 			message: '#^Property App\\Command\\RandomSortMembersCommand\:\:\$em has no type specified\.$#'
@@ -389,12 +293,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Command/RandomSortMembersCommand.php
-
-		-
-			message: '#^Method App\\Command\\SendMassMailCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/SendMassMailCommand.php
 
 		-
 			message: '#^Property App\\Command\\SendMassMailCommand\:\:\$em has no type specified\.$#'
@@ -433,12 +331,6 @@ parameters:
 			path: src/Command/SendShiftAlertsCommand.php
 
 		-
-			message: '#^Method App\\Command\\SendShiftAlertsCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/SendShiftAlertsCommand.php
-
-		-
 			message: '#^Property App\\Command\\SendShiftAlertsCommand\:\:\$em has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -449,12 +341,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Command/SendShiftAlertsCommand.php
-
-		-
-			message: '#^Method App\\Command\\ShiftGenerateCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/ShiftGenerateCommand.php
 
 		-
 			message: '#^Method App\\Command\\ShiftGenerateCommand\:\:lastCycleDate\(\) has no return type specified\.$#'
@@ -511,12 +397,6 @@ parameters:
 			path: src/Command/ShiftGenerateCommand.php
 
 		-
-			message: '#^Method App\\Command\\ShiftReminderCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/ShiftReminderCommand.php
-
-		-
 			message: '#^Property App\\Command\\ShiftReminderCommand\:\:\$em has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -529,12 +409,6 @@ parameters:
 			path: src/Command/ShiftReminderCommand.php
 
 		-
-			message: '#^Method App\\Command\\UpdateHelloAssoPaymentsCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/UpdateHelloAssoPaymentsCommand.php
-
-		-
 			message: '#^Method App\\Command\\UpdateHelloAssoPaymentsCommand\:\:processPage\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -545,12 +419,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Command/UpdateHelloAssoPaymentsCommand.php
-
-		-
-			message: '#^Method App\\Command\\UpdateIgloohomeCodeCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/UpdateIgloohomeCodeCommand.php
 
 		-
 			message: '#^Property App\\Command\\UpdateIgloohomeCodeCommand\:\:\$em has no type specified\.$#'
@@ -569,12 +437,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Command/UpdateIgloohomeCodeCommand.php
-
-		-
-			message: '#^Method App\\Command\\VerifyCodeChangeCommand\:\:configure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Command/VerifyCodeChangeCommand.php
 
 		-
 			message: '#^Property App\\Command\\VerifyCodeChangeCommand\:\:\$authorization_checker has no type specified\.$#'
@@ -1987,12 +1849,6 @@ parameters:
 			path: src/Controller/RegistrationsController.php
 
 		-
-			message: '#^Parameter \#1 \$className of method Doctrine\\ORM\\EntityManagerInterface\:\:getClassMetadata\(\) expects class\-string\<App\:AbstractRegistration\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/RegistrationsController.php
-
-		-
 			message: '#^Parameter \#1 \$hour of method DateTime\:\:setTime\(\) expects int, string given\.$#'
 			identifier: argument.type
 			count: 2
@@ -2365,6 +2221,12 @@ parameters:
 			path: src/Controller/TimeLogController.php
 
 		-
+			message: '#^Call to an undefined method App\\Entity\\Client\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/UserController.php
+
+		-
 			message: '#^If condition is always true\.$#'
 			identifier: if.alwaysTrue
 			count: 1
@@ -2497,64 +2359,10 @@ parameters:
 			path: src/DataFixtures/FixtureTools.php
 
 		-
-			message: '#^Method App\\DataFixtures\\ORM\\AddressFixtures\:\:load\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/DataFixtures/ORM/AddressFixtures.php
-
-		-
 			message: '#^Parameter \#1 \$zipcode of method App\\Entity\\Address\:\:setZipcode\(\) expects string, int\<10000, 99999\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/DataFixtures/ORM/AddressFixtures.php
-
-		-
-			message: '#^Method App\\DataFixtures\\ORM\\AdminFixtures\:\:load\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/DataFixtures/ORM/AdminFixtures.php
-
-		-
-			message: '#^Method App\\DataFixtures\\ORM\\BeneficiaryFixtures\:\:load\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/DataFixtures/ORM/BeneficiaryFixtures.php
-
-		-
-			message: '#^Method App\\DataFixtures\\ORM\\ClientFixtures\:\:load\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/DataFixtures/ORM/ClientFixtures.php
-
-		-
-			message: '#^Method App\\DataFixtures\\ORM\\CommissionFixtures\:\:load\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/DataFixtures/ORM/CommissionFixtures.php
-
-		-
-			message: '#^Method App\\DataFixtures\\ORM\\EventFixtures\:\:load\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/DataFixtures/ORM/EventFixtures.php
-
-		-
-			message: '#^Method App\\DataFixtures\\ORM\\FormationFixtures\:\:load\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/DataFixtures/ORM/FormationFixtures.php
-
-		-
-			message: '#^Method App\\DataFixtures\\ORM\\JobFixtures\:\:load\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/DataFixtures/ORM/JobFixtures.php
-
-		-
-			message: '#^Method App\\DataFixtures\\ORM\\MembershipFixtures\:\:load\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/DataFixtures/ORM/MembershipFixtures.php
 
 		-
 			message: '#^Parameter \#1 \$frozen of method App\\Entity\\Membership\:\:setFrozen\(\) expects bool, int given\.$#'
@@ -2575,24 +2383,6 @@ parameters:
 			path: src/DataFixtures/ORM/MembershipFixtures.php
 
 		-
-			message: '#^Method App\\DataFixtures\\ORM\\OpeningHourFixtures\:\:load\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/DataFixtures/ORM/OpeningHourFixtures.php
-
-		-
-			message: '#^Method App\\DataFixtures\\ORM\\PeriodFixtures\:\:load\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/DataFixtures/ORM/PeriodFixtures.php
-
-		-
-			message: '#^Method App\\DataFixtures\\ORM\\RegistrationFixtures\:\:load\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/DataFixtures/ORM/RegistrationFixtures.php
-
-		-
 			message: '#^Parameter \#1 \$amount of method App\\Entity\\Registration\:\:setAmount\(\) expects string, int given\.$#'
 			identifier: argument.type
 			count: 1
@@ -2605,22 +2395,10 @@ parameters:
 			path: src/DataFixtures/ORM/RegistrationFixtures.php
 
 		-
-			message: '#^Method App\\DataFixtures\\ORM\\ServiceFixtures\:\:load\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/DataFixtures/ORM/ServiceFixtures.php
-
-		-
 			message: '#^Parameter \#1 \$public of method App\\Entity\\Service\:\:setPublic\(\) expects bool\|null, int\<0, 1\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/DataFixtures/ORM/ServiceFixtures.php
-
-		-
-			message: '#^Method App\\DataFixtures\\ORM\\ShiftFixtures\:\:load\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/DataFixtures/ORM/ShiftFixtures.php
 
 		-
 			message: '#^Parameter \#1 \$fixe of method App\\Entity\\Shift\:\:setFixe\(\) expects bool\|null, int\<0, 1\> given\.$#'
@@ -2629,16 +2407,16 @@ parameters:
 			path: src/DataFixtures/ORM/ShiftFixtures.php
 
 		-
-			message: '#^Method App\\DataFixtures\\ORM\\SuperAdminFixtures\:\:load\(\) has no return type specified\.$#'
-			identifier: missingType.return
+			message: '#^Constructor of class App\\DataFixtures\\Purger\\CustomPurger has an unused parameter \$excluded\.$#'
+			identifier: constructor.unusedParameter
 			count: 1
-			path: src/DataFixtures/ORM/SuperAdminFixtures.php
+			path: src/DataFixtures/Purger/CustomPurger.php
 
 		-
-			message: '#^Method App\\DataFixtures\\ORM\\UserFixtures\:\:load\(\) has no return type specified\.$#'
-			identifier: missingType.return
+			message: '#^Method App\\DataFixtures\\Purger\\CustomPurger\:\:__construct\(\) has parameter \$excluded with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
 			count: 1
-			path: src/DataFixtures/ORM/UserFixtures.php
+			path: src/DataFixtures/Purger/CustomPurger.php
 
 		-
 			message: '#^Property App\\DataFixtures\\Purger\\CustomPurger\:\:\$entityManager has no type specified\.$#'
@@ -2967,6 +2745,12 @@ parameters:
 		-
 			message: '#^Method App\\Entity\\Client\:\:removeUser\(\) has no return type specified\.$#'
 			identifier: missingType.return
+			count: 1
+			path: src/Entity/Client.php
+
+		-
+			message: '#^PHPDoc type string of property App\\Entity\\Client\:\:\$identifier is not covariant with PHPDoc type non\-empty\-string of overridden property League\\Bundle\\OAuth2ServerBundle\\Model\\AbstractClient\:\:\$identifier\.$#'
+			identifier: property.phpDocType
 			count: 1
 			path: src/Entity/Client.php
 
@@ -5923,34 +5707,10 @@ parameters:
 			path: src/EventListener/MattermostEventListener.php
 
 		-
-			message: '#^Method App\\EventListener\\OAuthEventListener\:\:getUser\(\) has no return type specified\.$#'
-			identifier: missingType.return
+			message: '#^Method App\\EventListener\\OAuthUserResolveListener\:\:__construct\(\) has parameter \$userProvider with generic interface Symfony\\Component\\Security\\Core\\User\\UserProviderInterface but does not specify its types\: TUser$#'
+			identifier: missingType.generics
 			count: 1
-			path: src/EventListener/OAuthEventListener.php
-
-		-
-			message: '#^Method App\\EventListener\\OAuthEventListener\:\:onPostAuthorizationProcess\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/EventListener/OAuthEventListener.php
-
-		-
-			message: '#^Method App\\EventListener\\OAuthEventListener\:\:onPreAuthorizationProcess\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/EventListener/OAuthEventListener.php
-
-		-
-			message: '#^Property App\\EventListener\\OAuthEventListener\:\:\$em has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/EventListener/OAuthEventListener.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between null and FOS\\OAuthServerBundle\\Model\\ClientInterface will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: src/EventListener/OAuthEventListener.php
+			path: src/EventListener/OAuthUserResolveListener.php
 
 		-
 			message: '#^Method App\\EventListener\\OidcFirewallListener\:\:onKernelRequest\(\) has no return type specified\.$#'
@@ -6193,32 +5953,8 @@ parameters:
 			path: src/Form/AddressType.php
 
 		-
-			message: '#^Method App\\Form\\AddressType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/AddressType.php
-
-		-
-			message: '#^Method App\\Form\\AddressType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/AddressType.php
-
-		-
 			message: '#^Class App\\Form\\AnonymousBeneficiaryType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Form/AnonymousBeneficiaryType.php
-
-		-
-			message: '#^Method App\\Form\\AnonymousBeneficiaryType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/AnonymousBeneficiaryType.php
-
-		-
-			message: '#^Method App\\Form\\AnonymousBeneficiaryType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Form/AnonymousBeneficiaryType.php
 
@@ -6241,20 +5977,8 @@ parameters:
 			path: src/Form/AutocompleteBeneficiaryCollectionType.php
 
 		-
-			message: '#^Method App\\Form\\AutocompleteBeneficiaryCollectionType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/AutocompleteBeneficiaryCollectionType.php
-
-		-
 			message: '#^Class App\\Form\\AutocompleteBeneficiaryHiddenType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Form/AutocompleteBeneficiaryHiddenType.php
-
-		-
-			message: '#^Method App\\Form\\AutocompleteBeneficiaryHiddenType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Form/AutocompleteBeneficiaryHiddenType.php
 
@@ -6271,18 +5995,6 @@ parameters:
 			path: src/Form/AutocompleteBeneficiaryType.php
 
 		-
-			message: '#^Method App\\Form\\AutocompleteBeneficiaryType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/AutocompleteBeneficiaryType.php
-
-		-
-			message: '#^Method App\\Form\\AutocompleteBeneficiaryType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/AutocompleteBeneficiaryType.php
-
-		-
 			message: '#^Property App\\Form\\AutocompleteBeneficiaryType\:\:\$transformer has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -6295,18 +6007,6 @@ parameters:
 			path: src/Form/AutocompleteMembershipType.php
 
 		-
-			message: '#^Method App\\Form\\AutocompleteMembershipType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/AutocompleteMembershipType.php
-
-		-
-			message: '#^Method App\\Form\\AutocompleteMembershipType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/AutocompleteMembershipType.php
-
-		-
 			message: '#^Property App\\Form\\AutocompleteMembershipType\:\:\$transformer has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -6315,18 +6015,6 @@ parameters:
 		-
 			message: '#^Class App\\Form\\BeneficiaryType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Form/BeneficiaryType.php
-
-		-
-			message: '#^Method App\\Form\\BeneficiaryType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/BeneficiaryType.php
-
-		-
-			message: '#^Method App\\Form\\BeneficiaryType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Form/BeneficiaryType.php
 
@@ -6367,12 +6055,6 @@ parameters:
 			path: src/Form/BeneficiaryType.php
 
 		-
-			message: '#^Method App\\Form\\BeneficiaryWithoutUserType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/BeneficiaryWithoutUserType.php
-
-		-
 			message: '#^Property App\\Form\\BeneficiaryWithoutUserType\:\:\$fly_and_fixed_entity_flying has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -6403,44 +6085,14 @@ parameters:
 			path: src/Form/ClientType.php
 
 		-
-			message: '#^Method App\\Form\\ClientType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/ClientType.php
-
-		-
 			message: '#^Class App\\Form\\ClosingExceptionType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/ClosingExceptionType.php
 
 		-
-			message: '#^Method App\\Form\\ClosingExceptionType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/ClosingExceptionType.php
-
-		-
-			message: '#^Method App\\Form\\ClosingExceptionType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/ClosingExceptionType.php
-
-		-
 			message: '#^Class App\\Form\\CodeType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Form/CodeType.php
-
-		-
-			message: '#^Method App\\Form\\CodeType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/CodeType.php
-
-		-
-			message: '#^Method App\\Form\\CodeType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Form/CodeType.php
 
@@ -6459,18 +6111,6 @@ parameters:
 		-
 			message: '#^Class App\\Form\\CommissionType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Form/CommissionType.php
-
-		-
-			message: '#^Method App\\Form\\CommissionType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/CommissionType.php
-
-		-
-			message: '#^Method App\\Form\\CommissionType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Form/CommissionType.php
 
@@ -6547,32 +6187,8 @@ parameters:
 			path: src/Form/DynamicContentType.php
 
 		-
-			message: '#^Method App\\Form\\DynamicContentType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/DynamicContentType.php
-
-		-
-			message: '#^Method App\\Form\\DynamicContentType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/DynamicContentType.php
-
-		-
 			message: '#^Class App\\Form\\EmailTemplateType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Form/EmailTemplateType.php
-
-		-
-			message: '#^Method App\\Form\\EmailTemplateType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/EmailTemplateType.php
-
-		-
-			message: '#^Method App\\Form\\EmailTemplateType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Form/EmailTemplateType.php
 
@@ -6583,32 +6199,8 @@ parameters:
 			path: src/Form/EventKindType.php
 
 		-
-			message: '#^Method App\\Form\\EventKindType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/EventKindType.php
-
-		-
-			message: '#^Method App\\Form\\EventKindType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/EventKindType.php
-
-		-
 			message: '#^Class App\\Form\\EventType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Form/EventType.php
-
-		-
-			message: '#^Method App\\Form\\EventType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/EventType.php
-
-		-
-			message: '#^Method App\\Form\\EventType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Form/EventType.php
 
@@ -6625,32 +6217,8 @@ parameters:
 			path: src/Form/FormationType.php
 
 		-
-			message: '#^Method App\\Form\\FormationType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/FormationType.php
-
-		-
-			message: '#^Method App\\Form\\FormationType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/FormationType.php
-
-		-
 			message: '#^Class App\\Form\\JobHiddenType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Form/JobHiddenType.php
-
-		-
-			message: '#^Method App\\Form\\JobHiddenType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/JobHiddenType.php
-
-		-
-			message: '#^Method App\\Form\\JobHiddenType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Form/JobHiddenType.php
 
@@ -6667,18 +6235,6 @@ parameters:
 			path: src/Form/JobType.php
 
 		-
-			message: '#^Method App\\Form\\JobType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/JobType.php
-
-		-
-			message: '#^Method App\\Form\\JobType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/JobType.php
-
-		-
 			message: '#^Class App\\Form\\MarkdownEditorType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -6691,26 +6247,8 @@ parameters:
 			path: src/Form/MarkdownEditorType.php
 
 		-
-			message: '#^Method App\\Form\\MarkdownEditorType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/MarkdownEditorType.php
-
-		-
 			message: '#^Class App\\Form\\MemberType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Form/MemberType.php
-
-		-
-			message: '#^Method App\\Form\\MemberType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/MemberType.php
-
-		-
-			message: '#^Method App\\Form\\MemberType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Form/MemberType.php
 
@@ -6733,18 +6271,6 @@ parameters:
 			path: src/Form/MembershipShiftExemptionType.php
 
 		-
-			message: '#^Method App\\Form\\MembershipShiftExemptionType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/MembershipShiftExemptionType.php
-
-		-
-			message: '#^Method App\\Form\\MembershipShiftExemptionType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/MembershipShiftExemptionType.php
-
-		-
 			message: '#^Class App\\Form\\MembershipType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -6753,18 +6279,6 @@ parameters:
 		-
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
-			count: 1
-			path: src/Form/MembershipType.php
-
-		-
-			message: '#^Method App\\Form\\MembershipType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/MembershipType.php
-
-		-
-			message: '#^Method App\\Form\\MembershipType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Form/MembershipType.php
 
@@ -6793,50 +6307,14 @@ parameters:
 			path: src/Form/NoteType.php
 
 		-
-			message: '#^Method App\\Form\\NoteType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/NoteType.php
-
-		-
-			message: '#^Method App\\Form\\NoteType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/NoteType.php
-
-		-
 			message: '#^Class App\\Form\\OpeningHourKindType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/OpeningHourKindType.php
 
 		-
-			message: '#^Method App\\Form\\OpeningHourKindType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/OpeningHourKindType.php
-
-		-
-			message: '#^Method App\\Form\\OpeningHourKindType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/OpeningHourKindType.php
-
-		-
 			message: '#^Class App\\Form\\OpeningHourType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Form/OpeningHourType.php
-
-		-
-			message: '#^Method App\\Form\\OpeningHourType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/OpeningHourType.php
-
-		-
-			message: '#^Method App\\Form\\OpeningHourType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Form/OpeningHourType.php
 
@@ -6853,18 +6331,6 @@ parameters:
 			path: src/Form/PeriodPositionType.php
 
 		-
-			message: '#^Method App\\Form\\PeriodPositionType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/PeriodPositionType.php
-
-		-
-			message: '#^Method App\\Form\\PeriodPositionType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/PeriodPositionType.php
-
-		-
 			message: '#^Property App\\Form\\PeriodPositionType\:\:\$cycle_type has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -6877,32 +6343,8 @@ parameters:
 			path: src/Form/PeriodType.php
 
 		-
-			message: '#^Method App\\Form\\PeriodType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/PeriodType.php
-
-		-
-			message: '#^Method App\\Form\\PeriodType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/PeriodType.php
-
-		-
 			message: '#^Class App\\Form\\ProcessUpdateType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Form/ProcessUpdateType.php
-
-		-
-			message: '#^Method App\\Form\\ProcessUpdateType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/ProcessUpdateType.php
-
-		-
-			message: '#^Method App\\Form\\ProcessUpdateType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Form/ProcessUpdateType.php
 
@@ -6919,24 +6361,6 @@ parameters:
 			path: src/Form/ProxyType.php
 
 		-
-			message: '#^Method App\\Form\\ProxyType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/ProxyType.php
-
-		-
-			message: '#^Method App\\Form\\ProxyType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/ProxyType.php
-
-		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: src/Form/ProxyType.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
 			count: 1
@@ -6949,20 +6373,8 @@ parameters:
 			path: src/Form/RadioChoiceType.php
 
 		-
-			message: '#^Method App\\Form\\RadioChoiceType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/RadioChoiceType.php
-
-		-
 			message: '#^Class App\\Form\\RegistrationType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Form/RegistrationType.php
-
-		-
-			message: '#^Method App\\Form\\RegistrationType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Form/RegistrationType.php
 
@@ -6985,18 +6397,6 @@ parameters:
 			path: src/Form/ServiceType.php
 
 		-
-			message: '#^Method App\\Form\\ServiceType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/ServiceType.php
-
-		-
-			message: '#^Method App\\Form\\ServiceType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/ServiceType.php
-
-		-
 			message: '#^Property App\\Form\\ServiceType\:\:\$tokenStorage has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -7009,50 +6409,14 @@ parameters:
 			path: src/Form/ShiftExemptionType.php
 
 		-
-			message: '#^Method App\\Form\\ShiftExemptionType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/ShiftExemptionType.php
-
-		-
-			message: '#^Method App\\Form\\ShiftExemptionType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/ShiftExemptionType.php
-
-		-
 			message: '#^Class App\\Form\\ShiftType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/ShiftType.php
 
 		-
-			message: '#^Method App\\Form\\ShiftType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/ShiftType.php
-
-		-
-			message: '#^Method App\\Form\\ShiftType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/ShiftType.php
-
-		-
 			message: '#^Class App\\Form\\SocialNetworkType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Form/SocialNetworkType.php
-
-		-
-			message: '#^Method App\\Form\\SocialNetworkType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/SocialNetworkType.php
-
-		-
-			message: '#^Method App\\Form\\SocialNetworkType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Form/SocialNetworkType.php
 
@@ -7069,18 +6433,6 @@ parameters:
 			path: src/Form/TaskType.php
 
 		-
-			message: '#^Method App\\Form\\TaskType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/TaskType.php
-
-		-
-			message: '#^Method App\\Form\\TaskType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/TaskType.php
-
-		-
 			message: '#^Property App\\Form\\TaskType\:\:\$tokenStorage has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -7093,38 +6445,8 @@ parameters:
 			path: src/Form/TimeLogType.php
 
 		-
-			message: '#^Method App\\Form\\TimeLogType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/TimeLogType.php
-
-		-
-			message: '#^Method App\\Form\\TimeLogType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/TimeLogType.php
-
-		-
-			message: '#^Method App\\Form\\UserAdminType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/UserAdminType.php
-
-		-
 			message: '#^Class App\\Form\\UserType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Form/UserType.php
-
-		-
-			message: '#^Method App\\Form\\UserType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/UserType.php
-
-		-
-			message: '#^Method App\\Form\\UserType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Form/UserType.php
 
@@ -7133,18 +6455,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Form/UserType.php
-
-		-
-			message: '#^Method App\\Form\\UserWithBeneficiaryType\:\:buildForm\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/UserWithBeneficiaryType.php
-
-		-
-			message: '#^Method App\\Form\\UserWithBeneficiaryType\:\:configureOptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Form/UserWithBeneficiaryType.php
 
 		-
 			message: '#^Method App\\Helper\\Html2Pdf\:\:create\(\) has no return type specified\.$#'
@@ -7297,18 +6607,6 @@ parameters:
 			path: src/Monolog/MonologUserProcessor.php
 
 		-
-			message: '#^Method App\\Monolog\\MonologUserProcessor\:\:processRecord\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Monolog/MonologUserProcessor.php
-
-		-
-			message: '#^Method App\\Monolog\\MonologUserProcessor\:\:processRecord\(\) has parameter \$record with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Monolog/MonologUserProcessor.php
-
-		-
 			message: '#^Property App\\Monolog\\MonologUserProcessor\:\:\$tokenStorage has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -7377,6 +6675,18 @@ parameters:
 		-
 			message: '#^Class App\\Repository\\BeneficiaryRepository extends generic class Doctrine\\ORM\\EntityRepository but does not specify its types\: TEntityClass$#'
 			identifier: missingType.generics
+			count: 1
+			path: src/Repository/BeneficiaryRepository.php
+
+		-
+			message: '#^Method App\\Repository\\BeneficiaryRepository\:\:findActiveFromFirstname\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: src/Repository/BeneficiaryRepository.php
+
+		-
+			message: '#^Method App\\Repository\\BeneficiaryRepository\:\:findActiveFromFirstname\(\) has parameter \$firstname with no type specified\.$#'
+			identifier: missingType.parameter
 			count: 1
 			path: src/Repository/BeneficiaryRepository.php
 
@@ -8107,6 +7417,12 @@ parameters:
 			path: src/Security/KeycloakAuthenticator.php
 
 		-
+			message: '#^Method App\\Security\\KeycloakAuthenticator\:\:findOrCreateUser\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/Security/KeycloakAuthenticator.php
+
+		-
 			message: '#^Method App\\Security\\KeycloakAuthenticator\:\:getKeycloakClient\(\) should return KnpU\\OAuth2ClientBundle\\Client\\OAuth2Client but returns KnpU\\OAuth2ClientBundle\\Client\\OAuth2ClientInterface\.$#'
 			identifier: return.type
 			count: 1
@@ -8155,25 +7471,13 @@ parameters:
 			path: src/Security/KeycloakAuthenticator.php
 
 		-
-			message: '#^Method App\\Security\\KeycloakAuthenticator\:\:onAuthenticationSuccess\(\) has parameter \$providerKey with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Security/KeycloakAuthenticator.php
-
-		-
 			message: '#^Parameter \#1 \$amount of method App\\Entity\\Registration\:\:setAmount\(\) expects string, int given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Security/KeycloakAuthenticator.php
 
 		-
-			message: '#^Parameter \#1 \$keycloakUser of method App\\Security\\KeycloakAuthenticator\:\:updateBeneficiary\(\) expects Stevenmaguire\\OAuth2\\Client\\Provider\\KeycloakResourceOwner, League\\OAuth2\\Client\\Provider\\ResourceOwnerInterface given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Security/KeycloakAuthenticator.php
-
-		-
-			message: '#^Parameter \#1 \$keycloakUser of method App\\Security\\KeycloakAuthenticator\:\:updateCoMembership\(\) expects Stevenmaguire\\OAuth2\\Client\\Provider\\KeycloakResourceOwner, League\\OAuth2\\Client\\Provider\\ResourceOwnerInterface given\.$#'
+			message: '#^Parameter \#1 \$keycloakUser of method App\\Security\\KeycloakAuthenticator\:\:findOrCreateUser\(\) expects Stevenmaguire\\OAuth2\\Client\\Provider\\KeycloakResourceOwner, League\\OAuth2\\Client\\Provider\\ResourceOwnerInterface given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Security/KeycloakAuthenticator.php
@@ -9631,8 +8935,8 @@ parameters:
 			path: src/Validator/Constraints/BeneficiaryCanHost.php
 
 		-
-			message: '#^Method App\\Validator\\Constraints\\BeneficiaryCanHostValidator\:\:validate\(\) has no return type specified\.$#'
-			identifier: missingType.return
+			message: '#^Method App\\Validator\\Constraints\\BeneficiaryCanHostValidator\:\:validate\(\) has parameter \$value with no type specified\.$#'
+			identifier: missingType.parameter
 			count: 1
 			path: src/Validator/Constraints/BeneficiaryCanHostValidator.php
 
@@ -9655,6 +8959,12 @@ parameters:
 			path: src/Validator/Constraints/BeneficiaryCanHostValidator.php
 
 		-
+			message: '#^Method App\\Validator\\Constraints\\ImageExtensionValidator\:\:validate\(\) has parameter \$value with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Validator/Constraints/ImageExtensionValidator.php
+
+		-
 			message: '#^Property App\\Validator\\Constraints\\UniqueEmail\:\:\$message has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -9667,8 +8977,8 @@ parameters:
 			path: src/Validator/Constraints/UniqueEmailValidator.php
 
 		-
-			message: '#^Method App\\Validator\\Constraints\\UniqueEmailValidator\:\:validate\(\) has no return type specified\.$#'
-			identifier: missingType.return
+			message: '#^Method App\\Validator\\Constraints\\UniqueEmailValidator\:\:validate\(\) has parameter \$value with no type specified\.$#'
+			identifier: missingType.parameter
 			count: 1
 			path: src/Validator/Constraints/UniqueEmailValidator.php
 
@@ -10321,7 +9631,13 @@ parameters:
 			path: tests/Functional/Security/RememberMeTest.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotEmpty\(\) with array\{service_logo\: array\{uri_prefix\: string, upload_destination\: string, inject_on_load\: bool, delete_on_update\: bool, delete_on_remove\: bool, namer\: array\{service\: string, options\: array\}, directory_namer\: array\{service\: string, options\: string\}, db_driver\: string\}, event_img\: array\{uri_prefix\: string, upload_destination\: string, inject_on_load\: bool, delete_on_update\: bool, delete_on_remove\: bool, namer\: array\{service\: string, options\: array\}, directory_namer\: array\{service\: string, options\: string\}, db_driver\: string\}\} will always evaluate to true\.$#'
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface\:\:getUsername\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Functional/Security/UserSecurityTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotEmpty\(\) with array\{service_logo\: array\{uri_prefix\: string, upload_destination\: string, inject_on_load\: bool, delete_on_update\: bool, delete_on_remove\: bool, namer\: array\{service\: string, options\: array\}, directory_namer\: array\{service\: string, options\: string\}, erase_fields\: bool, \.\.\.\}, event_img\: array\{uri_prefix\: string, upload_destination\: string, inject_on_load\: bool, delete_on_update\: bool, delete_on_remove\: bool, namer\: array\{service\: string, options\: array\}, directory_namer\: array\{service\: string, options\: string\}, erase_fields\: bool, \.\.\.\}\} will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 1
 			path: tests/Integration/Config/PublicUploadStorageTest.php
@@ -10435,25 +9751,25 @@ parameters:
 			path: tests/Integration/Mail/MailQueueSenderTest.php
 
 		-
-			message: '#^Method Symfony\\Component\\Mailer\\MailerInterface@anonymous/tests/Integration/Mail/MailQueueSenderTest\.php\:166\:\:__construct\(\) has parameter \$sent with no value type specified in iterable type array\.$#'
+			message: '#^Method Symfony\\Component\\Mailer\\MailerInterface@anonymous/tests/Integration/Mail/MailQueueSenderTest\.php\:168\:\:__construct\(\) has parameter \$sent with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: tests/Integration/Mail/MailQueueSenderTest.php
 
 		-
-			message: '#^Property Symfony\\Component\\Mailer\\MailerInterface@anonymous/tests/Integration/Mail/MailQueueSenderTest\.php\:166\:\:\$onSend has no type specified\.$#'
+			message: '#^Property Symfony\\Component\\Mailer\\MailerInterface@anonymous/tests/Integration/Mail/MailQueueSenderTest\.php\:168\:\:\$onSend has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: tests/Integration/Mail/MailQueueSenderTest.php
 
 		-
-			message: '#^Property Symfony\\Component\\Mailer\\MailerInterface@anonymous/tests/Integration/Mail/MailQueueSenderTest\.php\:166\:\:\$sent has no type specified\.$#'
+			message: '#^Property Symfony\\Component\\Mailer\\MailerInterface@anonymous/tests/Integration/Mail/MailQueueSenderTest\.php\:168\:\:\$sent has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: tests/Integration/Mail/MailQueueSenderTest.php
 
 		-
-			message: '#^Property Symfony\\Component\\Mailer\\MailerInterface@anonymous/tests/Integration/Mail/MailQueueSenderTest\.php\:166\:\:\$sent is never read, only written\.$#'
+			message: '#^Property Symfony\\Component\\Mailer\\MailerInterface@anonymous/tests/Integration/Mail/MailQueueSenderTest\.php\:168\:\:\$sent is never read, only written\.$#'
 			identifier: property.onlyWritten
 			count: 1
 			path: tests/Integration/Mail/MailQueueSenderTest.php
@@ -10967,6 +10283,12 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: tests/Unit/Twig/WeekCycleExtensionTest.php
+
+		-
+			message: '#^Class App\\Tests\\Unit\\Validator\\CycleBoundaryValidatorTest extends generic class Symfony\\Component\\Validator\\Test\\ConstraintValidatorTestCase but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/Unit/Validator/CycleBoundaryValidatorTest.php
 
 		-
 			message: '#^Method App\\Tests\\Unit\\Validator\\CycleBoundaryValidatorTest\:\:invalidDatesProvider\(\) return type has no value type specified in iterable type array\.$#'

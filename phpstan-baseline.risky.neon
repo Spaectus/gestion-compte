@@ -31,12 +31,6 @@ parameters:
 			path: src/Controller/CommissionController.php
 
 		-
-			message: '#^Call to an undefined method Twig\\Extension\\ExtensionInterface\:\:date_fr_long\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: src/Controller/DefaultController.php
-
-		-
 			message: '#^Binary operation "\*" between string and 60 results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -131,12 +125,6 @@ parameters:
 			identifier: class.notFound
 			count: 1
 			path: src/Entity/Shift.php
-
-		-
-			message: '#^PHPDoc tag @param for parameter \$client with type FOS\\OAuthServerBundle\\Model\\ClientInterface is not subtype of native type App\\Entity\\Client\.$#'
-			identifier: parameter.phpDocType
-			count: 1
-			path: src/Entity/User.php
 
 		-
 			message: '#^PHPDoc tag @param for parameter \$event with type App\\Event\\PeriodPositionFreedEvent is incompatible with native type Symfony\\Component\\HttpKernel\\Event\\RequestEvent\.$#'
