@@ -2,6 +2,7 @@
 
 namespace App\Tests\Functional\Controller;
 
+use App\Entity\Shift;
 use App\Tests\Functional\FunctionalTestCase;
 use App\Tests\Support\Builder\BeneficiaryBuilder;
 use App\Tests\Support\Builder\MembershipBuilder;
@@ -139,6 +140,27 @@ class BookingControllerTest extends FunctionalTestCase
         $client->request('GET', sprintf('/booking/bucket/%d/show/for/%d/cycle/0', $shift->getId(), $member->getId()));
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
+    }
+
+    public function testTheBucketOfAShiftThatTheBeneficiaryCannotBookIsShownWithoutError(): void
+    {
+        $client = static::createClient();
+        $member = static::aMembership()->getMainBeneficiary();
+        $shift = static::aBookableShift();
+        // Plus aucune place libre : l'autre créneau du groupe est pris à son tour.
+        $other = static::aMembership()->getMainBeneficiary();
+        $free = static::entityManager()->getRepository(Shift::class)->findOneBy(['shifter' => null, 'start' => $shift->getStart()]);
+        $free->setBooker($other->getUser());
+        $free->setShifter($other);
+        $free->setBookedTime(new \DateTime());
+        static::entityManager()->flush();
+        static::entityManager()->clear();
+        static::logIn($client, $member->getUser());
+
+        $client->request('GET', sprintf('/booking/bucket/%d/show/for/%d/cycle/0', $shift->getId(), $member->getId()));
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertStringNotContainsString('Réserver ce créneau', $client->getResponse()->getContent());
     }
 
     /**

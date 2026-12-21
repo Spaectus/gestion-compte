@@ -1,8 +1,8 @@
-{% set firstBookableShift = beneficiary ?? shift_service.firstBookable(bucket, beneficiary) %}
+{# Le créneau réservable n'est calculé qu'une fois : la modale le reçoit en paramètre. #}
+{% set firstBookableShift = shift_service.firstBookable(bucket, beneficiary) %}
 
 {% if firstBookableShift %}
-    {% include "booking/_partial/modal.html.twig" with { beneficiary: beneficiary, user: app.user, bucket: bucket, cycle: cycle } %}
+    {% include "booking/_partial/modal.html.twig" with { beneficiary: beneficiary, user: app.user, bucket: bucket, cycle: cycle, firstBookable: firstBookableShift } %}
 {% else %}
     {% include "booking/_partial/bucket_modal.html.twig" with { shifts: bucket.getSortedShifts(), display_names: display_names } %}
 {% endif %}
-

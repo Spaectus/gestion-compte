@@ -2,7 +2,7 @@
 {% set bookableShifts = shift_service.bookableShifts(bucket, beneficiary) %}
 {% set nbBookableShifts = bookableShifts | length %}
 {% set nbBookedShifts = nbShifts - nbBookableShifts %}
-{% set firstBookable = shift_service.firstBookable(bucket, beneficiary) %}
+{% set firstBookable = firstBookable ?? shift_service.firstBookable(bucket, beneficiary) %}
 
 
 <h5>Réserver ce créneau / <span class="{{ firstBookable.job.color }}-text">{{ firstBookable.job.name }}</span></h5>

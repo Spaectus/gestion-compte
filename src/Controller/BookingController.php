@@ -191,6 +191,7 @@ class BookingController extends AbstractController
             'bucket' => $bucket,
             'beneficiary' => $beneficiary,
             'cycle' => $cycle,
+            'display_names' => true,
         ]);
     }
 
