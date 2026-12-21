@@ -14,6 +14,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\User\InMemoryUser;
 
 /**
  * @internal
@@ -106,7 +107,7 @@ class PeriodPositionFreeLogServiceTest extends TestCase
     {
         $this->enterRequest('period_position_free');
         $user = new User();
-        $this->tokenStorage->setToken(new UsernamePasswordToken($user, null, 'main', ['ROLE_USER']));
+        $this->tokenStorage->setToken(new UsernamePasswordToken($user, 'main', ['ROLE_USER']));
 
         $log = $this->service->initPeriodPositionFreeLog($this->aPosition(), new Beneficiary());
 
@@ -123,7 +124,7 @@ class PeriodPositionFreeLogServiceTest extends TestCase
     public function testInitPeriodPositionFreeLogForAnonymousTokenHasNoAuthor(): void
     {
         $this->enterRequest('period_position_free');
-        $this->tokenStorage->setToken(new UsernamePasswordToken('anon.', null, 'main'));
+        $this->tokenStorage->setToken(new UsernamePasswordToken(new InMemoryUser('anon', null), 'main'));
 
         $this->assertNull($this->service->initPeriodPositionFreeLog($this->aPosition(), new Beneficiary())->getCreatedBy());
     }

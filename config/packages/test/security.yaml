@@ -1,5 +1,5 @@
 security:
-  encoders:
+  password_hashers:
     # bcrypt at its lowest cost in tests: at the default cost (13) hashing one
     # password takes about half a second, paid for every user a fixture or a
     # test persists. The hashes stay real bcrypt hashes, checked the same way.

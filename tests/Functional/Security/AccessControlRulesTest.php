@@ -32,7 +32,7 @@ class AccessControlRulesTest extends FunctionalTestCase
      */
     public function testTheTerminalRuleComesLast(): void
     {
-        $this->assertSame(['IS_AUTHENTICATED_ANONYMOUSLY'], $this->rolesRequiredFor('/login'));
+        $this->assertSame(['PUBLIC_ACCESS'], $this->rolesRequiredFor('/login'));
         $this->assertSame(['ROLE_ADMIN_PANEL'], $this->rolesRequiredFor('/admin/'));
     }
 

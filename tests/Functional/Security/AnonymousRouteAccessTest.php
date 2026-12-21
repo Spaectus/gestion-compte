@@ -106,7 +106,7 @@ class AnonymousRouteAccessTest extends FunctionalTestCase
             [$attributes] = $accessMap->getPatterns($request);
 
             // No matching rule means no restriction at all.
-            if (null === $attributes || in_array('IS_AUTHENTICATED_ANONYMOUSLY', $attributes, true)) {
+            if (null === $attributes || in_array('PUBLIC_ACCESS', $attributes, true)) {
                 $public[] = $name;
             }
         }

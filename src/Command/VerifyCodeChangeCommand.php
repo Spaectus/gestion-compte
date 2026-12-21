@@ -88,7 +88,7 @@ class VerifyCodeChangeCommand extends Command
             $last =  $qb->setMaxResults(1)->getQuery()->getSingleResult();
             $output->writeln('<fg=cyan;>last register is </><fg=yellow;>' . $last->getRegistrar() . '</>');
             if ($last->getCreatedAt() > $last_run_date) {
-                $token = new UsernamePasswordToken($last->getRegistrar(), $last->getRegistrar()->getPassword(), 'main', $last->getRegistrar()->getRoles());
+                $token = new UsernamePasswordToken($last->getRegistrar(), 'main', $last->getRegistrar()->getRoles());
                 $this->token_storage->setToken($token);
                 $one_old_code_is_still_visible = false;
                 foreach ($codes as $code) {

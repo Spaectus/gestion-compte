@@ -1,5 +1,5 @@
 security:
-  encoders:
+  password_hashers:
     FOS\UserBundle\Model\UserInterface: bcrypt
   role_hierarchy:
     ROLE_ADMIN_PANEL: ROLE_USER
@@ -63,36 +63,36 @@ security:
         path: /
       anonymous: true
   access_control:
-    - { path: ^/oauth/v2/token, roles: [ IS_AUTHENTICATED_FULLY, IS_AUTHENTICATED_ANONYMOUSLY ] }
-    - { path: ^/oauth/v2/auth, roles: [ IS_AUTHENTICATED_FULLY, IS_AUTHENTICATED_ANONYMOUSLY ] }
-    - { path: ^/login$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/register, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/resetting, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/admin/, role: ROLE_ADMIN_PANEL }
-    - { path: ^/api/oauth/, role: ROLE_OAUTH_LOGIN }
-    - { path: ^/api, role: IS_AUTHENTICATED_FULLY }
+    - { path: ^/oauth/v2/token, roles: PUBLIC_ACCESS }
+    - { path: ^/oauth/v2/auth, roles: PUBLIC_ACCESS }
+    - { path: ^/login$, roles: PUBLIC_ACCESS }
+    - { path: ^/register, roles: PUBLIC_ACCESS }
+    - { path: ^/resetting, roles: PUBLIC_ACCESS }
+    - { path: ^/admin/, roles: ROLE_ADMIN_PANEL }
+    - { path: ^/api/oauth/, roles: ROLE_OAUTH_LOGIN }
+    - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
     # --- Public routes (anonymous access required by design) ---
-    - { path: ^/$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/about$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/helloassoNotify$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/oauth/(login|logout|callback)$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/sw/in/, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/card_reader, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/cardReader$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/codes/close_all$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/member/new$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/member/add_beneficiary$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/member/find_me$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/member/[^/]+/set_email$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/user/install_admin$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/beneficiary/find_member_number$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/beneficiary/[^/]+/confirm$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/booking/bucket/[^/]+/show$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/booking/day/, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/widget/$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/openinghours/widget$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/events/widget$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/shift/widget$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/closingexceptions/widget$, role: IS_AUTHENTICATED_ANONYMOUSLY }
+    - { path: ^/$, roles: PUBLIC_ACCESS }
+    - { path: ^/about$, roles: PUBLIC_ACCESS }
+    - { path: ^/helloassoNotify$, roles: PUBLIC_ACCESS }
+    - { path: ^/oauth/(login|logout|callback)$, roles: PUBLIC_ACCESS }
+    - { path: ^/sw/in/, roles: PUBLIC_ACCESS }
+    - { path: ^/card_reader, roles: PUBLIC_ACCESS }
+    - { path: ^/cardReader$, roles: PUBLIC_ACCESS }
+    - { path: ^/codes/close_all$, roles: PUBLIC_ACCESS }
+    - { path: ^/member/new$, roles: PUBLIC_ACCESS }
+    - { path: ^/member/add_beneficiary$, roles: PUBLIC_ACCESS }
+    - { path: ^/member/find_me$, roles: PUBLIC_ACCESS }
+    - { path: ^/member/[^/]+/set_email$, roles: PUBLIC_ACCESS }
+    - { path: ^/user/install_admin$, roles: PUBLIC_ACCESS }
+    - { path: ^/beneficiary/find_member_number$, roles: PUBLIC_ACCESS }
+    - { path: ^/beneficiary/[^/]+/confirm$, roles: PUBLIC_ACCESS }
+    - { path: ^/booking/bucket/[^/]+/show$, roles: PUBLIC_ACCESS }
+    - { path: ^/booking/day/, roles: PUBLIC_ACCESS }
+    - { path: ^/widget/$, roles: PUBLIC_ACCESS }
+    - { path: ^/openinghours/widget$, roles: PUBLIC_ACCESS }
+    - { path: ^/events/widget$, roles: PUBLIC_ACCESS }
+    - { path: ^/shift/widget$, roles: PUBLIC_ACCESS }
+    - { path: ^/closingexceptions/widget$, roles: PUBLIC_ACCESS }
     # --- Default-deny terminal rule (SEC.1-1 / C-SEC-2) ---
-    - { path: ^/, role: IS_AUTHENTICATED_REMEMBERED }
+    - { path: ^/, roles: IS_AUTHENTICATED_REMEMBERED }

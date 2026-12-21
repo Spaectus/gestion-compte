@@ -7,7 +7,7 @@ use App\Service\EventService;
 use App\Twig\Extension\EventExtension;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
-use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authentication\Token\AbstractToken;
 
 /**
  * @internal
@@ -20,7 +20,7 @@ class EventExtensionTest extends TestCase
      */
     public function testNoUserHasReceivedNoProxy(): void
     {
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createMock(AbstractToken::class);
         $token->method('getUser')->willReturn(null);
         $tokenStorage = new TokenStorage();
         $tokenStorage->setToken($token);

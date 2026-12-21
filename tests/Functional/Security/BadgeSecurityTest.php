@@ -616,7 +616,7 @@ class BadgeSecurityTest extends FunctionalTestCase
     {
         $token = $client->getRequest()->getSession()->get('_security_main');
 
-        return null === $token ? null : unserialize($token)->getUsername();
+        return null === $token ? null : unserialize($token)->getUserIdentifier();
     }
 
     private function assertLoginRequired(KernelBrowser $client): void

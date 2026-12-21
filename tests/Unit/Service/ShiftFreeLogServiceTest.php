@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\User\InMemoryUser;
 
 /**
  * @internal
@@ -92,7 +93,7 @@ class ShiftFreeLogServiceTest extends TestCase
     {
         $this->enterRequest('shift_free');
         $user = new User();
-        $this->tokenStorage->setToken(new UsernamePasswordToken($user, null, 'main', ['ROLE_USER']));
+        $this->tokenStorage->setToken(new UsernamePasswordToken($user, 'main', ['ROLE_USER']));
 
         $log = $this->service->initShiftFreeLog($this->aShift(), new Beneficiary());
 
@@ -109,8 +110,8 @@ class ShiftFreeLogServiceTest extends TestCase
     public function testInitShiftFreeLogForAnonymousTokenHasNoAuthor(): void
     {
         $this->enterRequest('shift_free');
-        // an anonymous token's "user" is the string "anon.", not an object
-        $this->tokenStorage->setToken(new UsernamePasswordToken('anon.', null, 'main'));
+        // the user of this token is not an App\Entity\User (what an anonymous visitor had before Symfony 5.4: a string)
+        $this->tokenStorage->setToken(new UsernamePasswordToken(new InMemoryUser('anon', null), 'main'));
 
         $this->assertNull($this->service->initShiftFreeLog($this->aShift(), new Beneficiary())->getCreatedBy());
     }

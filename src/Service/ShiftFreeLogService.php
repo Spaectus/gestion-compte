@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entity\User;
 use App\Entity\Beneficiary;
 use App\Entity\Shift;
 use App\Entity\ShiftFreeLog;
@@ -40,7 +41,7 @@ class ShiftFreeLogService
         if ($reason) {
             $log->setReason($reason);
         }
-        if (is_object($current_user)) {
+        if ($current_user instanceof User) {
             $log->setCreatedBy($current_user);
         }
         $log->setRequestRoute($request ? $request->get('_route') : null);

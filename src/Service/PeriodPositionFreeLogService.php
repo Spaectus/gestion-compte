@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entity\User;
 use App\Entity\Beneficiary;
 use App\Entity\PeriodPosition;
 use App\Entity\PeriodPositionFreeLog;
@@ -39,7 +40,7 @@ class PeriodPositionFreeLogService
         if ($bookedTime) {
             $log->setBookedTime($bookedTime);
         }
-        if (is_object($current_user)) {
+        if ($current_user instanceof User) {
             $log->setCreatedBy($current_user);
         }
         $log->setRequestRoute($request ? $request->get('_route') : null);
