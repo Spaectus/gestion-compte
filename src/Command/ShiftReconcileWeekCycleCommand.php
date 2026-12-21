@@ -185,7 +185,6 @@ class ShiftReconcileWeekCycleCommand extends Command
             } else {
                 // the usual deletion: e-mail to the fixed shifter, time log cleanup
                 // (the listeners subscribe to the event name, the second argument of the Symfony 4.4 dispatcher)
-                // @phpstan-ignore-next-line
                 $this->event_dispatcher->dispatch(new ShiftDeletedEvent($shift, $shift->getShifter()), ShiftDeletedEvent::NAME);
             }
             $this->em->remove($shift);

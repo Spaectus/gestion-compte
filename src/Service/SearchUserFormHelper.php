@@ -413,7 +413,7 @@ class SearchUserFormHelper
 
     /**
      * @param EntityManagerInterface $doctrineManager
-     * @param null|mixed    $type
+     * @param null|mixed             $type
      *
      * @return QueryBuilder
      */
