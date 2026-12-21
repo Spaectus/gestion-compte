@@ -72,7 +72,7 @@ L'application passe à Symfony 7.4 et **exige désormais PHP 8.3 ou plus récent
 - `sensio/framework-extra-bundle` et `doctrine/annotations` sont retirés (attributs PHP natifs : `#[IsGranted]`, mapping `#[ORM\…]`), ainsi que `incenteev/composer-parameter-handler` (inutilisé).
 - Les routes de FOSUserBundle sont déclarées dans `config/routes/fos_user.yaml` (mêmes noms, mêmes adresses).
 - Les paramètres de requête sont lus explicitement (`query` pour les liens, `request` pour les formulaires), `Request::get()` étant déprécié.
-- `spipu/html2pdf` reste en 5.3.x : la 5.4 (qui corrige un avis de sécurité, exige PHP 8.3) dépend de `tecnickcom/tcpdf` ^6.11, que Composer bloque tant que l'avis de sécurité de TCPDF (corrigé seulement en 7.0, incompatible avec html2pdf) n'est pas explicitement ignoré.
+- `spipu/html2pdf` (et `tecnickcom/tcpdf`) sont retirés : la classe `App\Helper\Html2Pdf` n'était appelée nulle part, et les deux paquets avaient des avis de sécurité ouverts.
 
 ### Décembre 2026 : nouveau serveur OAuth2 (Symfony 6.4)
 
