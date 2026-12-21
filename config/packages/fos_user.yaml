@@ -4,8 +4,6 @@ fos_user:
   user_class: App\Entity\User
   service:
     mailer: App\Service\MailerService
-  group:
-    group_class: App\Entity\Formation
   from_email:
     address: '%transactional_mailer_user%'
     sender_name: '%transactional_mailer_user_name%'

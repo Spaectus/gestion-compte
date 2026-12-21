@@ -232,7 +232,7 @@ services:
       $swipeCardLogging: '%swipe_card_logging%'
       $entity_manager: "@doctrine.orm.entity_manager"
       $router: "@router"
-      $templating: "@twig"
+      $twig: "@twig"
       $helloAssoClientId: '%helloasso_client_id%'
       $helloAssoClientSecret: '%helloasso_client_secret%'
       $helloAssoApiAuthUrl: '%helloasso_api_auth_url%'
@@ -372,8 +372,8 @@ services:
     arguments:
       $entityManager: "@doctrine.orm.entity_manager"
     tags:
-      - { name: kernel.event_listener, event: fos_oauth_server.pre_authorization_process, method: onPreAuthorizationProcess }
-      - { name: kernel.event_listener, event: fos_oauth_server.post_authorization_process, method: onPostAuthorizationProcess }
+      - { name: kernel.event_listener, event: FOS\OAuthServerBundle\Event\PreAuthorizationEvent, method: onPreAuthorizationProcess }
+      - { name: kernel.event_listener, event: FOS\OAuthServerBundle\Event\PostAuthorizationEvent, method: onPostAuthorizationProcess }
   helloasso_event_listener:
     class: App\EventListener\HelloassoEventListener
     arguments:
@@ -576,7 +576,7 @@ services:
       $sendableEmails: '%emails.sendable%'
       $entity_manager: "@doctrine.orm.entity_manager"
       $router: "@router"
-      $templating: "@templating"
+      $twig: "@twig"
   membership_service:
     class: App\Service\MembershipService
     public: true

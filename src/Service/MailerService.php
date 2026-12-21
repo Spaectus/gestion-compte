@@ -8,6 +8,7 @@ use FOS\UserBundle\Model\UserInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mailer\MailerInterface;
+use Twig\Environment;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\Router;
 use App\Entity\DynamicContent;
@@ -21,7 +22,7 @@ class MailerService implements FOSMailerInterface
     private $entity_manager;
     private $mailer;
     private $router;
-    private $templating;
+    private $twig;
 
     public function __construct(
         MailerInterface $mailer,
@@ -31,7 +32,7 @@ class MailerService implements FOSMailerInterface
         array $sendableEmails,
         EntityManager $entity_manager,
         Router $router,
-        $templating
+        Environment $twig
     ) {
         $this->mailer = $mailer;
         $this->baseDomain = $baseDomain;
@@ -40,7 +41,7 @@ class MailerService implements FOSMailerInterface
         $this->sendableEmails = $sendableEmails;
         $this->entity_manager = $entity_manager;
         $this->router = $router;
-        $this->templating = $templating;
+        $this->twig = $twig;
     }
 
     /**
@@ -139,6 +140,6 @@ class MailerService implements FOSMailerInterface
      */
     protected function renderView($view, array $parameters = [])
     {
-        return $this->templating->render($view, $parameters);
+        return $this->twig->render($view, $parameters);
     }
 }

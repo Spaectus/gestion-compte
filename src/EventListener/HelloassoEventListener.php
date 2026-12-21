@@ -85,10 +85,6 @@ class HelloassoEventListener
      */
     protected function renderView($view, array $parameters = [])
     {
-        if ($this->container->has('templating')) {
-            return $this->container->get('templating')->render($view, $parameters);
-        }
-
         if (!$this->container->has('twig')) {
             throw new \LogicException('You can not use the "renderView" method if the Templating Component or the Twig Bundle are not available.');
         }
