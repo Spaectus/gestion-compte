@@ -34,6 +34,29 @@ services:
     depends_on:
       - database
       - mailcatcher
+    develop:
+      watch:
+        # Le code est monté en volume : seuls les changements de dépendances
+        # ou d'image demandent de reconstruire (`docker compose watch`).
+        - action: rebuild
+          path: .docker/Dockerfile
+        - action: rebuild
+          path: composer.lock
+
+  # Reconstruit les assets (Webpack Encore) à chaque modification de assets/.
+  # Optionnel : `make watch` ou `docker compose --profile watch up assets`.
+  assets:
+    container_name: assets
+    image: node:22-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee
+    profiles: ["watch"]
+    working_dir: /var/www/app
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      npm_config_cache: /tmp/.npm
+      CYPRESS_INSTALL_BINARY: "0"
+    command: sh -c "npm ci --no-audit --no-fund && npm run watch"
+    volumes:
+      - .:/var/www/app
 
   mailcatcher:
     container_name: mailcatcher

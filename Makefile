@@ -53,7 +53,7 @@ endif
 .PHONY: help check-docker check-hosts setup-test \
         test test-unit test-integration test-func test-coverage diff-coverage lint \
         test-e2e test-e2e-main test-e2e-shift test-e2e-membership test-e2e-oidc \
-        npm-install encore-build encore-stubs \
+        npm-install encore-build encore-stubs watch \
         db-reset db-migrate db-fixtures db-fixtures-load \
         db-export-anon db-verify-anon test-anon \
         env-ci env-ci-oidc serve \
@@ -136,6 +136,9 @@ npm-install: ## Installe les paquets NPM
 
 encore-build: ## Build les assets front-end (production)
 	./node_modules/.bin/encore production --progress
+
+watch: compose.yaml ## Reconstruit les assets front-end à chaque modification (dev)
+	$(COMPOSE) --profile watch up assets
 
 encore-stubs: ## Crée des stubs Webpack Encore (évite les 500 en test)
 	@mkdir -p public/build
