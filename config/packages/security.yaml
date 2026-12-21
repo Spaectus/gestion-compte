@@ -15,6 +15,12 @@ security:
     fos_userbundle:
       id: fos_user.user_provider.username_email
   firewalls:
+    # The debug toolbar and the profiler (dev only: these routes do not exist
+    # elsewhere) must not be sent to the login form, or the toolbar loads the
+    # login page into itself.
+    dev:
+      pattern:    ^/_(profiler|wdt)/
+      security:   false
     # The specific firewalls come before main (^/), which would catch their
     # requests (I-SEC-14): the OAuth clients read /api with a bearer token
     # only, never with the session cookie.
