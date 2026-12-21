@@ -73,23 +73,6 @@
             "migrations/.gitignore"
         ]
     },
-    "friendsofsymfony/oauth-server-bundle": {
-        "version": "1.6",
-        "recipe": {
-            "repo": "github.com/symfony/recipes-contrib",
-            "branch": "main",
-            "version": "1.6",
-            "ref": "7300db1277b1ba025cdc2791171d9bf3e7adcc42"
-        },
-        "files": [
-            "config/packages/fos_oauth_server.yaml",
-            "config/routes/fos_oauth_server.yaml",
-            "src/Entity/AccessToken.php",
-            "src/Entity/AuthCode.php",
-            "src/Entity/Client.php",
-            "src/Entity/RefreshToken.php"
-        ]
-    },
     "friendsofsymfony/user-bundle": {
         "version": "v2.2.4"
     },
@@ -105,6 +88,19 @@
             "config/packages/knpu_oauth2_client.yaml"
         ]
     },
+    "league/oauth2-server-bundle": {
+        "version": "1.2",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "1.2",
+            "ref": "374de24b3639ca6802e0b4f000fe2a56428f95a3"
+        },
+        "files": [
+            "config/packages/league_oauth2_server.yaml",
+            "config/routes/league_oauth2_server.yaml"
+        ]
+    },
     "liip/imagine-bundle": {
         "version": "2.12",
         "recipe": {
@@ -116,6 +112,18 @@
         "files": [
             "config/packages/liip_imagine.yaml",
             "config/routes/liip_imagine.yaml"
+        ]
+    },
+    "nyholm/psr7": {
+        "version": "1.8",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "1.0",
+            "ref": "4a8c0345442dcca1d8a2c65633dcf0285dd5a5a2"
+        },
+        "files": [
+            "config/packages/nyholm_psr7.yaml"
         ]
     },
     "php-cs-fixer/shim": {
