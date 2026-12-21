@@ -1,7 +1,9 @@
 {% trans_default_domain 'FOSUserBundle' %}
 
 <h5 class="center-align">
-    <img src="{{ gravatar(app.user.beneficiary.email,60) }}" alt="{{ app.user.beneficiary.firstname | lower | capitalize }}" class="circle responsive-img"><br>
+    {% if app.user.beneficiary %}
+        <img src="{{ gravatar(app.user.beneficiary.email,60) }}" alt="{{ app.user.beneficiary.firstname | lower | capitalize }}" class="circle responsive-img"><br>
+    {% endif %}
     {{ app.user }}
 </h5>
 
