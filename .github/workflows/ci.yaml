@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        php-versions: ['7.4']
+        php-versions: ['8.2']
     steps:
       - name: Remove residual containers (act only)
         if: ${{ env.ACT }}
@@ -40,7 +40,7 @@ jobs:
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
         with:
           php-version: ${{ matrix.php-versions }}
-          tools: composer:2.2
+          tools: composer:v2
           extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, dom, filter, gd, json
 
       - name: Setup Node.js
@@ -79,8 +79,8 @@ jobs:
   # ================================================================
   # 2. Unit tests (no DB)
   #
-  # PHPUnit runs on 7.4 (README requirement, dev Docker image) and on
-  # 8.1 (production image); both are blocking.
+  # PHPUnit runs on PHP 8.2 (README requirement, dev and production Docker
+  # images); blocking.
   # ================================================================
   fast-tests:
     needs: setup
@@ -88,7 +88,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-versions: ['7.4', '8.1']
+        php-versions: ['8.2']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -102,7 +102,7 @@ jobs:
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
         with:
           php-version: ${{ matrix.php-versions }}
-          tools: composer:2.2
+          tools: composer:v2
           coverage: none
           extensions: mbstring, xml, ctype, iconv, intl, dom, filter, gd, json
 
@@ -135,8 +135,8 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
         with:
-          php-version: '7.4'
-          tools: composer:2.2
+          php-version: '8.2'
+          tools: composer:v2
           extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, dom, filter, gd, json
 
       - name: Set up environment
@@ -148,7 +148,7 @@ jobs:
   # ================================================================
   # 4. Integration + functional tests (with DB)
   #
-  # Same PHP matrix as fast-tests. The 8.1 leg also measures coverage
+  # Same PHP matrix as fast-tests. The leg also measures coverage
   # (every suite, unit included) and publishes it; no threshold yet.
   # ================================================================
   symfony-tests:
@@ -157,9 +157,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-versions: ['7.4', '8.1']
+        php-versions: ['8.2']
         include:
-          - php-versions: '8.1'
+          - php-versions: '8.2'
             coverage: true
     services:
       mariadb:
@@ -197,7 +197,7 @@ jobs:
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
         with:
           php-version: ${{ matrix.php-versions }}
-          tools: composer:2.2
+          tools: composer:v2
           coverage: ${{ matrix.coverage && 'pcov' || 'none' }}
           extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, dom, filter, gd, json
 
@@ -304,7 +304,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
         with:
-          php-version: '8.1'
+          php-version: '8.2'
           tools: composer:v2
           coverage: none
 
@@ -424,8 +424,8 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
         with:
-          php-version: '7.4'
-          tools: composer:2.2, symfony-cli
+          php-version: '8.2'
+          tools: composer:v2, symfony-cli
           extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, dom, filter, gd, json
 
       - name: Setup Node.js
@@ -515,8 +515,8 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
         with:
-          php-version: '7.4'
-          tools: composer:2.2, symfony-cli
+          php-version: '8.2'
+          tools: composer:v2, symfony-cli
           extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, dom, filter, gd, json
 
       - name: Setup Node.js
