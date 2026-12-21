@@ -67,7 +67,7 @@ class RegistrationsController extends AbstractController
 
 
         $em = $this->entityManager;
-        if (!($currentPage = $request->get('page'))) {
+        if (!($currentPage = $request->query->get('page'))) {
             $currentPage = 1;
         }
         $limit = 25;

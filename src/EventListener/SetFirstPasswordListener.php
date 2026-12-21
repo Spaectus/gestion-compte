@@ -69,7 +69,7 @@ class SetFirstPasswordListener
             $currentUser = $token->getUser();
             if ($currentUser instanceof User) {
                 if ($currentUser->hasRole(self::ROLE_PASSWORD_TO_SET)) {
-                    $route = $event->getRequest()->get('_route');
+                    $route = $event->getRequest()->attributes->get('_route');
                     if ($route && $route != 'user_change_password') {
                         $changePassword = $this->router->generate('user_change_password');
                         $event->setResponse(new RedirectResponse($changePassword));

@@ -162,7 +162,7 @@ class AmbassadorController extends AbstractController
     #[Route(path: '/shifttimelog', name: 'ambassador_shifttimelog_list', methods: ['GET', 'POST'])]
     public function memberShiftTimeLogAction(Request $request, SearchUserFormHelper $formHelper)
     {
-        $action = $request->request->get('form')['csv'] ?? null;
+        $action = $request->request->all('form')['csv'] ?? null;
 
         $defaults = [
             'withdrawn' => 1,

@@ -105,8 +105,8 @@ class SwipeCardController extends AbstractController
         $current_user = $this->getUser();
 
         $referer = $request->headers->get('referer');
-        $code = $request->get('code');
-        $beneficiaryId = $request->get('beneficiary');
+        $code = $request->request->get('code');
+        $beneficiaryId = $request->request->get('beneficiary');
 
         // get beneficiary
         /** @var null|Beneficiary $beneficiary */
@@ -188,9 +188,9 @@ class SwipeCardController extends AbstractController
         $current_user = $this->getUser();
 
         $referer = $request->headers->get('referer');
-        $code = $request->get('code');
+        $code = $request->request->get('code');
         $code = $this->swipeCardHelper->vigenereDecode($code);
-        $beneficiaryId = $request->get('beneficiary');
+        $beneficiaryId = $request->request->get('beneficiary');
 
         // get beneficiary
         /** @var null|Beneficiary $beneficiary */
@@ -243,9 +243,9 @@ class SwipeCardController extends AbstractController
         $current_user = $this->getUser();
 
         $referer = $request->headers->get('referer');
-        $code = $request->get('code');
+        $code = $request->request->get('code');
         $code = $this->swipeCardHelper->vigenereDecode($code);
-        $beneficiaryId = $request->get('beneficiary');
+        $beneficiaryId = $request->request->get('beneficiary');
 
         // get beneficiary
         /** @var null|Beneficiary $beneficiary */
@@ -288,7 +288,7 @@ class SwipeCardController extends AbstractController
         $em = $this->entityManager;
 
         $referer = $request->headers->get('referer');
-        $code = $request->get('code');
+        $code = $request->request->get('code');
         $code = $this->swipeCardHelper->vigenereDecode($code);
 
         $card = $em->getRepository(SwipeCard::class)->findOneBy(['code' => $code]);

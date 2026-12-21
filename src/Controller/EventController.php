@@ -44,16 +44,16 @@ class EventController extends AbstractController
         $eventKind = null;
         $eventDateMax = null;
 
-        $filter_title = $request->query->has('title') ? ($request->get('title') == 1) : false;
-        $filter_links = $request->query->has('links') ? ($request->get('links') == 1) : false;
-        $filter_date_max = $request->query->has('date_max') ? ($request->get('date_max') ? new \DateTime($request->get('date_max')) : null) : null;
+        $filter_title = $request->query->has('title') ? ($request->query->get('title') == 1) : false;
+        $filter_links = $request->query->has('links') ? ($request->query->get('links') == 1) : false;
+        $filter_date_max = $request->query->has('date_max') ? ($request->query->get('date_max') ? new \DateTime($request->query->get('date_max')) : null) : null;
         if ($filter_date_max) {
             $eventDateMax = clone $filter_date_max;
             $eventDateMax->modify('+1 day');  // also return events happening on max date
         }
-        $filter_limit = $request->query->has('limit') ? ($request->get('limit') ? $request->get('limit') : null) : null;
+        $filter_limit = $request->query->getInt('limit') ?: null;
 
-        $filter_event_kind_id = $request->get('event_kind_id');
+        $filter_event_kind_id = $request->query->get('event_kind_id');
         if ($filter_event_kind_id) {
             $eventKind = $em->getRepository(EventKind::class)->find($filter_event_kind_id);
         }
@@ -204,9 +204,9 @@ class EventController extends AbstractController
         }
 
         // proxy with a given beneficiary
-        if ($request->get('beneficiary') > 0) {
+        if ($request->query->get('beneficiary') > 0) {
             $em = $this->entityManager;
-            $beneficiary = $em->getRepository(Beneficiary::class)->find($request->get('beneficiary'));
+            $beneficiary = $em->getRepository(Beneficiary::class)->find($request->query->get('beneficiary'));
             if ($beneficiary) {
                 // check if member hasn't already given a proxy
                 $member_giver_proxies = $em->getRepository(Proxy::class)->findBy(

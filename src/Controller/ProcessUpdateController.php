@@ -76,7 +76,7 @@ class ProcessUpdateController extends AbstractController
     public function countUnreadAction(Request $request)
     {
         if ($request->isXMLHttpRequest()) {
-            $date = trim($request->get('date'));
+            $date = trim($request->request->get('date'));
             $date = \DateTime::createFromFormat(\DateTimeInterface::W3C, $date);
             $em = $this->entityManager;
             $nbOfNew = $em->getRepository(ProcessUpdate::class)->countFrom($date);

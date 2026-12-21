@@ -66,7 +66,7 @@ class CardReaderController extends AbstractController
     {
         $em = $this->entityManager;
 
-        $code = $request->get('swipe_code');
+        $code = $request->request->get('swipe_code');
 
         // verify code
         if (!$code) {

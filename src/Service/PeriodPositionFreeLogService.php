@@ -43,7 +43,7 @@ class PeriodPositionFreeLogService
         if ($current_user instanceof User) {
             $log->setCreatedBy($current_user);
         }
-        $log->setRequestRoute($request ? $request->get('_route') : null);
+        $log->setRequestRoute($request ? $request->attributes->get('_route') : null);
 
         return $log;
     }

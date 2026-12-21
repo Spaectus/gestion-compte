@@ -32,7 +32,7 @@ class ClosingExceptionController extends AbstractController
     {
         $em = $this->entityManager;
 
-        $filter_title = $request->query->has('title') ? ($request->get('title') == 1) : true;
+        $filter_title = $request->query->has('title') ? ($request->query->get('title') == 1) : true;
 
         $closingExceptions = $em->getRepository(ClosingException::class)->findFuturesOrOngoing();
 

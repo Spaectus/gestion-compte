@@ -678,10 +678,10 @@ class ShiftController extends AbstractController
         $buckets = [];
         $job = null;
 
-        $job_id = $request->get('job_id');
-        $display_end = $request->query->has('display_end') ? ($request->get('display_end') == 1) : false;
-        $display_on_empty = $request->query->has('display_on_empty') ? ($request->get('display_on_empty') == 1) : false;
-        $title = $request->query->has('title') ? ($request->get('title') == 1) : true;
+        $job_id = $request->query->get('job_id');
+        $display_end = $request->query->has('display_end') ? ($request->query->get('display_end') == 1) : false;
+        $display_on_empty = $request->query->has('display_on_empty') ? ($request->query->get('display_on_empty') == 1) : false;
+        $title = $request->query->has('title') ? ($request->query->get('title') == 1) : true;
 
         if ($job_id) {
             $em = $this->entityManager;

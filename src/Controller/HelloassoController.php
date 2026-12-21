@@ -49,7 +49,7 @@ class HelloassoController extends AbstractController
     #[Route(path: '/payments', name: 'helloasso_payments', methods: ['GET'])]
     public function helloassoPaymentsAction(Request $request)
     {
-        if (!($currentPage = $request->get('page'))) {
+        if (!($currentPage = $request->query->get('page'))) {
             $currentPage = 1;
         }
         $limit = 50;
@@ -113,7 +113,7 @@ class HelloassoController extends AbstractController
     #[Route(path: '/browser/{formType}/{slug}', name: 'helloasso_campaign_details', methods: ['GET'])]
     public function helloassoCampaignDetailsAction(Request $request, HelloassoClient $helloassoClient, string $formType, string $slug): Response
     {
-        $currentPage = $request->get('page', 1);
+        $currentPage = $request->query->get('page', 1);
 
         try {
             $payments = $helloassoClient->getFormPayments($formType, $slug, ['page' => $currentPage]);
@@ -144,8 +144,8 @@ class HelloassoController extends AbstractController
             $payment = $helloassoClient->getPayment($paymentId);
         } catch (ClientExceptionInterface $e) {
             $this->addFlash('error', 'Impossible de récupérer les informations depuis helloasso');
-            $formType = $request->get('formType');
-            $slug = $request->get('slug');
+            $formType = $request->query->get('formType');
+            $slug = $request->query->get('slug');
             if (is_string($formType) && is_string($slug)) {
                 return $this->redirectToRoute('helloasso_campaign_details', ['formType' => $formType, 'slug' => $slug]);
             }

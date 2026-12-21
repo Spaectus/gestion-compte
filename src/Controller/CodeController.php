@@ -188,7 +188,7 @@ class CodeController extends AbstractController
 
         // no code open for this user
 
-        if ($request->get('generate') === null) { // first visit
+        if (!$request->query->has('generate') && !$request->request->has('generate')) { // first visit
             $this->logger->info('CODE : code_new create screen', ['username' => $current_app_user->getUserIdentifier()]);
 
             return $this->render('default/code/generate.html.twig');
@@ -257,7 +257,7 @@ class CodeController extends AbstractController
             $current_app_user = $this->getUser();
             $this->logger->info('CODE : confirm code change (logged in)', ['username' => $current_app_user->getUserIdentifier()]);
         } else {
-            $token = $request->get('token');
+            $token = $request->query->get('token');
             $parts = explode(',', $swipeCardHelper->vigenereDecode($token));
             $username = $parts[0];
             $timestamp = null;

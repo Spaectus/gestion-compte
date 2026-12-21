@@ -34,11 +34,11 @@ class WidgetController extends AbstractController
     #[Route(path: '/', name: 'widget', methods: ['GET'])]
     public function widgetAction(Request $request)
     {
-        $job_id = $request->get('job_id');
+        $job_id = $request->query->get('job_id');
         $buckets = [];
-        $display_end = $request->query->has('display_end') ? ($request->get('display_end') == 1) : false;
-        $display_on_empty = $request->query->has('display_on_empty') ? ($request->get('display_on_empty') == 1) : false;
-        $title = $request->query->has('title') ? ($request->get('title') == 1) : true;
+        $display_end = $request->query->has('display_end') ? ($request->query->get('display_end') == 1) : false;
+        $display_on_empty = $request->query->has('display_on_empty') ? ($request->query->get('display_on_empty') == 1) : false;
+        $title = $request->query->has('title') ? ($request->query->get('title') == 1) : true;
         $job = null;
         if ($job_id) {
             $em = $this->entityManager;

@@ -50,7 +50,7 @@ class TimeLogService
             $log->setCreatedBy($current_user);
         }
         if ($request) {
-            $log->setRequestRoute($request->get('_route'));
+            $log->setRequestRoute($request->attributes->get('_route'));
         }
 
         return $log;
