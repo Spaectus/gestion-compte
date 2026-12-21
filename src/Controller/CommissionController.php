@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Beneficiary;
 use App\Entity\Commission;
 use App\Event\CommissionJoinOrLeaveEvent;
@@ -23,6 +24,16 @@ use Symfony\Component\Form\FormInterface;
 class CommissionController extends AbstractController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    /**
      * Comissions list.
      *
      * @Route("/", name="admin_commissions", methods={"GET"})
@@ -31,7 +42,7 @@ class CommissionController extends AbstractController
      */
     public function indexAction(Request $request)
     {
-        $commissions = $this->getDoctrine()->getManager()->getRepository(Commission::class)->findAll();
+        $commissions = $this->entityManager->getRepository(Commission::class)->findAll();
 
         return $this->render('admin/commission/list.html.twig', ['commissions' => $commissions]);
     }
@@ -48,7 +59,7 @@ class CommissionController extends AbstractController
 
 
         $commission = new Commission();
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->createForm(CommissionType::class, $commission);
         $form->handleRequest($request);
@@ -77,7 +88,7 @@ class CommissionController extends AbstractController
      */
     public function editAction(Request $request, Commission $commission)
     {
-        $current_app_user = $this->get('security.token_storage')->getToken()->getUser();
+        $current_app_user = $this->getUser();
         $beneficiary = $current_app_user->getBeneficiary();
 
         // only super admin, admin, or commission owner can edit commission
@@ -90,7 +101,7 @@ class CommissionController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
 
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
 
             foreach ($commission->getBeneficiaries() as $beneficiary) {
                 $beneficiary->setOwn();
@@ -151,7 +162,7 @@ class CommissionController extends AbstractController
         $form = $this->getAddBeneficiaryForm($commission);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $beneficiary = $form->getData('beneficiary')['beneficiary'];
             if (!$commission->getBeneficiaries()->contains($beneficiary)) {
                 $beneficiary->addCommission($commission);
@@ -195,7 +206,7 @@ class CommissionController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         /** @var null|Beneficiary $beneficiary */
         $beneficiary = $em->getRepository(Beneficiary::class)->find((int) $request->request->get('beneficiary'));
@@ -233,7 +244,7 @@ class CommissionController extends AbstractController
         $form = $this->getDeleteForm($commission);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             foreach ($commission->getBeneficiaries() as $beneficiary) {
                 $beneficiary->removeCommission($commission);
                 $em->persist($beneficiary);

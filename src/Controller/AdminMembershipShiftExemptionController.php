@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\MembershipShiftExemption;
 use App\Form\AutocompleteMembershipType;
 use App\Service\MembershipService;
@@ -22,6 +23,16 @@ use Doctrine\ORM\Tools\Pagination\Paginator;
  */
 class AdminMembershipShiftExemptionController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
     /**
      * Filter form.
      */
@@ -78,7 +89,7 @@ class AdminMembershipShiftExemptionController extends AbstractController
      */
     public function indexAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $filter = $this->filterFormFactory($request);
         $findByFilter = [];
         $sort = 'createdAt';
@@ -130,8 +141,8 @@ class AdminMembershipShiftExemptionController extends AbstractController
      */
     public function newAction(Request $request, MembershipService $membership_service)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $membershipShiftExemption = new MembershipShiftExemption();
         $form = $this->createForm('App\Form\MembershipShiftExemptionType', $membershipShiftExemption);
@@ -169,7 +180,7 @@ class AdminMembershipShiftExemptionController extends AbstractController
      */
     public function editAction(Request $request, MembershipShiftExemption $membershipShiftExemption, MembershipService $membership_service)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->createForm('App\Form\MembershipShiftExemptionType', $membershipShiftExemption);
         $form->handleRequest($request);
@@ -201,8 +212,8 @@ class AdminMembershipShiftExemptionController extends AbstractController
      */
     public function deleteAction(Request $request, MembershipShiftExemption $membershipShiftExemption)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $form = $this->getDeleteForm($membershipShiftExemption);
         $form->handleRequest($request);

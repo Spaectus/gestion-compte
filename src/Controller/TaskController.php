@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Task;
 use App\Form\TaskType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -19,6 +20,16 @@ use Symfony\Component\Form\FormInterface;
 class TaskController extends AbstractController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    /**
      * Lists all tasks.
      *
      * @Route("/", name="tasks_list", methods={"GET"})
@@ -27,7 +38,7 @@ class TaskController extends AbstractController
     {
         $this->denyAccessUnlessGranted('view', new Task());
 
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $commissions = $em->getRepository(Commission::class)->findAll();
 
         return $this->render('default/task/list.html.twig', [
@@ -43,13 +54,13 @@ class TaskController extends AbstractController
      */
     public function newAction(Request $request)
     {
-        $current_app_user = $this->get('security.token_storage')->getToken()->getUser();
+        $current_app_user = $this->getUser();
 
         $task = new Task();
 
         $this->denyAccessUnlessGranted('create', $task);
 
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $task->setRegistrar($current_app_user);
 
@@ -89,7 +100,7 @@ class TaskController extends AbstractController
      */
     public function editAction(Request $request, Task $task)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $this->denyAccessUnlessGranted('edit', $task);
 
@@ -145,7 +156,7 @@ class TaskController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->remove($task);
             $em->flush();
 

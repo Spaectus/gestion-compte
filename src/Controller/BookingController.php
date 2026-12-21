@@ -2,6 +2,9 @@
 
 namespace App\Controller;
 
+use Twig\Environment;
+use Symfony\Component\Form\FormFactoryInterface;
+use Doctrine\ORM\EntityManagerInterface;
 use DateTime;
 use App\Entity\Beneficiary;
 use App\Entity\Job;
@@ -40,6 +43,21 @@ use Symfony\Component\Form\Form;
 class BookingController extends AbstractController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    /**
+     * @var FormFactoryInterface
+     */
+    private $formFactory;
+
+    /**
+     * @var Environment
+     */
+    private $twig;
+
+    /**
      * @var bool
      */
     private $use_fly_and_fixed;
@@ -50,8 +68,11 @@ class BookingController extends AbstractController
      */
     private $security;
 
-    public function __construct(bool $use_fly_and_fixed, bool $display_name_shifters, SecurityUser $security)
+    public function __construct(bool $use_fly_and_fixed, bool $display_name_shifters, SecurityUser $security, EntityManagerInterface $entityManager, FormFactoryInterface $formFactory, Environment $twig)
     {
+        $this->entityManager = $entityManager;
+        $this->formFactory = $formFactory;
+        $this->twig = $twig;
         $this->use_fly_and_fixed = $use_fly_and_fixed;
         $this->display_name_shifters = $display_name_shifters;
         $this->security = $security;
@@ -64,7 +85,7 @@ class BookingController extends AbstractController
 
     public function homepageShiftsAction(MembershipService $membership_service): Response
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $member = $this->getUser()->getBeneficiary()->getMembership();
 
@@ -94,7 +115,7 @@ class BookingController extends AbstractController
      */
     public function indexAction(Request $request, MembershipService $membership_service, ShiftService $shift_service)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $mode = null;
         if ($this->getUser()->getBeneficiary() == null) {
@@ -205,7 +226,7 @@ class BookingController extends AbstractController
         }
 
         $day = new \DateTime($day);
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $max = clone $day;
         $max->modify('+ 1 day');
@@ -381,7 +402,7 @@ class BookingController extends AbstractController
      */
     public function adminAction(Request $request, ShiftService $shift_service): Response
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $filter = $this->adminFilterFormFactory($em, $request);
 
         $shifts = $em->getRepository(Shift::class)->findFrom($filter['from'], $filter['to'], $filter['job'], true);
@@ -403,7 +424,7 @@ class BookingController extends AbstractController
      */
     public function showBucketForAdminAction(Request $request, Shift $bucket): Response
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $shifts = $em->getRepository(Shift::class)->findBucket($bucket);
 
         $shiftBookForms = [];
@@ -441,7 +462,7 @@ class BookingController extends AbstractController
      */
     public function editBucketAction(Request $request, Shift $shift)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->createForm(ShiftType::class, $shift);
         // Keep a record of the shift before update
@@ -485,7 +506,7 @@ class BookingController extends AbstractController
     {
         $this->denyAccessUnlessGranted(ShiftVoter::LOCK, $shift);
 
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->createBucketLockUnlockForm($shift);
         $form->handleRequest($request);
@@ -512,7 +533,7 @@ class BookingController extends AbstractController
 
         if ($request->isXmlHttpRequest()) {
             if ($success) {
-                $card =  $this->get('twig')->render('admin/booking/_partial/bucket_card.html.twig', [
+                $card =  $this->twig->render('admin/booking/_partial/bucket_card.html.twig', [
                     'bucket' => $bucket,
                     'start' => 6,
                     'end' => 22,
@@ -543,7 +564,7 @@ class BookingController extends AbstractController
      */
     public function deleteBucketAction(Request $request, Shift $bucket, EventDispatcherInterface $event_dispatcher)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->createBucketDeleteForm($bucket);
         $form->handleRequest($request);
@@ -587,7 +608,7 @@ class BookingController extends AbstractController
      */
     private function createBucketLockUnlockForm(Shift $bucket)
     {
-        return $this->get('form.factory')->createNamedBuilder('bucket_lock_unlock_form')
+        return $this->formFactory->createNamedBuilder('bucket_lock_unlock_form')
             ->setAction($this->generateUrl('bucket_lock_unlock', ['id' => $bucket->getId()]))
             ->add('lock', HiddenType::class, [
                 'data'  => ($bucket->isLocked() ? 0 : 1),
@@ -606,7 +627,7 @@ class BookingController extends AbstractController
      */
     private function createBucketShiftAddForm(Shift $bucket)
     {
-        return $this->get('form.factory')->createNamed(
+        return $this->formFactory->createNamed(
             'bucket_shift_add_form',
             ShiftType::class,
             $bucket,
@@ -626,7 +647,7 @@ class BookingController extends AbstractController
      */
     private function createBucketDeleteForm(Shift $bucket)
     {
-        return $this->get('form.factory')->createNamedBuilder('bucket_delete_form')
+        return $this->formFactory->createNamedBuilder('bucket_delete_form')
             ->setAction($this->generateUrl('bucket_delete', ['id' => $bucket->getId()]))
             ->setMethod('DELETE')
             ->getForm()
@@ -643,7 +664,7 @@ class BookingController extends AbstractController
      */
     private function createShiftBookAdminForm(Shift $shift)
     {
-        $form = $this->get('form.factory')->createNamedBuilder('shift_book_forms_' . $shift->getId())
+        $form = $this->formFactory->createNamedBuilder('shift_book_forms_' . $shift->getId())
             ->setAction($this->generateUrl('shift_book_admin', ['id' => $shift->getId()]))
             ->add('shifter', AutocompleteBeneficiaryType::class, ['label' => 'Numéro d\'adhérent ou nom du membre', 'required' => true])
         ;
@@ -675,7 +696,7 @@ class BookingController extends AbstractController
      */
     private function createShiftDeleteForm(Shift $shift)
     {
-        return $this->get('form.factory')->createNamedBuilder('shift_delete_forms_' . $shift->getId())
+        return $this->formFactory->createNamedBuilder('shift_delete_forms_' . $shift->getId())
             ->setAction($this->generateUrl('shift_delete', ['id' => $shift->getId()]))
             ->setMethod('DELETE')
             ->getForm()
@@ -708,7 +729,7 @@ class BookingController extends AbstractController
      */
     private function createShiftFreeAdminForm(Shift $shift)
     {
-        return $this->get('form.factory')->createNamedBuilder('shift_free_forms_' . $shift->getId())
+        return $this->formFactory->createNamedBuilder('shift_free_forms_' . $shift->getId())
             ->setAction($this->generateUrl('shift_free_admin', ['id' => $shift->getId()]))
             ->add('reason', TextareaType::class, ['required' => false, 'label' => 'Justification éventuelle', 'attr' => ['class' => 'materialize-textarea']])
             ->setMethod('POST')
@@ -726,7 +747,7 @@ class BookingController extends AbstractController
      */
     private function createShiftValidateInvalidateAdminForm(Shift $shift)
     {
-        return $this->get('form.factory')->createNamedBuilder('shift_validate_invalidate_forms_' . $shift->getId())
+        return $this->formFactory->createNamedBuilder('shift_validate_invalidate_forms_' . $shift->getId())
             ->setAction($this->generateUrl('shift_validate_admin', ['id' => $shift->getId()]))
             ->add('validate', HiddenType::class, [
                 'data' => ($shift->getWasCarriedOut() ? 0 : 1),

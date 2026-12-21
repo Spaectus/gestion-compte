@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Job;
 use App\Form\JobType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -21,6 +22,16 @@ use Symfony\Component\Form\FormInterface;
  */
 class JobController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
     /**
      * Filter form.
      */
@@ -67,7 +78,7 @@ class JobController extends AbstractController
      */
     public function listAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $filter = $this->filterFormFactory($request);
         $findByFilter = [];
@@ -95,8 +106,8 @@ class JobController extends AbstractController
      */
     public function newAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $job = new Job();
         $job->setEnabled(true);
@@ -130,7 +141,7 @@ class JobController extends AbstractController
     public function editAction(Request $request, Job $job)
     {
 
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $form = $this->createForm(JobType::class, $job);
 
         $form->handleRequest($request);
@@ -166,7 +177,7 @@ class JobController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->remove($job);
             $em->flush();
             $this->addFlash('success', 'Le poste a bien été supprimée !');

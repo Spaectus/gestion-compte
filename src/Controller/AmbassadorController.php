@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Membership;
 use App\Entity\Note;
 use App\Form\NoteType;
@@ -24,11 +25,17 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
  */
 class AmbassadorController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
     private $timeAfterWhichMembersAreLateWithShifts;
     private $registrationEveryCivilYear;
 
-    public function __construct($timeAfterWhichMembersAreLateWithShifts, $registrationEveryCivilYear)
+    public function __construct($timeAfterWhichMembersAreLateWithShifts, $registrationEveryCivilYear, EntityManagerInterface $entityManager)
     {
+        $this->entityManager = $entityManager;
         $this->timeAfterWhichMembersAreLateWithShifts = $timeAfterWhichMembersAreLateWithShifts;
         $this->registrationEveryCivilYear = $registrationEveryCivilYear;
     }
@@ -57,7 +64,7 @@ class AmbassadorController extends AbstractController
         $form = $formHelper->createMemberNoRegistrationFilterForm($this->createFormBuilder(), $defaults, $disabledFields);
         $form->handleRequest($request);
 
-        $qb = $formHelper->initSearchQuery($this->getDoctrine()->getManager(), 'noregistration');
+        $qb = $formHelper->initSearchQuery($this->entityManager, 'noregistration');
         $qb = $formHelper->processSearchFormAmbassadorData($form, $qb);
         $qb = $qb->andWhere('r.date IS NULL');
 
@@ -118,7 +125,7 @@ class AmbassadorController extends AbstractController
         $form = $formHelper->createMemberLateRegistrationFilterForm($this->createFormBuilder(), $defaults, $disabledFields);
         $form->handleRequest($request);
 
-        $qb = $formHelper->initSearchQuery($this->getDoctrine()->getManager(), 'lateregistration');
+        $qb = $formHelper->initSearchQuery($this->entityManager, 'lateregistration');
         $qb = $formHelper->processSearchFormAmbassadorData($form, $qb);
         $qb = $qb->andWhere('r.date < :lastregistrationdatelt')
             ->setParameter('lastregistrationdatelt', $defaults['lastregistrationdatelt']->format('Y-m-d'))
@@ -177,7 +184,7 @@ class AmbassadorController extends AbstractController
         $form = $formHelper->createMemberShiftTimeLogFilterForm($this->createFormBuilder(), $defaults, $disabledFields);
         $form->handleRequest($request);
 
-        $qb = $formHelper->initSearchQuery($this->getDoctrine()->getManager(), 'shifttimelog');
+        $qb = $formHelper->initSearchQuery($this->entityManager, 'shifttimelog');
         $qb = $formHelper->processSearchFormAmbassadorData($form, $qb);
 
         $currentPage = $form->get('page')->getData();
@@ -271,7 +278,7 @@ class AmbassadorController extends AbstractController
         $form = $formHelper->createBeneficiaryFixeWithoutPeriodPositionForm($this->createFormBuilder(), $defaults, $disabledFields);
         $form->handleRequest($request);
 
-        $qb = $formHelper->initSearchQuery($this->getDoctrine()->getManager(), 'fixe_without_periodposition');
+        $qb = $formHelper->initSearchQuery($this->entityManager, 'fixe_without_periodposition');
         $qb = $formHelper->processSearchFormAmbassadorData($form, $qb);
 
         $currentPage = $form->get('page')->getData();
@@ -343,9 +350,9 @@ class AmbassadorController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
 
             $note->setSubject($member);
-            $note->setAuthor($this->get('security.token_storage')->getToken()->getUser());
+            $note->setAuthor($this->getUser());
 
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->persist($note);
             $em->flush();
 

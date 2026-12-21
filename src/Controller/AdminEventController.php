@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Beneficiary;
 use App\Entity\Event;
 use App\Entity\Proxy;
@@ -31,6 +32,16 @@ use Symfony\Component\Form\FormInterface;
  */
 class AdminEventController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
     /**
      * Filter form.
      */
@@ -86,7 +97,7 @@ class AdminEventController extends AbstractController
      */
     public function indexAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $eventsFuture = $em->getRepository(Event::class)->findFutures();
         $eventsOngoing = $em->getRepository(Event::class)->findOngoing();
@@ -108,7 +119,7 @@ class AdminEventController extends AbstractController
      */
     public function listAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $filter = $this->filterFormFactory($request);
         $sort = 'date';
@@ -155,8 +166,8 @@ class AdminEventController extends AbstractController
      */
     public function newAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $event = new Event();
         $form = $this->createForm(EventType::class, $event);
@@ -186,8 +197,8 @@ class AdminEventController extends AbstractController
      */
     public function editAction(Request $request, Event $event)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $form = $this->createForm(EventType::class, $event);
         $form->handleRequest($request);
@@ -218,7 +229,7 @@ class AdminEventController extends AbstractController
      */
     public function deleteAction(Request $request, Event $event)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->getDeleteForm($event);
         $form->handleRequest($request);
@@ -242,7 +253,7 @@ class AdminEventController extends AbstractController
      */
     public function listProxiesAction()
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $proxies = $em->getRepository(Proxy::class)->findAll();
 
@@ -279,7 +290,7 @@ class AdminEventController extends AbstractController
      */
     public function editEventProxyAction(Event $event, Proxy $proxy, Request $request, EventDispatcherInterface $event_dispatcher)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $event = $proxy->getEvent();
         $form = $this->createForm(ProxyType::class, $proxy);
@@ -379,7 +390,7 @@ class AdminEventController extends AbstractController
      */
     public function deleteEventProxyAction(Event $event, Proxy $proxy, Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->getProxyDeleteForm($proxy);
         $form->handleRequest($request);
@@ -405,7 +416,7 @@ class AdminEventController extends AbstractController
      */
     public function signaturesListAction(Request $request, Event $event): Response
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $beneficiaries_request = $em->getRepository(Beneficiary::class)->createQueryBuilder('b')
             ->leftJoin('b.membership', 'm')

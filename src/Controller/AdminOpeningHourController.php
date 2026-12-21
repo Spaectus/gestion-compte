@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\OpeningHour;
 use App\Form\OpeningHourType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -23,6 +24,16 @@ use Symfony\Component\Form\FormInterface;
 class AdminOpeningHourController extends AbstractController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    /**
      * List all opening hours.
      *
      * @Route("/", name="admin_openinghour_index", methods={"GET"})
@@ -31,7 +42,7 @@ class AdminOpeningHourController extends AbstractController
      */
     public function indexAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $openingHours = $em->getRepository(OpeningHour::class)->findAll();
         $openingHourKinds = $em->getRepository(OpeningHourKind::class)->findAll();
@@ -51,7 +62,7 @@ class AdminOpeningHourController extends AbstractController
      */
     public function newAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $openingHour = new OpeningHour();
 
@@ -86,7 +97,7 @@ class AdminOpeningHourController extends AbstractController
      */
     public function editAction(Request $request, OpeningHour $openingHour)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->createForm(OpeningHourType::class, $openingHour);
         $form->handleRequest($request);
@@ -132,7 +143,7 @@ class AdminOpeningHourController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->remove($openingHour);
             $em->flush();
 

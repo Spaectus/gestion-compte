@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Client;
 use App\Entity\Service;
 use App\Entity\Task;
@@ -20,6 +21,16 @@ use Symfony\Component\Form\FormInterface;
 class ClientController extends AbstractController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    /**
      * Lists all clients.
      *
      * @Route("/", name="client_list", methods={"GET"})
@@ -28,7 +39,7 @@ class ClientController extends AbstractController
      */
     public function listAction()
     {
-        $clients = $this->getDoctrine()->getManager()->getRepository(Client::class)->findAll();
+        $clients = $this->entityManager->getRepository(Client::class)->findAll();
 
         return $this->render('admin/client/list.html.twig', ['clients' => $clients]);
     }
@@ -88,7 +99,7 @@ class ClientController extends AbstractController
     public function editAction(Request $request, Client $client)
     {
 
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $form = $this->createForm(ClientType::class);
         $form->get('urls')->setData($client->getUrls());
         $form->get('grant_types')->setData($client->getAllowedGrantTypes());
@@ -143,7 +154,7 @@ class ClientController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->remove($client);
             $em->flush();
 

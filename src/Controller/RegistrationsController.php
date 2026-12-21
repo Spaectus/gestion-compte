@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\AbstractRegistration;
 use App\Entity\Registration;
 use App\Form\RegistrationType;
@@ -18,6 +19,16 @@ use Symfony\Component\Form\FormInterface;
  */
 class RegistrationsController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
     /**
      * Registrations list.
      *
@@ -58,7 +69,7 @@ class RegistrationsController extends AbstractController
         }
 
 
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         if (!($currentPage = $request->get('page'))) {
             $currentPage = 1;
         }
@@ -175,7 +186,7 @@ WHERE date >= :from ' . (($to) ? 'AND date <= :to' : '') . ';');
         $edit_form = $this->createForm(RegistrationType::class, $registration);
         $edit_form->handleRequest($request);
         if ($edit_form->isSubmitted() && $edit_form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->persist($registration);
             $em->flush();
             $this->addFlash('success', 'La ligne a bien été éditée !');
@@ -201,7 +212,7 @@ WHERE date >= :from ' . (($to) ? 'AND date <= :to' : '') . ';');
             if ($registration->getMembership() && count($registration->getMembership()->getRegistrations()) === 1 && $registration === $registration->getMembership()->getLastRegistration()) {
                 $this->addFlash('error', 'C\'est la seule adhésion de cette adhérent, corrigez là plutôt que de la supprimer');
             } else {
-                $em = $this->getDoctrine()->getManager();
+                $em = $this->entityManager;
                 if ($registration->getMembership()) {
                     $registration->getMembership()->removeRegistration($registration);
                     $em->persist($registration->getMembership());

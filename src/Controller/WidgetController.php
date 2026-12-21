@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\ShiftBucket;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Annotation\Route;
@@ -16,6 +17,16 @@ use App\Entity\Shift;
  */
 class WidgetController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
     /**
      * Widget display.
      *
@@ -32,7 +43,7 @@ class WidgetController extends AbstractController
         $title = $request->query->has('title') ? ($request->get('title') == 1) : true;
         $job = null;
         if ($job_id) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $job = $em->getRepository(Job::class)->find($job_id);
             if ($job) {
                 $shifts = $em->getRepository(Shift::class)->findFutures(null, $job);

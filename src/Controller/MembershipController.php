@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Form\FormFactoryInterface;
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\AnonymousBeneficiary;
 use App\Entity\Beneficiary;
 use App\Entity\Membership;
@@ -51,13 +53,25 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
  */
 class MembershipController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    /**
+     * @var FormFactoryInterface
+     */
+    private $formFactory;
+
     private $_current_app_user;
 
     /** @var MembershipEditToken */
     private $editToken;
 
-    public function __construct(MembershipEditToken $editToken)
+    public function __construct(MembershipEditToken $editToken, EntityManagerInterface $entityManager, FormFactoryInterface $formFactory)
     {
+        $this->entityManager = $entityManager;
+        $this->formFactory = $formFactory;
         $this->editToken = $editToken;
     }
 
@@ -67,7 +81,7 @@ class MembershipController extends AbstractController
     public function getCurrentAppUser()
     {
         if (!$this->_current_app_user) {
-            $this->_current_app_user = $this->get('security.token_storage')->getToken()->getUser();
+            $this->_current_app_user = $this->getUser();
         }
 
         return $this->_current_app_user;
@@ -88,7 +102,7 @@ class MembershipController extends AbstractController
         }
         $this->denyAccessUnlessGranted('view', $member);
 
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $flyingForm = $this->createFlyingForm($member);
         $freezeForm = $this->createFreezeForm($member);
@@ -129,8 +143,8 @@ class MembershipController extends AbstractController
         } else { // register now !
             $newReg->setDate(new \DateTime('now'));
         }
-        $newReg->setRegistrar($this->get('security.token_storage')->getToken()->getUser());
-        if ($this->get('security.authorization_checker')->isGranted('ROLE_ADMIN')) {
+        $newReg->setRegistrar($this->getUser());
+        if ($this->isGranted('ROLE_ADMIN')) {
             $action = $this->generateUrl('member_new_registration', ['member_number' => $member->getMemberNumber()]);
         } else {
             $action = $this->generateUrl('member_new_registration', ['member_number' => $member->getMemberNumber(), 'token' => $this->editToken->generate($member, $this->getCurrentAppUser())]);
@@ -150,7 +164,7 @@ class MembershipController extends AbstractController
             } else {
                 $detachBeneficiaryForms[$beneficiary->getId()] = [];
             }
-            if ($this->get('security.authorization_checker')->isGranted('ROLE_ADMIN')) {
+            if ($this->isGranted('ROLE_ADMIN')) {
                 $deleteBeneficiaryForms[$beneficiary->getId()] = $this->createFormBuilder()
                     ->setAction($this->generateUrl('beneficiary_delete', ['id' => $beneficiary->getId()]))
                     ->setMethod('DELETE')->getForm()->createView()
@@ -170,7 +184,7 @@ class MembershipController extends AbstractController
 
         $timeLogNewForm = $this->createNewTimeLogForm($member);
         $timeLogDeleteForms = [];
-        if ($this->get('security.authorization_checker')->isGranted('ROLE_SUPER_ADMIN')) {
+        if ($this->isGranted('ROLE_SUPER_ADMIN')) {
             foreach ($member->getTimeLogs() as $mtl) {
                 $timeLogDeleteForms[$mtl->getId()] = $this->createTimeLogDeleteForm($member, $mtl)->createView();
             }
@@ -274,7 +288,7 @@ class MembershipController extends AbstractController
             $newReg->setMembership($member);
             $member->addRegistration($newReg);
 
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->persist($newReg);
             $em->flush();
 
@@ -285,7 +299,7 @@ class MembershipController extends AbstractController
 
         $id = $request->request->get('registration_id');
         if ($id) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $registration = $em->getRepository(Registration::class)->find($id);
             if ($registration) {
                 $form = $this->createForm(RegistrationType::class, $registration);
@@ -351,7 +365,7 @@ class MembershipController extends AbstractController
             if (count($member->getBeneficiaries()) <= $this->getParameter('maximum_nb_of_beneficiaries_in_membership')) {
                 $beneficiary->setMembership($member);
                 $member->addBeneficiary($beneficiary);
-                $em = $this->getDoctrine()->getManager();
+                $em = $this->entityManager;
                 $em->persist($beneficiary);
                 $em->flush();
 
@@ -409,7 +423,7 @@ class MembershipController extends AbstractController
             $username = $form->get('username')->getData();
             $email = $form->get('email')->getData();
 
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $member = null;
             if ($username) {
                 $member = $em->getRepository(User::class)->findOneBy(['username' => $username]);
@@ -449,7 +463,7 @@ class MembershipController extends AbstractController
 
         if ($mailer_service->isTemporaryEmail($oldEmail) && filter_var($email, FILTER_VALIDATE_EMAIL)) { // was a temp mail
             $user->setEmail($email);
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->persist($user);
             $em->flush();
             $this->addFlash('success', 'Merci ! votre email a bien été enregistré');
@@ -480,7 +494,7 @@ class MembershipController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $member_number = $form->get('member_number')->getData();
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $ms = $em->getRepository(Membership::class)->findOneBy(['member_number' => $member_number]);
 
             if (!$ms) {
@@ -514,8 +528,8 @@ class MembershipController extends AbstractController
     {
         $this->denyAccessUnlessGranted('flying', $member);
 
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $form = $this->createFlyingForm($member);
         $form->handleRequest($request);
@@ -565,7 +579,7 @@ class MembershipController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
 
             $member->setFrozen(true);
             $member->setFrozenChange(false);
@@ -593,7 +607,7 @@ class MembershipController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
 
             $member->setFrozen(false);
             $member->setFrozenChange(false);
@@ -621,7 +635,7 @@ class MembershipController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
 
             $member->setFrozenChange(!$member->getFrozenChange());
             $em->persist($member);
@@ -661,8 +675,8 @@ class MembershipController extends AbstractController
      */
     public function withdrawnAction(Request $request, Membership $member)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $form = $this->createWithdrawnForm($member);
         $form->handleRequest($request);
@@ -728,7 +742,7 @@ class MembershipController extends AbstractController
                 return $this->redirectToShow($member);
             }
 
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->remove($member);
             $em->flush();
 
@@ -745,8 +759,8 @@ class MembershipController extends AbstractController
      */
     public function newAction(Request $request, EventDispatcherInterface $event_dispatcher, SwipeCardHelper $swipeCardHelper)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $a_beneficiary = null;
         $code = $request->query->get('code');
@@ -881,7 +895,7 @@ class MembershipController extends AbstractController
     {
 
         $code = $request->query->get('code');
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $a_beneficiary = null;
         if ($code) {
             $email = $swipeCardHelper->vigenereDecode($code);
@@ -984,7 +998,7 @@ class MembershipController extends AbstractController
         ;
         $form->handleRequest($request);
 
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         if ($form->isSubmitted() && $form->isValid()) {
             $fromMember = $form->get('from_text')->getData()->getMembership();
@@ -1033,7 +1047,7 @@ class MembershipController extends AbstractController
         $note_form = $this->createForm(NoteType::class, $note);
         $note_form->handleRequest($request);
 
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $session = $request->getSession();
 
         if ($note_form->isSubmitted()) {
@@ -1088,7 +1102,7 @@ class MembershipController extends AbstractController
      */
     public function exportEmails(Request $request, MailerService $mailer_service)
     {
-        $beneficiaries = $this->getDoctrine()->getRepository(Beneficiary::class)->findAll();
+        $beneficiaries = $this->entityManager->getRepository(Beneficiary::class)->findAll();
         $return = '';
         if ($beneficiaries) {
             $d = ','; // this is the default but i like to be explicit
@@ -1253,7 +1267,7 @@ class MembershipController extends AbstractController
         if (!$securityContext->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
             return $this->redirectToRoute('homepage');
         }
-        if ($this->get('security.authorization_checker')->isGranted('ROLE_USER_MANAGER')) {
+        if ($this->isGranted('ROLE_USER_MANAGER')) {
             return $this->redirectToRoute('member_show', ['member_number' => $member->getMemberNumber()]);
         }
 
@@ -1277,7 +1291,7 @@ class MembershipController extends AbstractController
      */
     private function createShiftFreeAdminForm(Shift $shift)
     {
-        return $this->get('form.factory')->createNamedBuilder('shift_free_forms_' . $shift->getId())
+        return $this->formFactory->createNamedBuilder('shift_free_forms_' . $shift->getId())
             ->setAction($this->generateUrl('shift_free_admin', ['id' => $shift->getId()]))
             ->add('reason', TextareaType::class, ['required' => false, 'label' => 'Justification éventuelle', 'attr' => ['class' => 'materialize-textarea']])
             ->setMethod('POST')
@@ -1295,7 +1309,7 @@ class MembershipController extends AbstractController
      */
     private function createShiftValidateInvalidateAdminForm(Shift $shift)
     {
-        return $this->get('form.factory')->createNamedBuilder('shift_validate_invalidate_forms_' . $shift->getId())
+        return $this->formFactory->createNamedBuilder('shift_validate_invalidate_forms_' . $shift->getId())
             ->setAction($this->generateUrl('shift_validate_admin', ['id' => $shift->getId()]))
             ->add('validate', HiddenType::class, [
                 'data' => ($shift->getWasCarriedOut() ? 0 : 1),

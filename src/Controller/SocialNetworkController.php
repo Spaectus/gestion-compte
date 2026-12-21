@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\SocialNetwork;
 use App\Form\SocialNetworkType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -18,6 +19,16 @@ use Symfony\Component\Form\FormInterface;
 class SocialNetworkController extends AbstractController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    /**
      * List all social networks.
      *
      * @Route("/", name="admin_socialnetwork_list", methods={"GET"})
@@ -26,7 +37,7 @@ class SocialNetworkController extends AbstractController
      */
     public function listAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $socialNetworks = $em->getRepository(SocialNetwork::class)->findAll();
 
         return $this->render('admin/socialnetwork/list.html.twig', [
@@ -50,7 +61,7 @@ class SocialNetworkController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->persist($socialNetwork);
             $em->flush();
 
@@ -78,7 +89,7 @@ class SocialNetworkController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->persist($socialNetwork);
             $em->flush();
 
@@ -107,7 +118,7 @@ class SocialNetworkController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->remove($socialNetwork);
             $em->flush();
 

@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Beneficiary;
 use App\Entity\Event;
 use App\Entity\Proxy;
@@ -23,13 +24,23 @@ use App\Entity\EventKind;
 class EventController extends AbstractController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    /**
      * Event widget display.
      *
      * @Route("/widget", name="event_widget", methods={"GET"})
      */
     public function widgetAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $buckets = [];
         $eventKind = null;
@@ -69,7 +80,7 @@ class EventController extends AbstractController
      */
     public function indexAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $eventsFuture = $em->getRepository(Event::class)->findFutures();
         $eventsOngoing = $em->getRepository(Event::class)->findOngoing();
@@ -89,7 +100,7 @@ class EventController extends AbstractController
      */
     public function detailAction(Request $request, Event $event)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         return $this->render('event/detail.html.twig', [
             'event' => $event,
@@ -105,8 +116,8 @@ class EventController extends AbstractController
      */
     public function giveProxyAction(Event $event, Request $request, EventDispatcherInterface $event_dispatcher)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_app_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_app_user = $this->getUser();
         $max_event_proxy_per_member = $this->getParameter('max_event_proxy_per_member');
 
         // check if member hasn't already given a proxy
@@ -201,7 +212,7 @@ class EventController extends AbstractController
 
         // proxy with a given beneficiary
         if ($request->get('beneficiary') > 0) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $beneficiary = $em->getRepository(Beneficiary::class)->find($request->get('beneficiary'));
             if ($beneficiary) {
                 // check if member hasn't already given a proxy
@@ -238,7 +249,7 @@ class EventController extends AbstractController
                 $confirm_form->handleRequest($request);
 
                 if ($confirm_form->isSubmitted() && $confirm_form->isValid()) {
-                    $em = $this->getDoctrine()->getManager();
+                    $em = $this->entityManager;
                     $em->persist($proxy);
                     $em->flush();
                     $this->addFlash('success', 'Procuration donnée à ' . $proxy->getOwner()->getMembership()->getMemberNumberWithBeneficiaryListString() . ' !');
@@ -291,8 +302,8 @@ class EventController extends AbstractController
      */
     public function findBeneficiaryAction(Event $event, Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_app_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_app_user = $this->getUser();
 
         $membership = $current_app_user->getBeneficiary()->getMembership();
 
@@ -373,8 +384,8 @@ class EventController extends AbstractController
      */
     public function deleteProxyLiteAction(Event $event, Proxy $proxy, Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_app_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_app_user = $this->getUser();
 
         if (($proxy->getEvent() === $event) && $proxy->getOwner() && ($proxy->getOwner()->getUser() == $current_app_user)) {
             $em->remove($proxy);
@@ -395,8 +406,8 @@ class EventController extends AbstractController
      */
     public function acceptProxyAction(Event $event, Request $request, EventDispatcherInterface $event_dispatcher)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_app_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_app_user = $this->getUser();
 
         // check if member hasn't already given a proxy
         $myproxy = $em->getRepository(Proxy::class)->findOneBy(

@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\SwipeCard;
 use App\Event\SwipeCardEvent;
 use App\Event\ShiftValidatedEvent;
@@ -22,12 +23,18 @@ use App\Entity\Shift;
  */
 class CardReaderController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
     private $swipeCardLogging;
     private $swipeCardLoggingAnonymous;
     private int $shiftValidationAdvanceMinutes;
 
-    public function __construct(bool $swipeCardLogging, bool $swipeCardLoggingAnonymous, int $shiftValidationAdvanceMinutes)
+    public function __construct(bool $swipeCardLogging, bool $swipeCardLoggingAnonymous, int $shiftValidationAdvanceMinutes, EntityManagerInterface $entityManager)
     {
+        $this->entityManager = $entityManager;
         $this->swipeCardLogging = $swipeCardLogging;
         $this->swipeCardLoggingAnonymous = $swipeCardLoggingAnonymous;
         $this->shiftValidationAdvanceMinutes = max(0, $shiftValidationAdvanceMinutes);
@@ -39,7 +46,7 @@ class CardReaderController extends AbstractController
     public function indexAction(Request $request, ShiftService $shift_service)
     {
         $this->denyAccessUnlessGranted('card_reader', $this->getUser());
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         // in progress shifts
         $shifts_in_progress = $em->getRepository(Shift::class)->findInProgress();
@@ -62,7 +69,7 @@ class CardReaderController extends AbstractController
      */
     public function checkAction(Request $request, MembershipService $membership_service, EventDispatcherInterface $event_dispatcher)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $code = $request->get('swipe_code');
 

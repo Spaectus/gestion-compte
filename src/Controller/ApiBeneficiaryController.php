@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Beneficiary;
 use App\Repository\BeneficiaryRepository;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
@@ -18,6 +19,16 @@ use Symfony\Component\Routing\Annotation\Route;
  */
 class ApiBeneficiaryController extends AbstractApiController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
     private const MIN_SEARCH_LENGTH = 2;
     private const MAX_CONTACT_IDS = 200;
 
@@ -44,7 +55,7 @@ class ApiBeneficiaryController extends AbstractApiController
         [$page, $limit] = $pagination;
 
         /** @var BeneficiaryRepository $repository */
-        $repository = $this->getDoctrine()->getRepository(Beneficiary::class);
+        $repository = $this->entityManager->getRepository(Beneficiary::class);
         $result = $repository->searchActivePaginated($search, $limit, ($page - 1) * $limit);
 
         $items = [];
@@ -80,7 +91,7 @@ class ApiBeneficiaryController extends AbstractApiController
         }
 
         $items = [];
-        $beneficiaries = $this->getDoctrine()->getRepository(Beneficiary::class)->findBy(['id' => array_map('intval', $ids)], ['id' => 'ASC']);
+        $beneficiaries = $this->entityManager->getRepository(Beneficiary::class)->findBy(['id' => array_map('intval', $ids)], ['id' => 'ASC']);
         foreach ($beneficiaries as $beneficiary) {
             $items[] = [
                 'id' => $beneficiary->getId(),

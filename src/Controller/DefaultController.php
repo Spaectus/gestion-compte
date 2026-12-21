@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Membership;
 use App\Providers\Helloasso\HelloassoClient;
 use App\Providers\Helloasso\HelloassoNotificationRequest;
@@ -26,6 +27,16 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 class DefaultController extends AbstractController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    /**
      * Re-registration message when the dynamic content REREGISTRATION_MESSAGE is missing or invalid.
      */
     private const REREGISTRATION_MESSAGE_DEFAULT = "Ton adhésion expire dans {{ remainingDays }} jours.\n\n"
@@ -38,11 +49,11 @@ class DefaultController extends AbstractController
     {
         $first = null;
         $reregistrationMessage = '';
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $securityContext = $this->container->get('security.authorization_checker');
 
         if ($securityContext->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
-            $current_app_user = $this->get('security.token_storage')->getToken()->getUser();
+            $current_app_user = $this->getUser();
 
             if ($current_app_user->getBeneficiary() != null) { // member only
 
@@ -60,7 +71,7 @@ class DefaultController extends AbstractController
                 $cycle_end = $membership_service->getEndOfCycle($membership);
                 $dayAfterEndOfCycle = clone $cycle_end;
                 $dayAfterEndOfCycle->modify('+1 day');
-                $profileUrlHtml = '<a style="text-decoration:underline;color:white;" href="' . $this->get('router')->generate('fos_user_profile_show') . '"><i class="material-icons tiny">settings</i> ton profil</a>.';
+                $profileUrlHtml = '<a style="text-decoration:underline;color:white;" href="' . $this->generateUrl('fos_user_profile_show') . '"><i class="material-icons tiny">settings</i> ton profil</a>.';
                 if ($membership->getFrozenChange() && !$membership->getFrozen()) {
                     $now = new \DateTime('now');
                     $this->addFlash(
@@ -130,7 +141,7 @@ class DefaultController extends AbstractController
      */
     private function reregistrationMessage(EditableText $editableText, int $remainingDays, ?\DateTime $expirationDate): string
     {
-        $dynamicContent = $this->getDoctrine()->getRepository(DynamicContent::class)->findOneBy(['code' => 'REREGISTRATION_MESSAGE']);
+        $dynamicContent = $this->entityManager->getRepository(DynamicContent::class)->findOneBy(['code' => 'REREGISTRATION_MESSAGE']);
         $content = $dynamicContent ? $dynamicContent->getContent() : self::REREGISTRATION_MESSAGE_DEFAULT;
         $variables = ['remainingDays' => $remainingDays, 'expirationDate' => $expirationDate];
 
@@ -144,7 +155,7 @@ class DefaultController extends AbstractController
 
     public function footerAction()
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $socialNetworks = $em->getRepository(SocialNetwork::class)->findAllDisplayedFooter();
 
@@ -170,7 +181,7 @@ class DefaultController extends AbstractController
      */
     public function scheduleAction(ShiftService $shift_service)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $from = new \DateTime('today');
         $to = new \DateTime();

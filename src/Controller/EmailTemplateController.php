@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\EmailTemplate;
 use App\Form\EmailTemplateType;
 use App\Twig\EditableText;
@@ -20,6 +21,16 @@ use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 class EmailTemplateController extends AbstractController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    /**
      * Lists all email templates.
      *
      * @Route("/", name="email_template_list", methods={"GET"})
@@ -28,7 +39,7 @@ class EmailTemplateController extends AbstractController
      */
     public function listAction(Request $request, EditableText $editableText)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $emailTemplates = $em->getRepository(EmailTemplate::class)->findAll();
 
         $refusals = [];
@@ -51,8 +62,8 @@ class EmailTemplateController extends AbstractController
      */
     public function newAction(Request $request, EditableText $editableText)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $emailTemplate = new EmailTemplate();
         $form = $this->createForm(EmailTemplateType::class, $emailTemplate);
@@ -83,8 +94,8 @@ class EmailTemplateController extends AbstractController
      */
     public function editAction(Request $request, EmailTemplate $emailTemplate, EditableText $editableText)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $this->denyAccessUnlessGranted('edit', $emailTemplate);
 

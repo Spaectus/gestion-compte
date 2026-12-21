@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\ProcessUpdate;
 use App\Entity\Shift;
 use App\Form\ProcessUpdateType;
@@ -22,6 +23,16 @@ use Symfony\Component\Form\FormInterface;
 class ProcessUpdateController extends AbstractController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    /**
      * Lists all process updates.
      *
      * @Route("/", name="process_update_list", methods={"GET"})
@@ -32,7 +43,7 @@ class ProcessUpdateController extends AbstractController
     {
         // todo paginate
 
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $processUpdates = $em->getRepository(ProcessUpdate::class)->findBy([], ['date' => 'DESC']);
 
         $delete_forms = [];
@@ -72,7 +83,7 @@ class ProcessUpdateController extends AbstractController
         if ($request->isXMLHttpRequest()) {
             $date = trim($request->get('date'));
             $date = \DateTime::createFromFormat(\DateTimeInterface::W3C, $date);
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $nbOfNew = $em->getRepository(ProcessUpdate::class)->countFrom($date);
 
             return new JsonResponse(['count' => $nbOfNew, 'date' => $date->format(\DateTimeInterface::W3C)]);
@@ -99,7 +110,7 @@ class ProcessUpdateController extends AbstractController
             $emailTemplate->setDate(new \DateTime());
             $emailTemplate->setAuthor($this->getUser());
 
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->persist($emailTemplate);
             $em->flush();
             $this->addFlash('success', 'Mise à jour de procédure créée');
@@ -128,7 +139,7 @@ class ProcessUpdateController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->persist($processUpdate);
             $em->flush();
             $this->addFlash('success', 'Mise à jour de procédure éditée');
@@ -172,7 +183,7 @@ class ProcessUpdateController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->remove($processUpdate);
             $em->flush();
             $this->addFlash('success', "l'entrée a bien été supprimée");

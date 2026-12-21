@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\ShiftExemption;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Annotation\Route;
@@ -17,6 +18,16 @@ use Symfony\Component\Form\Form;
 class AdminShiftExemptionController extends AbstractController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    /**
      * Lists all shiftExemption entities.
      *
      * @Route("/", name="admin_shiftexemption_index", methods={"GET"})
@@ -25,7 +36,7 @@ class AdminShiftExemptionController extends AbstractController
      */
     public function indexAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $shiftExemptions = $em->getRepository(ShiftExemption::class)->findAll();
 
@@ -43,7 +54,7 @@ class AdminShiftExemptionController extends AbstractController
      */
     public function newAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $shiftExemption = new ShiftExemption();
         $form = $this->createForm('App\Form\ShiftExemptionType', $shiftExemption);
@@ -73,7 +84,7 @@ class AdminShiftExemptionController extends AbstractController
      */
     public function editAction(Request $request, ShiftExemption $shiftExemption)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->createForm('App\Form\ShiftExemptionType', $shiftExemption);
         $form->handleRequest($request);
@@ -102,7 +113,7 @@ class AdminShiftExemptionController extends AbstractController
      */
     public function deleteAction(Request $request, ShiftExemption $shiftExemption)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->getDeleteForm($shiftExemption);
         $form->handleRequest($request);

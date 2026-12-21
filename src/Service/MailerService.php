@@ -22,6 +22,9 @@ class MailerService implements FOSMailerInterface
     private $entity_manager;
     private $mailer;
     private $router;
+    /**
+     * @var Environment
+     */
     private $twig;
 
     public function __construct(

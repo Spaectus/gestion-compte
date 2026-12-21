@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\EmailLog;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
@@ -23,6 +24,16 @@ use Symfony\Component\Routing\Annotation\Route;
  */
 class EmailLogController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
     private const LIMIT_PER_PAGE = 25;
 
     /**
@@ -46,7 +57,7 @@ class EmailLogController extends AbstractController
             $page = (int) $form->get('page')->getData();
         }
 
-        $repository = $this->getDoctrine()->getRepository(EmailLog::class);
+        $repository = $this->entityManager->getRepository(EmailLog::class);
         $qb = $repository->createFilteredQueryBuilder($criteria);
 
         $paginator = new Paginator($qb, false);
@@ -79,7 +90,7 @@ class EmailLogController extends AbstractController
      */
     public function batchAction(Request $request, string $batchId): Response
     {
-        $repository = $this->getDoctrine()->getRepository(EmailLog::class);
+        $repository = $this->entityManager->getRepository(EmailLog::class);
         $summary = $repository->batchSummaries([$batchId])[$batchId] ?? null;
         if (null === $summary) {
             throw $this->createNotFoundException();
@@ -117,13 +128,13 @@ class EmailLogController extends AbstractController
         // The text of a group of mails is kept once, with its first mail.
         $body = $emailLog->getBody();
         if (null === $body && $batchId) {
-            $body = $this->getDoctrine()->getRepository(EmailLog::class)->batchBody($batchId);
+            $body = $this->entityManager->getRepository(EmailLog::class)->batchBody($batchId);
         }
 
         return $this->render('admin/mail/history/show.html.twig', [
             'email_log' => $emailLog,
             'body' => $body,
-            'batch_summary' => $batchId ? ($this->getDoctrine()->getRepository(EmailLog::class)->batchSummaries([$batchId])[$batchId] ?? null) : null,
+            'batch_summary' => $batchId ? ($this->entityManager->getRepository(EmailLog::class)->batchSummaries([$batchId])[$batchId] ?? null) : null,
         ]);
     }
 

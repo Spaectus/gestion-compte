@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Code;
 use App\Event\CodeNewEvent;
 use App\Helper\SwipeCard as SwipeCardHelper;
@@ -26,19 +28,31 @@ use Symfony\Component\Form\FormInterface;
  */
 class CodeController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    /**
+     * @var TokenStorageInterface
+     */
+    private $tokenStorage;
+
     // durée de validité du lien de confirmation "code_change_done" envoyé par email
     private const CODE_CHANGE_TOKEN_TTL = 30 * 24 * 60 * 60; // 30 jours
 
     private LoggerInterface $logger;
 
-    public function __construct(LoggerInterface $logger)
+    public function __construct(LoggerInterface $logger, EntityManagerInterface $entityManager, TokenStorageInterface $tokenStorage)
     {
+        $this->entityManager = $entityManager;
+        $this->tokenStorage = $tokenStorage;
         $this->logger = $logger;
     }
 
     public function homepageDashboardAction()
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $codes = $em->getRepository(Code::class)->findBy(['closed' => 0], ['createdAt' => 'DESC']);
         if (!$codes) {
@@ -57,7 +71,7 @@ class CodeController extends AbstractController
      */
     public function listAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $this->logger->info('CODE : codes_list', ['username' => $this->getUser()->getUsername()]);
 
@@ -92,7 +106,7 @@ class CodeController extends AbstractController
      */
     public function newAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $codeform = $this->createFormBuilder()
             ->setAction($this->generateUrl('code_edit'))
@@ -147,8 +161,8 @@ class CodeController extends AbstractController
      */
     public function generateAction(Request $request, EventDispatcherInterface $event_dispatcher)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_app_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_app_user = $this->getUser();
 
         $my_open_codes = $em->getRepository(Code::class)->findBy(['closed' => 0, 'registrar' => $current_app_user], ['createdAt' => 'DESC']);
         $old_codes = $em->getRepository(Code::class)->findBy(['closed' => 0], ['createdAt' => 'DESC']);
@@ -218,7 +232,7 @@ class CodeController extends AbstractController
      */
     public function toggleAction(Request $request, Code $code)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         if ($code->getClosed()) {
             $this->denyAccessUnlessGranted('open', $code);
@@ -243,14 +257,14 @@ class CodeController extends AbstractController
      */
     public function closeAllButMineAction(Request $request, SwipeCardHelper $swipeCardHelper)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $securityContext = $this->container->get('security.authorization_checker');
 
         $logged_out = false;
         $previousToken = null;
 
         if ($securityContext->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
-            $current_app_user = $this->get('security.token_storage')->getToken()->getUser();
+            $current_app_user = $this->getUser();
             $this->logger->info('CODE : confirm code change (logged in)', ['username' => $current_app_user->getUsername()]);
         } else {
             $token = $request->get('token');
@@ -268,10 +282,10 @@ class CodeController extends AbstractController
             }
             $current_app_user = $em->getRepository(User::class)->findOneBy(['username' => $username]);
             if ($current_app_user) {
-                $previousToken = $this->get('security.token_storage')->getToken();
+                $previousToken = $this->tokenStorage->getToken();
                 $logged_out = true;
-                $token = new UsernamePasswordToken($current_app_user, null, 'main', $current_app_user->getRoles());
-                $this->get('security.token_storage')->setToken($token);
+                $token = new UsernamePasswordToken($current_app_user, 'main', $current_app_user->getRoles());
+                $this->tokenStorage->setToken($token);
                 $this->logger->info('CODE : confirm code change (logged out)', ['username' => $current_app_user->getUsername()]);
             } else {
                 // mute
@@ -295,7 +309,7 @@ class CodeController extends AbstractController
         $em->flush();
 
         if ($logged_out) {
-            $this->get('security.token_storage')->setToken($previousToken);
+            $this->tokenStorage->setToken($previousToken);
         }
 
         $this->addFlash('success', 'Bien enregistré, merci !');
@@ -317,7 +331,7 @@ class CodeController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->remove($code);
             $em->flush();
 

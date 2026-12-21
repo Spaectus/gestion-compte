@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Membership;
 use App\Entity\TimeLog;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
@@ -21,6 +22,16 @@ use Symfony\Component\Routing\Annotation\Route;
 class ApiTimeLogController extends AbstractApiController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    /**
      * The time log of a membership, oldest first.
      *
      * The membership is designated by its member number (the one on the
@@ -36,7 +47,7 @@ class ApiTimeLogController extends AbstractApiController
      */
     public function listAction(Request $request, int $memberNumber): JsonResponse
     {
-        $membership = $this->getDoctrine()->getRepository(Membership::class)->findOneBy(['member_number' => $memberNumber]);
+        $membership = $this->entityManager->getRepository(Membership::class)->findOneBy(['member_number' => $memberNumber]);
         if (!$membership) {
             return $this->error(404, 'membership_not_found', 'No membership with this member number.');
         }
@@ -65,7 +76,7 @@ class ApiTimeLogController extends AbstractApiController
         }
         [$page, $limit] = $pagination;
 
-        $timeLogs = $this->getDoctrine()->getRepository(TimeLog::class)->findOfMembershipPaginated(
+        $timeLogs = $this->entityManager->getRepository(TimeLog::class)->findOfMembershipPaginated(
             $membership,
             $from,
             $to,

@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\HelloassoPayment;
 use App\Event\HelloassoEvent;
 use App\Form\AutocompleteBeneficiaryType;
@@ -26,6 +28,22 @@ use Symfony\Component\Form\FormInterface;
 class HelloassoController extends AbstractController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    /**
+     * @var TokenStorageInterface
+     */
+    private $tokenStorage;
+
+    public function __construct(EntityManagerInterface $entityManager, TokenStorageInterface $tokenStorage)
+    {
+        $this->entityManager = $entityManager;
+        $this->tokenStorage = $tokenStorage;
+    }
+
+    /**
      * Helloasso payments list.
      *
      * @Route("/payments", name="helloasso_payments", methods={"GET"})
@@ -38,7 +56,7 @@ class HelloassoController extends AbstractController
             $currentPage = 1;
         }
         $limit = 50;
-        $max = $this->getDoctrine()->getManager()->createQueryBuilder()->from('App\Entity\HelloassoPayment', 'n')
+        $max = $this->entityManager->createQueryBuilder()->from('App\Entity\HelloassoPayment', 'n')
             ->select('count(n.id)')
             ->getQuery()
             ->getSingleScalarResult()
@@ -49,7 +67,7 @@ class HelloassoController extends AbstractController
             $page_count += (($max % $limit) > 0) ? 1 : 0;
         }
 
-        $payments = $this->getDoctrine()->getManager()
+        $payments = $this->entityManager
             ->getRepository(HelloassoPayment::class)
             ->findBy([], ['createdAt' => 'DESC', 'date' => 'DESC'], $limit, ($currentPage - 1) * $limit)
         ;
@@ -170,7 +188,7 @@ class HelloassoController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             if ($payment->getRegistration()) {
                 $this->addFlash('error', 'ce paiement est lié à une adhésion');
 
@@ -318,7 +336,7 @@ class HelloassoController extends AbstractController
      */
     public function orphanExitAndConfirm(Request $request, HelloassoPayment $payment, $code)
     {
-        $this->get('security.token_storage')->setToken(null);
+        $this->tokenStorage->setToken(null);
         $request->getSession()->invalidate();
 
         return $this->redirectToRoute('helloasso_resolve_orphan', ['id' => $payment->getId(), 'code' => $code]);

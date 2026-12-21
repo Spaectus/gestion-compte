@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use Twig\Environment;
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\User;
 use App\Helper\SwipeCard;
 use App\Service\SearchUserFormHelper;
@@ -30,6 +32,22 @@ use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
  */
 class AdminController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    /**
+     * @var Environment
+     */
+    private $twig;
+
+    public function __construct(EntityManagerInterface $entityManager, Environment $twig)
+    {
+        $this->entityManager = $entityManager;
+        $this->twig = $twig;
+    }
+
     /**
      * Admin panel.
      *
@@ -67,7 +85,7 @@ class AdminController extends AbstractController
 
         $action = $form->get('action')->getData();
 
-        $qb = $formHelper->initSearchQuery($this->getDoctrine()->getManager());
+        $qb = $formHelper->initSearchQuery($this->entityManager);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $formHelper->processSearchFormData($form, $qb);
@@ -168,7 +186,7 @@ class AdminController extends AbstractController
      */
     public function nonMemberUsersAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $non_members = $em->getRepository(User::class)->findNonMembers();
 
@@ -188,7 +206,7 @@ class AdminController extends AbstractController
      */
     public function adminUsersAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $admins = $em->getRepository(User::class)->findByRole('ROLE_ADMIN');
         $delete_forms = [];
@@ -217,7 +235,7 @@ class AdminController extends AbstractController
      */
     public function rolesListAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $roles_hierarchy = $this->getParameter('security.role_hierarchy.roles');
         $roles_list = array_merge(['ROLE_USER'], array_keys($roles_hierarchy));
@@ -228,8 +246,8 @@ class AdminController extends AbstractController
             $role_icon_key = strtolower($role_code) . '_material_icon';
             $role_name_key = strtolower($role_code) . '_name';
             $role['code'] = $role_code;
-            $role['icon'] = $this->get('twig')->getGlobals()[strtolower($role_icon_key)] ?? '';
-            $role['name'] = $this->get('twig')->getGlobals()[strtolower($role_name_key)] ?? '';
+            $role['icon'] = $this->twig->getGlobals()[strtolower($role_icon_key)] ?? '';
+            $role['name'] = $this->twig->getGlobals()[strtolower($role_name_key)] ?? '';
             $role['children'] = in_array($role_code, array_keys($roles_hierarchy)) ? implode(', ', $roles_hierarchy[$role_code]) : '';
             $role['user_count'] = count($em->getRepository(User::class)->findByRole($role_code));
             array_push($roles_list_enriched, $role);

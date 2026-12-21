@@ -6,7 +6,7 @@ namespace App\Service;
 
 use App\Repository\CommissionRepository;
 use App\Repository\FormationRepository;
-use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -412,7 +412,7 @@ class SearchUserFormHelper
     }
 
     /**
-     * @param EntityManager $doctrineManager
+     * @param EntityManagerInterface $doctrineManager
      * @param null|mixed    $type
      *
      * @return QueryBuilder

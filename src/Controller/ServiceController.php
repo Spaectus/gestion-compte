@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Service;
 use App\Form\ServiceType;
 use Liip\ImagineBundle\Imagine\Cache\CacheManager;
@@ -20,11 +21,17 @@ use Symfony\Component\Form\FormInterface;
  */
 class ServiceController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
     private CacheManager $cacheManager;
     private UploaderHelper $uploaderHelper;
 
-    public function __construct(CacheManager $cacheManager, UploaderHelper $uploaderHelper)
+    public function __construct(CacheManager $cacheManager, UploaderHelper $uploaderHelper, EntityManagerInterface $entityManager)
     {
+        $this->entityManager = $entityManager;
         $this->uploaderHelper = $uploaderHelper;
         $this->cacheManager = $cacheManager;
     }
@@ -38,7 +45,7 @@ class ServiceController extends AbstractController
      */
     public function listAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $services = $em->getRepository(Service::class)->findAll();
 
         return $this->render('admin/service/list.html.twig', [
@@ -56,7 +63,7 @@ class ServiceController extends AbstractController
      */
     public function navlistAction()
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $services = $em->getRepository(Service::class)->findBy(['public' => 1]);
 
         return $this->render('admin/service/navlist.html.twig', [
@@ -80,7 +87,7 @@ class ServiceController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->persist($service);
             $em->flush();
 
@@ -112,7 +119,7 @@ class ServiceController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->persist($service);
             $em->flush();
 
@@ -145,7 +152,7 @@ class ServiceController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->remove($service);
             $em->flush();
 

@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\DynamicContent;
 use App\Twig\EditableText;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -18,6 +19,16 @@ use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 class DynamicContentController extends AbstractController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    /**
      * Lists all dynamic contents.
      *
      * @Route("/", name="dynamic_content_list", methods={"GET"})
@@ -26,7 +37,7 @@ class DynamicContentController extends AbstractController
      */
     public function listAction(Request $request, EditableText $editableText)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $dynamicContents = $em->getRepository(DynamicContent::class)->findAll();
         $dynamicContentsByType = [];
         $refusals = [];
@@ -55,8 +66,8 @@ class DynamicContentController extends AbstractController
      */
     public function dynamicContentEditAction(Request $request, DynamicContent $dynamicContent, EditableText $editableText)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $form = $this->createForm('App\Form\DynamicContentType', $dynamicContent);
         $form->handleRequest($request);

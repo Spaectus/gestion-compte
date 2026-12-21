@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Beneficiary;
 use App\Entity\EmailLog;
 use App\Entity\Shift;
@@ -39,6 +40,16 @@ use Symfony\Component\Routing\Annotation\Route;
 class MailController extends AbstractController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    /**
      * Edit a message.
      *
      * @Route("/to/{id}", name="mail_edit_one_beneficiary", methods={"GET","POST"})
@@ -60,7 +71,7 @@ class MailController extends AbstractController
     public function mailBucketShift(Request $request, Shift $shift, MailerService $mailer_service)
     {
         if ($shift) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $shifts = $em->getRepository(Shift::class)->findBy(['job' => $shift->getJob(), 'start' => $shift->getStart(), 'end' => $shift->getEnd()]);
             $beneficiaries = [];
             foreach ($shifts as $shift) {
@@ -87,7 +98,7 @@ class MailController extends AbstractController
     {
         $form = $formHelper->getSearchForm($this->createFormBuilder());
         $form->handleRequest($request);
-        $qb = $formHelper->initSearchQuery($this->getDoctrine()->getManager());
+        $qb = $formHelper->initSearchQuery($this->entityManager);
 
         $to = [];
         if ($form->isSubmitted() && $form->isValid()) {
@@ -119,7 +130,7 @@ class MailController extends AbstractController
         $mailform = $this->getMailForm($mailer_service);
         $mailform->handleRequest($request);
         if ($mailform->isSubmitted() && $mailform->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             // beneficiaries
             $beneficiaries = $mailform->get('to')->getData();
             // non-member
@@ -272,7 +283,7 @@ class MailController extends AbstractController
 
     private function getNonMemberEmails()
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $non_members = $em->getRepository(User::class)->findNonMembers(true);
         $list = [];
         foreach ($non_members as $non_member) {

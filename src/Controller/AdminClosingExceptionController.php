@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\ClosingException;
 use App\Form\ClosingExceptionType;
 use App\Repository\ClosingExceptionRepository;
@@ -21,6 +22,16 @@ use Symfony\Component\Form\FormInterface;
 class AdminClosingExceptionController extends AbstractController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    /**
      * Admin closing exception home.
      *
      * @Route("/", name="admin_closingexception_index", methods={"GET"})
@@ -29,7 +40,7 @@ class AdminClosingExceptionController extends AbstractController
      */
     public function indexAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         /** @var ClosingExceptionRepository $repository */
         $repository = $em->getRepository(ClosingException::class);
@@ -59,7 +70,7 @@ class AdminClosingExceptionController extends AbstractController
      */
     public function listAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $closingExceptions = $em->getRepository(ClosingException::class)->findAll();
 
@@ -85,8 +96,8 @@ class AdminClosingExceptionController extends AbstractController
      */
     public function newAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $closingException = new ClosingException();
 
@@ -118,7 +129,7 @@ class AdminClosingExceptionController extends AbstractController
      */
     public function deleteAction(Request $request, ClosingException $closingException)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->getDeleteForm($closingException);
         $form->handleRequest($request);

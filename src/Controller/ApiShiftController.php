@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Shift;
 use App\Repository\ShiftRepository;
 use App\Service\ShiftBookingService;
@@ -23,6 +24,16 @@ use Symfony\Component\Routing\Annotation\Route;
  */
 class ApiShiftController extends AbstractApiController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
     private const MAX_PERIOD_DAYS = 31;
 
     /**
@@ -65,7 +76,7 @@ class ApiShiftController extends AbstractApiController
         }
         [$page, $limit] = $pagination;
 
-        $shifts = $this->getDoctrine()->getRepository(Shift::class)->findOverlappingPaginated(
+        $shifts = $this->entityManager->getRepository(Shift::class)->findOverlappingPaginated(
             $from,
             $to,
             $filter,
@@ -92,7 +103,7 @@ class ApiShiftController extends AbstractApiController
      */
     public function showAction(int $id): JsonResponse
     {
-        $shift = $this->getDoctrine()->getRepository(Shift::class)->find($id);
+        $shift = $this->entityManager->getRepository(Shift::class)->find($id);
         if (!$shift) {
             return $this->error(404, 'shift_not_found', 'No such shift.');
         }
@@ -138,7 +149,7 @@ class ApiShiftController extends AbstractApiController
 
     private function findShift(int $id): ?Shift
     {
-        $shift = $this->getDoctrine()->getRepository(Shift::class)->find($id);
+        $shift = $this->entityManager->getRepository(Shift::class)->find($id);
 
         return $shift instanceof Shift ? $shift : null;
     }

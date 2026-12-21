@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Beneficiary;
 use App\Entity\Membership;
 use App\Form\BeneficiaryType;
@@ -14,6 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Regex;
@@ -30,6 +32,22 @@ class BeneficiaryController extends AbstractController
 
     private const FIRSTNAME_TOO_SHORT = 'Indique au moins 2 lettres du prénom.';
 
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    /**
+     * @var RequestStack
+     */
+    private $requestStack;
+
+    public function __construct(EntityManagerInterface $entityManager, RequestStack $requestStack)
+    {
+        $this->entityManager = $entityManager;
+        $this->requestStack = $requestStack;
+    }
+
     private $_current_app_user;
 
     /**
@@ -38,7 +56,7 @@ class BeneficiaryController extends AbstractController
     public function getCurrentAppUser(): UserInterface
     {
         if (!$this->_current_app_user) {
-            $this->_current_app_user = $this->get('security.token_storage')->getToken()->getUser();
+            $this->_current_app_user = $this->getUser();
         }
 
         return $this->_current_app_user;
@@ -60,7 +78,7 @@ class BeneficiaryController extends AbstractController
         $editForm->handleRequest($request);
 
         if ($editForm->isSubmitted() && $editForm->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->flush();
 
             $this->addFlash('success', 'Mise à jour effectuée');
@@ -86,7 +104,7 @@ class BeneficiaryController extends AbstractController
         $this->denyAccessUnlessGranted('edit', $member);
 
         $member->setMainBeneficiary($beneficiary);
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $em->persist($member);
         $em->flush();
 
@@ -120,7 +138,7 @@ class BeneficiaryController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
 
             // first we remove the beneficiary from the current member
             $member->removeBeneficiary($beneficiary);
@@ -190,7 +208,7 @@ class BeneficiaryController extends AbstractController
                 return $this->redirectToShow($member);
             }
 
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->remove($beneficiary);
             $em->flush();
         }
@@ -226,7 +244,7 @@ class BeneficiaryController extends AbstractController
      */
     public function findMemberNumberAction(Request $request): Response
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $loggedIn = $this->isGranted('IS_AUTHENTICATED_REMEMBERED');
 
         $form = $this->createFormBuilder()
@@ -285,10 +303,10 @@ class BeneficiaryController extends AbstractController
     private function redirectToShow(Membership $member): RedirectResponse
     {
         $user = $member->getMainBeneficiary()->getUser(); // FIXME
-        if ($this->get('security.authorization_checker')->isGranted('ROLE_ADMIN')) {
+        if ($this->isGranted('ROLE_ADMIN')) {
             return $this->redirectToRoute('member_show', ['member_number' => $member->getMemberNumber()]);
         }
 
-        return $this->redirectToRoute('member_show', ['member_number' => $member->getMemberNumber(), 'token' => $user->getTmpToken($this->get('request_stack')->getCurrentRequest()->getSession()->get('token_key') . $this->getCurrentAppUser()->getUsername())]);
+        return $this->redirectToRoute('member_show', ['member_number' => $member->getMemberNumber(), 'token' => $user->getTmpToken($this->requestStack->getSession()->get('token_key') . $this->getCurrentAppUser()->getUsername())]);
     }
 }

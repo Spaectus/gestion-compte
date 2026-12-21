@@ -25,6 +25,16 @@ use Symfony\Component\Routing\Annotation\Route;
 class ApiMembershipController extends AbstractApiController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    /**
      * The memberships, by member number.
      *
      * Query: status (active, the default: not withdrawn; withdrawn; frozen:
@@ -56,7 +66,7 @@ class ApiMembershipController extends AbstractApiController
         [$page, $limit] = $pagination;
 
         /** @var MembershipRepository $repository */
-        $repository = $this->getDoctrine()->getRepository(Membership::class);
+        $repository = $this->entityManager->getRepository(Membership::class);
 
         $items = [];
         foreach ($repository->findSummariesByStatus($status, $limit, ($page - 1) * $limit) as $row) {
@@ -91,7 +101,7 @@ class ApiMembershipController extends AbstractApiController
         [$page, $limit] = $pagination;
 
         /** @var MembershipRepository $repository */
-        $repository = $this->getDoctrine()->getRepository(Membership::class);
+        $repository = $this->entityManager->getRepository(Membership::class);
         $memberships = $repository->findInCyclesPaginated($limit, ($page - 1) * $limit);
 
         $now = new \DateTime('now');
@@ -112,7 +122,7 @@ class ApiMembershipController extends AbstractApiController
             $to = max(array_column($cycles, 'end'));
 
             /** @var EntityManagerInterface $em */
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $shifts = $em->createQuery('SELECT IDENTITY(b.membership) AS membershipId, s.start AS start, s.end AS end FROM App\Entity\Shift s JOIN s.shifter b WHERE IDENTITY(b.membership) IN (:ids) AND s.end >= :from AND s.start <= :to')
                 ->setParameter('ids', $ids)
                 ->setParameter('from', $from)
@@ -201,7 +211,7 @@ class ApiMembershipController extends AbstractApiController
     public function showAction(int $memberNumber, MembershipService $membershipService): JsonResponse
     {
         /** @var MembershipRepository $repository */
-        $repository = $this->getDoctrine()->getRepository(Membership::class);
+        $repository = $this->entityManager->getRepository(Membership::class);
         $row = $repository->findSummaryByMemberNumber($memberNumber);
 
         /** @var null|Membership $membership */

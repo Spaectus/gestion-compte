@@ -2,6 +2,9 @@
 
 namespace App\Controller;
 
+use Twig\Environment;
+use Symfony\Component\Form\FormFactoryInterface;
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Job;
 use App\Entity\Shift;
 use App\Entity\ShiftBucket;
@@ -40,6 +43,21 @@ use Symfony\Component\Form\Form;
  */
 class ShiftController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    /**
+     * @var FormFactoryInterface
+     */
+    private $formFactory;
+
+    /**
+     * @var Environment
+     */
+    private $twig;
+
     private $forbid_own_shift_book_admin;
     private $forbid_own_shift_free_admin;
     private $forbid_own_shift_validate_admin;
@@ -55,8 +73,14 @@ class ShiftController extends AbstractController
         bool $use_fly_and_fixed,
         bool $use_time_log_saving,
         $time_log_saving_shift_free_min_time_in_advance_days,
-        bool $time_log_saving_shift_free_allow_only_if_enough_saving
+        bool $time_log_saving_shift_free_allow_only_if_enough_saving,
+        EntityManagerInterface $entityManager,
+        FormFactoryInterface $formFactory,
+        Environment $twig
     ) {
+        $this->entityManager = $entityManager;
+        $this->formFactory = $formFactory;
+        $this->twig = $twig;
         $this->forbid_own_shift_book_admin = $forbid_own_shift_book_admin;
         $this->forbid_own_shift_free_admin = $forbid_own_shift_free_admin;
         $this->forbid_own_shift_validate_admin = $forbid_own_shift_validate_admin;
@@ -73,8 +97,8 @@ class ShiftController extends AbstractController
      */
     public function newAction(Request $request, ShiftService $shift_service)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $job = $em->getRepository(Job::class)->findOneBy([]);
 
@@ -85,7 +109,7 @@ class ShiftController extends AbstractController
         }
 
         $shift = new Shift();
-        $form = $this->get('form.factory')->createNamed('bucket_shift_add_form', ShiftType::class, $shift);
+        $form = $this->formFactory->createNamed('bucket_shift_add_form', ShiftType::class, $shift);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -110,7 +134,7 @@ class ShiftController extends AbstractController
         if ($request->isXmlHttpRequest()) {
             if ($success) {
                 $bucket = $shift_service->getShiftBucketFromShift($shift);
-                $card =  $this->get('twig')->render('admin/booking/_partial/bucket_card.html.twig', [
+                $card =  $this->twig->render('admin/booking/_partial/bucket_card.html.twig', [
                     'bucket' => $bucket,
                     'start' => 6,
                     'end' => 22,
@@ -150,8 +174,8 @@ class ShiftController extends AbstractController
      */
     public function bookShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher, ShiftBookingService $booking_service): Response
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $content = json_decode($request->getContent());
         $beneficiaryId = $content->beneficiaryId;
@@ -188,8 +212,8 @@ class ShiftController extends AbstractController
      */
     public function bookShiftAdminAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher, BeneficiaryService $beneficiary_service, ShiftBookingService $booking_service)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $form = $this->createShiftBookAdminForm($shift);
         $form->handleRequest($request);
@@ -215,7 +239,7 @@ class ShiftController extends AbstractController
                 $success = false;
                 $message = 'Désolé, ce bénévole est exempté de créneau sur cette période';
                 // check if user is allowed to book shift
-            } elseif ($shifter_is_current_user && $this->forbid_own_shift_book_admin && !$this->get('security.authorization_checker')->isGranted('ROLE_ADMIN')) {
+            } elseif ($shifter_is_current_user && $this->forbid_own_shift_book_admin && !$this->isGranted('ROLE_ADMIN')) {
                 $success = false;
                 $message = 'Vous ne pouvez pas réserver votre propre créneau.';
             } else {
@@ -234,7 +258,7 @@ class ShiftController extends AbstractController
         if ($request->isXmlHttpRequest()) {
             if ($success) {
                 $bucket = $shift_service->getShiftBucketFromShift($shift);
-                $card =  $this->get('twig')->render('admin/booking/_partial/bucket_card.html.twig', [
+                $card =  $this->twig->render('admin/booking/_partial/bucket_card.html.twig', [
                     'bucket' => $bucket,
                     'start' => 6,
                     'end' => 22,
@@ -264,8 +288,8 @@ class ShiftController extends AbstractController
      */
     public function freeShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $this->denyAccessUnlessGranted(ShiftVoter::FREE, $shift);
 
@@ -316,8 +340,8 @@ class ShiftController extends AbstractController
      */
     public function freeShiftAdminAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $this->denyAccessUnlessGranted(ShiftVoter::FREE, $shift);
 
@@ -328,7 +352,7 @@ class ShiftController extends AbstractController
             $shifter_is_current_user = $current_user->getBeneficiary() == $shift->getShifter();
             $shift_can_be_freed = $shift_service->canFreeShift($shift->getShifter(), $shift, true);
             // check if user is allowed to free shift
-            if ($shifter_is_current_user && $this->forbid_own_shift_free_admin && !$this->get('security.authorization_checker')->isGranted('ROLE_ADMIN')) {
+            if ($shifter_is_current_user && $this->forbid_own_shift_free_admin && !$this->isGranted('ROLE_ADMIN')) {
                 $success = false;
                 $message = 'Vous ne pouvez pas annuler votre propre créneau.';
             }
@@ -377,7 +401,7 @@ class ShiftController extends AbstractController
         if ($request->isXmlHttpRequest()) {
             if ($success) {
                 $bucket = $shift_service->getShiftBucketFromShift($shift);
-                $card =  $this->get('twig')->render('admin/booking/_partial/bucket_card.html.twig', [
+                $card =  $this->twig->render('admin/booking/_partial/bucket_card.html.twig', [
                     'bucket' => $bucket,
                     'start' => 6,
                     'end' => 22,
@@ -407,8 +431,8 @@ class ShiftController extends AbstractController
      */
     public function validateShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher, ShiftBookingService $booking_service)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $this->denyAccessUnlessGranted(ShiftVoter::VALIDATE, $shift);
 
@@ -420,7 +444,7 @@ class ShiftController extends AbstractController
             $current = $shift->getWasCarriedOut() == 1;
             $shifter_is_current_user = $current_user->getBeneficiary() == $shift->getShifter();
             // check if user is allowed to (in)validate shift
-            if ($shifter_is_current_user && $this->forbid_own_shift_validate_admin && !$this->get('security.authorization_checker')->isGranted('ROLE_ADMIN')) {
+            if ($shifter_is_current_user && $this->forbid_own_shift_validate_admin && !$this->isGranted('ROLE_ADMIN')) {
                 $success = false;
                 $message = 'Vous ne pouvez pas ' . ($validate ? 'valider' : 'invalider') . ' votre propre créneau.';
             }
@@ -442,7 +466,7 @@ class ShiftController extends AbstractController
         if ($request->isXmlHttpRequest()) {
             if ($success) {
                 $bucket = $shift_service->getShiftBucketFromShift($shift);
-                $card =  $this->get('twig')->render('admin/booking/_partial/bucket_card.html.twig', [
+                $card =  $this->twig->render('admin/booking/_partial/bucket_card.html.twig', [
                     'bucket' => $bucket,
                     'start' => 6,
                     'end' => 22,
@@ -470,8 +494,8 @@ class ShiftController extends AbstractController
      */
     public function acceptReservedShiftAction(Request $request, Shift $shift, EventDispatcherInterface $event_dispatcher)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         if (!$shift->getId()) {
             $this->addFlash('error', 'Créneau pas trouvé');
@@ -513,8 +537,8 @@ class ShiftController extends AbstractController
      */
     public function rejectReservedShiftAction(Request $request, Shift $shift)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         if (!$shift->getId()) {
             $this->addFlash('error', 'Créneau pas trouvé');
@@ -553,7 +577,7 @@ class ShiftController extends AbstractController
      */
     public function deleteShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->createShiftDeleteForm($shift);
         $form->handleRequest($request);
@@ -575,7 +599,7 @@ class ShiftController extends AbstractController
             if ($success) {
                 $bucket = $shift_service->getShiftBucketFromShift($shift);
                 if (count($bucket->getShifts()) > 0) {
-                    $card =  $this->get('twig')->render('admin/booking/_partial/bucket_card.html.twig', [
+                    $card =  $this->twig->render('admin/booking/_partial/bucket_card.html.twig', [
                         'bucket' => $bucket,
                         'start' => 6,
                         'end' => 22,
@@ -614,7 +638,7 @@ class ShiftController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $coShifters = $em->getRepository(Beneficiary::class)->findCoShifters($shift);
         $form = $this->createShiftContactForm($shift, $coShifters);
@@ -682,7 +706,7 @@ class ShiftController extends AbstractController
         $title = $request->query->has('title') ? ($request->get('title') == 1) : true;
 
         if ($job_id) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $job = $em->getRepository(Job::class)->find($job_id);
             if ($job) {
                 $shifts = $em->getRepository(Shift::class)->findFutures(null, $job);
@@ -729,7 +753,7 @@ class ShiftController extends AbstractController
      */
     private function createShiftBookAdminForm(Shift $shift)
     {
-        $form = $this->get('form.factory')->createNamedBuilder('shift_book_forms_' . $shift->getId())
+        $form = $this->formFactory->createNamedBuilder('shift_book_forms_' . $shift->getId())
             ->setAction($this->generateUrl('shift_book_admin', ['id' => $shift->getId()]))
             ->add('shifter', AutocompleteBeneficiaryType::class, ['label' => 'Numéro d\'adhérent ou nom du membre', 'required' => true])
         ;
@@ -760,7 +784,7 @@ class ShiftController extends AbstractController
      */
     private function createShiftDeleteForm(Shift $shift)
     {
-        return $this->get('form.factory')->createNamedBuilder('shift_delete_forms_' . $shift->getId())
+        return $this->formFactory->createNamedBuilder('shift_delete_forms_' . $shift->getId())
             ->setAction($this->generateUrl('shift_delete', ['id' => $shift->getId()]))
             ->setMethod('DELETE')
             ->getForm()
@@ -793,7 +817,7 @@ class ShiftController extends AbstractController
      */
     private function createShiftFreeAdminForm(Shift $shift)
     {
-        return $this->get('form.factory')->createNamedBuilder('shift_free_forms_' . $shift->getId())
+        return $this->formFactory->createNamedBuilder('shift_free_forms_' . $shift->getId())
             ->setAction($this->generateUrl('shift_free_admin', ['id' => $shift->getId()]))
             ->add('reason', TextareaType::class, ['required' => false, 'label' => 'Justification éventuelle', 'attr' => ['class' => 'materialize-textarea']])
             ->setMethod('POST')
@@ -810,7 +834,7 @@ class ShiftController extends AbstractController
      */
     private function createShiftValidateInvalidateAdminForm(Shift $shift)
     {
-        return $this->get('form.factory')->createNamedBuilder('shift_validate_invalidate_forms_' . $shift->getId())
+        return $this->formFactory->createNamedBuilder('shift_validate_invalidate_forms_' . $shift->getId())
             ->setAction($this->generateUrl('shift_validate_admin', ['id' => $shift->getId()]))
             ->add('validate', HiddenType::class, [
                 'data'  => ($shift->getWasCarriedOut() ? 0 : 1),
@@ -830,7 +854,7 @@ class ShiftController extends AbstractController
      */
     private function createShiftContactForm(Shift $shift, $coShifters = null)
     {
-        return $this->get('form.factory')->createNamedBuilder('shift_contact_form_' . $shift->getId())
+        return $this->formFactory->createNamedBuilder('shift_contact_form_' . $shift->getId())
             ->add('to', AutocompleteBeneficiaryCollectionType::class, [
                 'label' => 'A',
                 'data' => $coShifters,

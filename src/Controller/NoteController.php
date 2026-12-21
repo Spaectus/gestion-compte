@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Membership;
 use App\Entity\Note;
 use App\Form\NoteType;
@@ -9,6 +10,7 @@ use Symfony\Component\Form\Form;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\Form\FormInterface;
 
@@ -19,12 +21,28 @@ use Symfony\Component\Form\FormInterface;
  */
 class NoteController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    /**
+     * @var RequestStack
+     */
+    private $requestStack;
+
+    public function __construct(EntityManagerInterface $entityManager, RequestStack $requestStack)
+    {
+        $this->entityManager = $entityManager;
+        $this->requestStack = $requestStack;
+    }
+
     private $_current_app_user;
 
     public function getCurrentAppUser()
     {
         if (!$this->_current_app_user) {
-            $this->_current_app_user = $this->get('security.token_storage')->getToken()->getUser();
+            $this->_current_app_user = $this->getUser();
         }
 
         return $this->_current_app_user;
@@ -48,7 +66,7 @@ class NoteController extends AbstractController
         $note_form->handleRequest($request);
 
         if ($note_form->isSubmitted() && $note_form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->persist($new_note);
             $em->flush();
             if ($new_note->getSubject()) {
@@ -75,7 +93,7 @@ class NoteController extends AbstractController
         $note_form->handleRequest($request);
 
         if ($note_form->isSubmitted() && $note_form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->persist($note);
             $em->flush();
             if ($note->getSubject()) {
@@ -120,7 +138,7 @@ class NoteController extends AbstractController
         $member = $note->getSubject();
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->remove($note);
             $em->flush();
             $this->addFlash('success', 'la note a bien été supprimée');
@@ -136,10 +154,10 @@ class NoteController extends AbstractController
     private function redirectToShow(Membership $member)
     {
         $user = $member->getMainBeneficiary()->getUser(); // FIXME
-        if ($this->get('security.authorization_checker')->isGranted('ROLE_ADMIN')) {
+        if ($this->isGranted('ROLE_ADMIN')) {
             return $this->redirectToRoute('member_show', ['member_number' => $member->getMemberNumber()]);
         }
 
-        return $this->redirectToRoute('member_show', ['member_number' => $member->getMemberNumber(), 'token' => $user->getTmpToken($this->get('request_stack')->getCurrentRequest()->getSession()->get('token_key') . $this->getCurrentAppUser()->getUsername())]);
+        return $this->redirectToRoute('member_show', ['member_number' => $member->getMemberNumber(), 'token' => $user->getTmpToken($this->requestStack->getSession()->get('token_key') . $this->getCurrentAppUser()->getUsername())]);
     }
 }

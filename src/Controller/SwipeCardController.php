@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Doctrine\ORM\EntityManagerInterface;
 use App\Helper\QrCodePng;
 use App\Entity\Beneficiary;
 use App\Helper\SwipeCard as SwipeCardHelper;
@@ -28,13 +30,25 @@ use App\Entity\SwipeCard;
  */
 class SwipeCardController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    /**
+     * @var TokenStorageInterface
+     */
+    private $tokenStorage;
+
     /** CSRF token of the badge forms (pair, enable, disable, delete). */
     public const CSRF_TOKEN_ID = 'swipe_card';
 
     private SwipeCardHelper $swipeCardHelper;
 
-    public function __construct(SwipeCardHelper $swipeCardHelper)
+    public function __construct(SwipeCardHelper $swipeCardHelper, EntityManagerInterface $entityManager, TokenStorageInterface $tokenStorage)
     {
+        $this->entityManager = $entityManager;
+        $this->tokenStorage = $tokenStorage;
         $this->swipeCardHelper = $swipeCardHelper;
     }
 
@@ -50,7 +64,7 @@ class SwipeCardController extends AbstractController
      */
     public function swipeInAction(Request $request, $code, EventDispatcherInterface $event_dispatcher)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $code = $this->swipeCardHelper->vigenereDecode($code);
         $card = $em->getRepository(SwipeCard::class)->findLastEnable($code);
@@ -63,8 +77,8 @@ class SwipeCardController extends AbstractController
             }
         } else {
             $user = $card->getBeneficiary()->getUser();
-            $token = new UsernamePasswordToken($user, $user->getPassword(), 'main', $user->getRoles());
-            $this->get('security.token_storage')->setToken($token);
+            $token = new UsernamePasswordToken($user, 'main', $user->getRoles());
+            $this->tokenStorage->setToken($token);
             $event = new InteractiveLoginEvent($request, $token);
             $event_dispatcher->dispatch($event, 'security.interactive_login');
         }
@@ -91,8 +105,8 @@ class SwipeCardController extends AbstractController
 
             return $this->redirectToRoute('homepage');
         }
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $referer = $request->headers->get('referer');
         $code = $request->get('code');
@@ -176,8 +190,8 @@ class SwipeCardController extends AbstractController
 
             return $this->redirectToRoute('homepage');
         }
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $referer = $request->headers->get('referer');
         $code = $request->get('code');
@@ -233,8 +247,8 @@ class SwipeCardController extends AbstractController
 
             return $this->redirectToRoute('homepage');
         }
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $referer = $request->headers->get('referer');
         $code = $request->get('code');
@@ -281,7 +295,7 @@ class SwipeCardController extends AbstractController
 
             return $this->redirectToRoute('homepage');
         }
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $referer = $request->headers->get('referer');
         $code = $request->get('code');
@@ -332,7 +346,7 @@ class SwipeCardController extends AbstractController
     {
         $code = urldecode($code);
         $code = $this->swipeCardHelper->vigenereDecode($code);
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $card = $em->getRepository(SwipeCard::class)->findOneBy(['code' => $code]);
         if (!$card) {
             throw $this->createAccessDeniedException();
@@ -366,7 +380,7 @@ class SwipeCardController extends AbstractController
     {
         $code = urldecode($code);
         $code = $this->swipeCardHelper->vigenereDecode($code);
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $card = $em->getRepository(SwipeCard::class)->findOneBy(['code' => $code]);
         if (!$card instanceof SwipeCardEntity) {
             throw $this->createAccessDeniedException();

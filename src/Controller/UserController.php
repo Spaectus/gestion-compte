@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\AnonymousBeneficiary;
 use App\Entity\Client;
 use App\Entity\User;
@@ -22,6 +23,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 
 /**
@@ -31,12 +33,28 @@ use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
  */
 class UserController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    /**
+     * @var RequestStack
+     */
+    private $requestStack;
+
+    public function __construct(EntityManagerInterface $entityManager, RequestStack $requestStack)
+    {
+        $this->entityManager = $entityManager;
+        $this->requestStack = $requestStack;
+    }
+
     private $_current_app_user;
 
     public function getCurrentAppUser()
     {
         if (!$this->_current_app_user) {
-            $this->_current_app_user = $this->get('security.token_storage')->getToken()->getUser();
+            $this->_current_app_user = $this->getUser();
         }
 
         return $this->_current_app_user;
@@ -49,11 +67,11 @@ class UserController extends AbstractController
      */
     public function installAdminAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $user = $em->getRepository(User::class)->findByRole('ROLE_SUPER_ADMIN');
 
         if (count($user) > 0) { // main super admin exist
-            if ($this->get('security.authorization_checker')->isGranted('ROLE_ADMIN')) {
+            if ($this->isGranted('ROLE_ADMIN')) {
                 $new_admin = new User();
                 $form = $this->createForm(UserAdminType::class, $new_admin);
                 $form->handleRequest($request);
@@ -93,7 +111,7 @@ class UserController extends AbstractController
      */
     public function changePasswordAction(Request $request, EventDispatcherInterface $event_dispatcher)
     {
-        if (!$this->get('security.authorization_checker')->isGranted('IS_AUTHENTICATED_FULLY')) {
+        if (!$this->isGranted('IS_AUTHENTICATED_FULLY')) {
             throw $this->createAccessDeniedException();
         }
         $formBuilder = $this->createFormBuilder();
@@ -107,7 +125,7 @@ class UserController extends AbstractController
             if ($form->getData()['password'] === $form->getData()['password_repeat']) {
                 $this->getUser()->setPlainPassword($form->getData()['password']);
 
-                $em = $this->getDoctrine()->getManager();
+                $em = $this->entityManager;
                 $em->persist($this->getUser());
                 $em->flush();
 
@@ -135,7 +153,7 @@ class UserController extends AbstractController
      */
     public function quickNewAction(Request $request, MailerInterface $mailer, EventDispatcherInterface $event_dispatcher)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $ab = new AnonymousBeneficiary();
 
@@ -173,7 +191,7 @@ class UserController extends AbstractController
      */
     public function removeRoleAction(Request $request, User $user, $role)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $current_user = $this->getCurrentAppUser();
 
         if (!$this->isCsrfTokenValid('user_role_' . $user->getId() . '_' . $role, $request->request->get('_token'))) {
@@ -217,7 +235,7 @@ class UserController extends AbstractController
      */
     public function addRoleAction(Request $request, User $user, $role)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $current_user = $this->getCurrentAppUser();
 
         if (!$this->isCsrfTokenValid('user_role_' . $user->getId() . '_' . $role, $request->request->get('_token'))) {
@@ -276,18 +294,18 @@ class UserController extends AbstractController
      */
     public function removeClientUserAction(User $user, $client_id)
     {
-        if (!$this->get('security.authorization_checker')->isGranted('IS_AUTHENTICATED_FULLY')) {
+        if (!$this->isGranted('IS_AUTHENTICATED_FULLY')) {
             throw $this->createAccessDeniedException();
         }
-        if (!$this->get('security.authorization_checker')->isGranted('ROLE_ADMIN') && ($this->getCurrentAppUser() != $user)) {
+        if (!$this->isGranted('ROLE_ADMIN') && ($this->getCurrentAppUser() != $user)) {
             throw $this->createAccessDeniedException();
         }
         if ($client_id) {
-            $client = $this->getDoctrine()->getManager()->getRepository(Client::class)->find($client_id);
+            $client = $this->entityManager->getRepository(Client::class)->find($client_id);
             if ($client->getId()) {
                 if ($user->getClients()->contains($client)) {
                     $user->removeClient($client);
-                    $this->getDoctrine()->getManager()->flush($user);
+                    $this->entityManager->flush($user);
                     $this->addFlash('success', 'Le service a bien été supprimé de votre compte');
                 } else {
                     $this->addFlash('error', 'ce client n\'est pas associé à votre compte');
@@ -313,7 +331,7 @@ class UserController extends AbstractController
      */
     public function deleteAction(Request $request, User $user)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->createDeleteForm($user);
         $form->handleRequest($request);
@@ -338,7 +356,7 @@ class UserController extends AbstractController
     public function preUsersAction()
     {
         /** @var AnonymousBeneficiary[] $anonymousBeneficiaries */
-        $anonymousBeneficiaries = $this->getDoctrine()->getRepository(AnonymousBeneficiary::class)->findBy(
+        $anonymousBeneficiaries = $this->entityManager->getRepository(AnonymousBeneficiary::class)->findBy(
             [],
             ['createdAt' => 'DESC']
         );
@@ -360,7 +378,7 @@ class UserController extends AbstractController
         $event_dispatcher->dispatch(new AnonymousBeneficiaryRecallEvent($anonymousBeneficiary), AnonymousBeneficiaryRecallEvent::NAME);
 
         $anonymousBeneficiary->setRecallDate(new \DateTime());
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
         $em->persist($anonymousBeneficiary);
         $em->flush();
 
@@ -380,8 +398,8 @@ class UserController extends AbstractController
      */
     public function preUsersDeleteAction(AnonymousBeneficiary $anonymousBeneficiary, SessionInterface $session)
     {
-        $this->getDoctrine()->getManager()->remove($anonymousBeneficiary);
-        $this->getDoctrine()->getManager()->flush();
+        $this->entityManager->remove($anonymousBeneficiary);
+        $this->entityManager->flush();
 
         $this->addFlash('success', 'La pré-adhésion a bien été supprimée');
 
@@ -430,11 +448,11 @@ class UserController extends AbstractController
     {
         if ($user->getBeneficiary()) {
             $memberNumber = $user->getBeneficiary()->getMembership()->getMemberNumber();
-            if ($this->get('security.authorization_checker')->isGranted('ROLE_ADMIN')) {
+            if ($this->isGranted('ROLE_ADMIN')) {
                 return $this->redirectToRoute('member_show', ['member_number' => $memberNumber]);
             }
 
-            return $this->redirectToRoute('member_show', ['member_number' => $memberNumber, 'token' => $user->getTmpToken($this->get('request_stack')->getCurrentRequest()->getSession()->get('token_key') . $this->getCurrentAppUser()->getUsername())]);
+            return $this->redirectToRoute('member_show', ['member_number' => $memberNumber, 'token' => $user->getTmpToken($this->requestStack->getSession()->get('token_key') . $this->getCurrentAppUser()->getUsername())]);
         }
 
         return $this->redirectToRoute('homepage');

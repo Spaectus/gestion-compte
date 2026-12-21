@@ -16,9 +16,12 @@ use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
  */
 class ApiController extends AbstractController
 {
-    protected function getUser(): array
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getActiveUser(): array
     {
-        $user = $this->get('security.token_storage')->getToken()->getUser();
+        $user = $this->getUser();
         $beneficiary = $user->getBeneficiary();
         $withDrawn = false;
         if ($beneficiary) {
@@ -52,10 +55,10 @@ class ApiController extends AbstractController
      */
     public function userAction()
     {
-        if ($this->get('security.authorization_checker')->isGranted('ROLE_PREVIOUS_ADMIN')) { // DO NOT ALLOW OAUTH ON LOGIN AS
+        if ($this->isGranted('IS_IMPERSONATOR')) { // DO NOT ALLOW OAUTH ON LOGIN AS
             throw $this->createAccessDeniedException();
         }
-        $response = $this->getUser();
+        $response = $this->getActiveUser();
         if (!$response['user']) {
             return new JsonResponse($response);
         }
@@ -73,10 +76,10 @@ class ApiController extends AbstractController
      */
     public function nextcloudUserAction()
     {
-        if ($this->get('security.authorization_checker')->isGranted('ROLE_PREVIOUS_ADMIN')) { // DO NOT ALLOW OAUTH ON LOGIN AS
+        if ($this->isGranted('IS_IMPERSONATOR')) { // DO NOT ALLOW OAUTH ON LOGIN AS
             throw $this->createAccessDeniedException();
         }
-        $response = $this->getUser();
+        $response = $this->getActiveUser();
         if (!$response['user']) {
             return new JsonResponse($response);
         }
@@ -100,13 +103,13 @@ class ApiController extends AbstractController
      */
     public function gitlabUserAction()
     {
-        if (!$this->get('security.authorization_checker')->isGranted('IS_AUTHENTICATED_FULLY')) {
+        if (!$this->isGranted('IS_AUTHENTICATED_FULLY')) {
             throw $this->createAccessDeniedException();
         }
-        if ($this->get('security.authorization_checker')->isGranted('ROLE_PREVIOUS_ADMIN')) { // DO NOT ALLOW OAUTH ON LOGIN AS
+        if ($this->isGranted('IS_IMPERSONATOR')) { // DO NOT ALLOW OAUTH ON LOGIN AS
             throw $this->createAccessDeniedException();
         }
-        $response = $this->getUser();
+        $response = $this->getActiveUser();
         if (!$response['user']) {
             return new JsonResponse($response);
         }

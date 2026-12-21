@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Membership;
 use App\Entity\TimeLog;
 use App\Form\TimeLogType;
@@ -20,13 +21,19 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
  */
 class TimeLogController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
     private $forbid_own_timelog_new_admin;
 
     /** @var MembershipEditToken */
     private $editToken;
 
-    public function __construct(bool $forbid_own_timelog_new_admin, MembershipEditToken $editToken)
+    public function __construct(bool $forbid_own_timelog_new_admin, MembershipEditToken $editToken, EntityManagerInterface $entityManager)
     {
+        $this->entityManager = $entityManager;
         $this->editToken = $editToken;
         $this->forbid_own_timelog_new_admin = $forbid_own_timelog_new_admin;
     }
@@ -40,7 +47,7 @@ class TimeLogController extends AbstractController
      */
     public function newAction(Request $request, Membership $member, TimeLogService $time_log_service)
     {
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $current_user = $this->getUser();
 
         $timeLog = $time_log_service->initCustomTimeLog($member);
 
@@ -50,7 +57,7 @@ class TimeLogController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $member_is_current_user = $current_user->getMembership() == $member;
             // check if user is allowed to create timelog
-            if ($member_is_current_user && $this->forbid_own_timelog_new_admin && !$this->get('security.authorization_checker')->isGranted('ROLE_ADMIN')) {
+            if ($member_is_current_user && $this->forbid_own_timelog_new_admin && !$this->isGranted('ROLE_ADMIN')) {
                 $this->addFlash('error', 'Vous ne pouvez pas vous rajouter de log de temps.');
 
                 return $this->redirectToShow($member);
@@ -58,7 +65,7 @@ class TimeLogController extends AbstractController
             $timeLog->setTime($form->get('time')->getData());
             $timeLog->setDescription($form->get('description')->getData());
 
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->entityManager;
             $em->persist($timeLog);
             $em->flush();
 
@@ -84,8 +91,8 @@ class TimeLogController extends AbstractController
      */
     public function timelogDeleteAction(Membership $member, $timelog_id)
     {
-        $em = $this->getDoctrine()->getManager();
-        $timeLog = $this->getDoctrine()->getManager()->getRepository(TimeLog::class)->find($timelog_id);
+        $em = $this->entityManager;
+        $timeLog = $this->entityManager->getRepository(TimeLog::class)->find($timelog_id);
         if ($timeLog->getMembership() === $member) {
             $em->remove($timeLog);
             $em->flush();
@@ -104,7 +111,7 @@ class TimeLogController extends AbstractController
         if (!$securityContext->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
             return $this->redirectToRoute('homepage');
         }
-        if ($this->get('security.authorization_checker')->isGranted('ROLE_USER_MANAGER')) {
+        if ($this->isGranted('ROLE_USER_MANAGER')) {
             return $this->redirectToRoute('member_show', ['member_number' => $member->getMemberNumber()]);
         }
 

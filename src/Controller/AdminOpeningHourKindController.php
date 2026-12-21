@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\OpeningHourKind;
 use App\Form\OpeningHourKindType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -18,6 +19,16 @@ use Symfony\Component\Form\FormInterface;
 class AdminOpeningHourKindController extends AbstractController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    /**
      * Lists all opening hour kinds.
      *
      * @Route("/", name="admin_openinghour_kind_list", methods={"GET"})
@@ -26,7 +37,7 @@ class AdminOpeningHourKindController extends AbstractController
      */
     public function listAction()
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $openingHourKinds = $em->getRepository(OpeningHourKind::class)->findAll();
 
@@ -44,8 +55,8 @@ class AdminOpeningHourKindController extends AbstractController
      */
     public function newAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $openingHourKind = new OpeningHourKind();
         $form = $this->createForm(OpeningHourKindType::class, $openingHourKind);
@@ -75,8 +86,8 @@ class AdminOpeningHourKindController extends AbstractController
      */
     public function editAction(Request $request, OpeningHourKind $openingHourKind)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $form = $this->createForm(OpeningHourKindType::class, $openingHourKind);
         $form->handleRequest($request);
@@ -107,7 +118,7 @@ class AdminOpeningHourKindController extends AbstractController
      */
     public function deleteAction(Request $request, OpeningHourKind $openingHourKind)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->getDeleteForm($openingHourKind);
         $form->handleRequest($request);

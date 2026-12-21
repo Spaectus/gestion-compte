@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Form\FormFactoryInterface;
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Beneficiary;
 use App\Entity\Job;
 use App\Entity\Period;
@@ -34,10 +36,22 @@ use Symfony\Component\Form\Form;
  */
 class AdminPeriodController extends AbstractController
 {
+    /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    /**
+     * @var FormFactoryInterface
+     */
+    private $formFactory;
+
     private $cycle_type;
 
-    public function __construct($cycle_type)
+    public function __construct($cycle_type, EntityManagerInterface $entityManager, FormFactoryInterface $formFactory)
     {
+        $this->entityManager = $entityManager;
+        $this->formFactory = $formFactory;
         $this->cycle_type = $cycle_type;
     }
 
@@ -50,7 +64,7 @@ class AdminPeriodController extends AbstractController
      */
     public function indexAction(Request $request, PeriodFormHelper $formHelper)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $defaults = [
             'job' => null,
@@ -96,8 +110,8 @@ class AdminPeriodController extends AbstractController
      */
     public function newPeriodAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $period = new Period();
         $job = $em->getRepository(Job::class)->findOneBy([]);
@@ -140,8 +154,8 @@ class AdminPeriodController extends AbstractController
      */
     public function editPeriodAction(Request $request, Period $period)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $form = $this->createForm(PeriodType::class, $period);
         $form->handleRequest($request);
@@ -209,8 +223,8 @@ class AdminPeriodController extends AbstractController
      */
     public function newPeriodPositionAction(Request $request, Period $period)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $position = new PeriodPosition();
         $form = $this->createForm(PeriodPositionType::class, $position);
@@ -258,7 +272,7 @@ class AdminPeriodController extends AbstractController
      */
     public function deletePeriodPositionAction(Request $request, Period $period, PeriodPosition $position)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->createPeriodPositionDeleteForm($period, $position);
         $form->handleRequest($request);
@@ -282,8 +296,8 @@ class AdminPeriodController extends AbstractController
      */
     public function bookPeriodPositionAction(Request $request, Period $period, PeriodPosition $position, BeneficiaryService $beneficiary_service): Response
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $form = $this->createPeriodPositionBookForm($period, $position);
         $form->handleRequest($request);
@@ -332,8 +346,8 @@ class AdminPeriodController extends AbstractController
      */
     public function freePeriodPositionAction(Request $request, Period $period, PeriodPosition $position, EventDispatcherInterface $event_dispatcher)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $form = $this->createPeriodPositionFreeForm($period, $position);
         $form->handleRequest($request);
@@ -367,7 +381,7 @@ class AdminPeriodController extends AbstractController
      */
     public function deletePeriodAction(Request $request, Period $period)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->createPeriodDeleteForm($period);
         $form->handleRequest($request);
@@ -391,8 +405,8 @@ class AdminPeriodController extends AbstractController
      */
     public function copyPeriodAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
-        $current_user = $this->get('security.token_storage')->getToken()->getUser();
+        $em = $this->entityManager;
+        $current_user = $this->getUser();
 
         $now = new \DateTime('now');
 
@@ -532,7 +546,7 @@ class AdminPeriodController extends AbstractController
      */
     private function createPeriodPositionBookForm(Period $period, PeriodPosition $position)
     {
-        return $this->get('form.factory')->createNamedBuilder('positions_book_forms_' . $position->getId())
+        return $this->formFactory->createNamedBuilder('positions_book_forms_' . $position->getId())
             ->setAction($this->generateUrl('admin_periodposition_book', ['id' => $period->getId(), 'position' => $position->getId()]))
             ->setMethod('POST')
             ->add('shifter', AutocompleteBeneficiaryType::class, ['label' => 'Numéro d\'adhérent ou nom du membre', 'required' => true])
@@ -550,7 +564,7 @@ class AdminPeriodController extends AbstractController
      */
     private function createPeriodPositionFreeForm(Period $period, PeriodPosition $position)
     {
-        return $this->get('form.factory')->createNamedBuilder('positions_free_forms_' . $position->getId())
+        return $this->formFactory->createNamedBuilder('positions_free_forms_' . $position->getId())
             ->setAction($this->generateUrl('admin_periodposition_free', ['id' => $period->getId(), 'position' => $position->getId()]))
             ->setMethod('POST')
             ->getForm()
@@ -567,7 +581,7 @@ class AdminPeriodController extends AbstractController
      */
     private function createPeriodPositionDeleteForm(Period $period, PeriodPosition $position)
     {
-        return $this->get('form.factory')->createNamedBuilder('positions_delete_forms_' . $position->getId())
+        return $this->formFactory->createNamedBuilder('positions_delete_forms_' . $position->getId())
             ->setAction($this->generateUrl('admin_periodposition_delete', ['id' => $period->getId(), 'position' => $position->getId()]))
             ->setMethod('DELETE')
             ->getForm()

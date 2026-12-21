@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\EventKind;
 use App\Form\EventKindType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -18,6 +19,16 @@ use Symfony\Component\Form\FormInterface;
 class AdminEventKindController extends AbstractController
 {
     /**
+     * @var EntityManagerInterface
+     */
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    /**
      * Lists all event kinds.
      *
      * @Route("/", name="admin_event_kind_list", methods={"GET"})
@@ -26,7 +37,7 @@ class AdminEventKindController extends AbstractController
      */
     public function listAction()
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $eventKinds = $em->getRepository(EventKind::class)->findAll();
 
@@ -44,7 +55,7 @@ class AdminEventKindController extends AbstractController
      */
     public function newAction(Request $request)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $eventKind = new EventKind();
         $form = $this->createForm(EventKindType::class, $eventKind);
@@ -73,7 +84,7 @@ class AdminEventKindController extends AbstractController
      */
     public function editAction(Request $request, EventKind $eventKind)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->createForm(EventKindType::class, $eventKind);
         $form->handleRequest($request);
@@ -103,7 +114,7 @@ class AdminEventKindController extends AbstractController
      */
     public function deleteAction(Request $request, EventKind $eventKind)
     {
-        $em = $this->getDoctrine()->getManager();
+        $em = $this->entityManager;
 
         $form = $this->getDeleteForm($eventKind);
         $form->handleRequest($request);
