@@ -51,7 +51,7 @@ class SwipeCard
 
     public function vigenereDecode($string)
     {
-        $string = base64_decode($string);
+        $string = base64_decode((string) $string);
         $return = str_pad('', strlen($string), ' ', STR_PAD_LEFT);
         $key = $this->getKey(strlen($string));
         for ($pos = 0; $pos < strlen($string); ++$pos) {

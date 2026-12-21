@@ -218,7 +218,7 @@ class BookingController extends AbstractController
     /**
      * @Route("/day/{day}/{beneficiary}/{cycle}", name="booking_by_day", methods={"GET","POST"})
      */
-    public function indexByDayAction(Request $request, string $day, ?Beneficiary $beneficiary = null, int $cycle = 0, ShiftService $shift_service): Response
+    public function indexByDayAction(Request $request, string $day, ShiftService $shift_service, ?Beneficiary $beneficiary = null, int $cycle = 0): Response
     {
         // L'utilisateur⋅ice doit être connecté⋅e pour accéder aux données d'un bénéficiaire
         if (!is_null($beneficiary)) {
