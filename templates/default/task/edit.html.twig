@@ -15,10 +15,13 @@
             {{ form_label(form.commissions) }}
             {{ form_widget(form.commissions) }}
         </div>
-        <div class="col s6">
-            {{ form_label(form.owners) }}
-            {{ form_widget(form.owners) }}
-        </div>
+        {# owners are offered once the task has commissions (see TaskType) #}
+        {% if form.owners is defined %}
+            <div class="col s6">
+                {{ form_label(form.owners) }}
+                {{ form_widget(form.owners) }}
+            </div>
+        {% endif %}
     </div>
     <div class="row">
         <div class="col s3">
