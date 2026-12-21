@@ -4,16 +4,14 @@ namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
+use App\Repository\RegistrationRepository;
 
 /**
  * Registration.
- *
- * @ORM\Table(name="registration")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\RegistrationRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: RegistrationRepository::class)]
+#[ORM\Table(name: 'registration')]
 class Registration
 {
     public const TYPE_CASH = 1;
@@ -25,71 +23,54 @@ class Registration
 
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="date", type="datetime")
      */
     #[Assert\Type('\DateTimeInterface')]
+    #[ORM\Column(name: 'date', type: 'datetime')]
     private $date;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="amount", type="string", length=255)
      */
     #[Assert\NotBlank(message: 'Un montant est requis')]
+    #[ORM\Column(name: 'amount', type: 'string', length: 255)]
     private $amount;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="mode", type="integer")
      */
     #[Assert\NotBlank(message: 'Un mode de paiement est requis')]
+    #[ORM\Column(name: 'mode', type: 'integer')]
     private $mode;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Membership", inversedBy="registrations")
-     *
-     * @ORM\JoinColumn(name="membership_id", referencedColumnName="id", onDelete="CASCADE")
-     */
+    #[ORM\ManyToOne(targetEntity: Membership::class, inversedBy: 'registrations')]
+    #[ORM\JoinColumn(name: 'membership_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     private $membership;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User", inversedBy="recordedRegistrations")
-     *
-     * @ORM\JoinColumn(name="registrar_id", referencedColumnName="id", onDelete="SET NULL")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'recordedRegistrations')]
+    #[ORM\JoinColumn(name: 'registrar_id', referencedColumnName: 'id', onDelete: 'SET NULL')]
     private $registrar;
 
-    /**
-     * @ORM\OneToOne(targetEntity="HelloassoPayment", mappedBy="registration", cascade={"persist"}, fetch="EAGER")
-     */
+    #[ORM\OneToOne(targetEntity: HelloassoPayment::class, mappedBy: 'registration', cascade: ['persist'], fetch: 'EAGER')]
     private $helloassoPayment;
 
     private $is_new;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
     #[Assert\Type('\DateTimeInterface')]
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

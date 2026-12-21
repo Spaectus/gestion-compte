@@ -5,47 +5,38 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 use Doctrine\Common\Collections\Collection;
+use App\Repository\EventKindRepository;
 
 /**
  * EventKind.
- *
- * @ORM\Table(name="event_kind")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\EventKindRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: EventKindRepository::class)]
+#[ORM\Table(name: 'event_kind')]
 class EventKind
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="name", type="string", length=255)
      */
     #[Assert\NotBlank]
+    #[ORM\Column(name: 'name', type: 'string', length: 255)]
     private $name;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Event", mappedBy="kind", cascade={"persist"})
-     */
+    #[ORM\OneToMany(targetEntity: Event::class, mappedBy: 'kind', cascade: ['persist'])]
     private $events;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
     /**
@@ -56,9 +47,7 @@ class EventKind
         return $this->name;
     }
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

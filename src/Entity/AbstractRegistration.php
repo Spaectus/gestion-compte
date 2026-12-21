@@ -6,11 +6,9 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * AbstractRegistration.
- *
- * @ORM\Table(name="view_abstract_registration")
- *
- * @ORM\Entity(readOnly=true)
  */
+#[ORM\Entity(readOnly: true)]
+#[ORM\Table(name: 'view_abstract_registration')]
 class AbstractRegistration
 {
     public const TYPE_ANONYMOUS = 2;
@@ -18,67 +16,53 @@ class AbstractRegistration
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="id", type="string")
-     *
-     * @ORM\Id
      */
+    #[ORM\Column(name: 'id', type: 'string')]
+    #[ORM\Id]
     private $id;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="type", type="integer")
      */
+    #[ORM\Column(name: 'type', type: 'integer')]
     private $type;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="date", type="datetime")
      */
+    #[ORM\Column(name: 'date', type: 'datetime')]
     private $date;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="start_date", type="datetime")
      */
+    #[ORM\Column(name: 'start_date', type: 'datetime')]
     private $start_date;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="amount", type="string", length=255)
      */
+    #[ORM\Column(name: 'amount', type: 'string', length: 255)]
     private $amount;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="mode", type="integer")
      */
+    #[ORM\Column(name: 'mode', type: 'integer')]
     private $mode;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User", inversedBy="recordedRegistrations")
-     *
-     * @ORM\JoinColumn(name="registrar_id", referencedColumnName="id", onDelete="SET NULL")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'recordedRegistrations')]
+    #[ORM\JoinColumn(name: 'registrar_id', referencedColumnName: 'id', onDelete: 'SET NULL')]
     private $registrar;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="beneficiary", type="string", length=255)
      */
+    #[ORM\Column(name: 'beneficiary', type: 'string', length: 255)]
     private $beneficiary;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Membership")
-     *
-     * @ORM\JoinColumn(name="membership_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: Membership::class)]
+    #[ORM\JoinColumn(name: 'membership_id', referencedColumnName: 'id')]
     private $membership;
 
     /**

@@ -4,59 +4,45 @@ namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
+use App\Repository\ClosingExceptionRepository;
 
 /**
  * ClosingException.
- *
- * @ORM\Table(name="closing_exception")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\ClosingExceptionRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: ClosingExceptionRepository::class)]
+#[ORM\Table(name: 'closing_exception')]
 class ClosingException
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
-    /**
-     * @ORM\Column(name="date", type="date")
-     */
     #[Assert\Type('\DateTimeInterface')]
+    #[ORM\Column(name: 'date', type: 'date')]
     private $date;
 
     /**
      * @var string
-     *
-     * @ORM\Column(type="string", length=255, nullable=true)
      */
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private $reason;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="created_by_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'created_by_id', referencedColumnName: 'id')]
     private $createdBy;
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

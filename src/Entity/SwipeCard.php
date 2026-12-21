@@ -4,79 +4,62 @@ namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use Picqer\Barcode\BarcodeGeneratorPNG;
+use App\Repository\SwipeCardRepository;
 
 /**
  * SwipeCard.
- *
- * @ORM\Table(name="swipe_card")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\SwipeCardRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: SwipeCardRepository::class)]
+#[ORM\Table(name: 'swipe_card')]
 class SwipeCard
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="disabled_at", type="datetime", nullable=true)
      */
+    #[ORM\Column(name: 'disabled_at', type: 'datetime', nullable: true)]
     private $disabled_at;
 
     /**
      * @var int
-     *
-     * @ORM\Column(name="number", type="integer")
      */
+    #[ORM\Column(name: 'number', type: 'integer')]
     private $number;
 
     /**
      * @var bool
-     *
-     * @ORM\Column(name="enable", type="boolean", nullable=true, options={"default" : 0})
      */
+    #[ORM\Column(name: 'enable', type: 'boolean', nullable: true, options: ['default' => 0])]
     private $enable;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="code", type="string", length=50, unique=true)
      */
+    #[ORM\Column(name: 'code', type: 'string', length: 50, unique: true)]
     private $code;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Beneficiary", inversedBy="swipe_cards")
-     *
-     * @ORM\JoinColumn(name="beneficiary_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: Beneficiary::class, inversedBy: 'swipe_cards')]
+    #[ORM\JoinColumn(name: 'beneficiary_id', referencedColumnName: 'id')]
     private $beneficiary;
 
-    /**
-     * @ORM\OneToMany(targetEntity="SwipeCardLog", mappedBy="swipeCard",cascade={"persist"})
-     */
+    #[ORM\OneToMany(targetEntity: SwipeCardLog::class, mappedBy: 'swipeCard', cascade: ['persist'])]
     private $logs;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

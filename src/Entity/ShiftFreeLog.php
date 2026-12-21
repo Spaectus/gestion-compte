@@ -3,83 +3,64 @@
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
+use App\Repository\ShiftFreeLogRepository;
 
 /**
  * ShiftFreeLog.
- *
- * @ORM\Table(name="shiftfreelog")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\ShiftFreeLogRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: ShiftFreeLogRepository::class)]
+#[ORM\Table(name: 'shiftfreelog')]
 class ShiftFreeLog
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Shift", inversedBy="freeLogs")
-     *
-     * @ORM\JoinColumn(referencedColumnName="id", onDelete="SET NULL")
-     */
+    #[ORM\ManyToOne(targetEntity: Shift::class, inversedBy: 'freeLogs')]
+    #[ORM\JoinColumn(referencedColumnName: 'id', onDelete: 'SET NULL')]
     private $shift;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="shift_string", type="text")
      */
+    #[ORM\Column(name: 'shift_string', type: 'text')]
     private $shiftString;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Beneficiary", cascade={"remove"})
-     *
-     * @ORM\JoinColumn(referencedColumnName="id", onDelete="CASCADE")
-     */
+    #[ORM\ManyToOne(targetEntity: Beneficiary::class, cascade: ['remove'])]
+    #[ORM\JoinColumn(referencedColumnName: 'id', onDelete: 'CASCADE')]
     private $beneficiary;
 
     /**
      * @var bool
-     *
-     * @ORM\Column(name="fixe", type="boolean", options={"default" : 0}, nullable=false)
      */
+    #[ORM\Column(name: 'fixe', type: 'boolean', options: ['default' => 0], nullable: false)]
     private $fixe = false;
 
     /**
      * @var string
-     *
-     * @ORM\Column(type="string", length=255, nullable=true)
      */
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private $reason;
 
     /**
      * @var string
-     *
-     * @ORM\Column(type="string", length=255, nullable=true)
      */
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private $requestRoute;
 
     /**
      * @var \DateTimeImmutable
-     *
-     * @ORM\Column(name="created_at", type="datetime_immutable")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
     private $createdAt;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(referencedColumnName: 'id')]
     private $createdBy;
 
     public function getId(): ?int
@@ -87,9 +68,7 @@ class ShiftFreeLog
         return $this->id;
     }
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

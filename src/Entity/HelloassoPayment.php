@@ -3,97 +3,80 @@
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
+use App\Repository\HelloassoPaymentRepository;
 
 /**
  * HelloassoNotification.
- *
- * @ORM\Table(name="helloasso_payment")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\HelloassoPaymentRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: HelloassoPaymentRepository::class)]
+#[ORM\Table(name: 'helloasso_payment')]
 class HelloassoPayment
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * @var int
-     *
-     * @ORM\Column(name="payment_id", type="integer", unique=true)
      */
+    #[ORM\Column(name: 'payment_id', type: 'integer', unique: true)]
     private $paymentId;
 
     /**
      * @var int
-     *
-     * @ORM\Column(name="campaign_id", type="integer", nullable=true)
      */
+    #[ORM\Column(name: 'campaign_id', type: 'integer', nullable: true)]
     private $campaignId;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="date", type="datetime")
      */
+    #[ORM\Column(name: 'date', type: 'datetime')]
     private $date;
 
     /**
      * @var float
-     *
-     * @ORM\Column(name="amount", type="float")
      */
+    #[ORM\Column(name: 'amount', type: 'float')]
     private $amount;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="email", type="string")
      */
+    #[ORM\Column(name: 'email', type: 'string')]
     private $email;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="payer_first_name", type="string")
      */
+    #[ORM\Column(name: 'payer_first_name', type: 'string')]
     private $payer_first_name;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="payer_last_name", type="string")
      */
+    #[ORM\Column(name: 'payer_last_name', type: 'string')]
     private $payer_last_name;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="status", type="string")
      */
+    #[ORM\Column(name: 'status', type: 'string')]
     private $status;
 
-    /**
-     * @ORM\OneToOne(targetEntity="Registration", inversedBy="helloassoPayment", fetch="EAGER")
-     *
-     * @ORM\JoinColumn(name="registration_id", referencedColumnName="id", onDelete="SET NULL")
-     */
+    #[ORM\OneToOne(targetEntity: Registration::class, inversedBy: 'helloassoPayment', fetch: 'EAGER')]
+    #[ORM\JoinColumn(name: 'registration_id', referencedColumnName: 'id', onDelete: 'SET NULL')]
     private $registration;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
     /**
@@ -104,9 +87,7 @@ class HelloassoPayment
         return '#' . $this->getId() . ' de ' . $this->getEmail() . ' le ' . $this->getCreatedAt()->format('d/m/Y à H:i') . ' ' . $this->getAmount() . ' €';
     }
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

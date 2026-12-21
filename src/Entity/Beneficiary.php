@@ -8,170 +8,129 @@ use Doctrine\ORM\Mapping\OrderBy;
 use Symfony\Component\Validator\Constraints as Assert;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
+use App\Repository\BeneficiaryRepository;
 
 /**
  * Beneficiary.
- *
- * @ORM\Table(name="beneficiary")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\BeneficiaryRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: BeneficiaryRepository::class)]
+#[ORM\Table(name: 'beneficiary')]
 class Beneficiary
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="lastname", type="string", length=255)
      */
     #[Assert\NotBlank(message: 'Le nom du bénéficiaire est requis')]
+    #[ORM\Column(name: 'lastname', type: 'string', length: 255)]
     private $lastname;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="firstname", type="string", length=255)
      */
     #[Assert\NotBlank(message: 'Le prénom du bénéficiaire est requis')]
+    #[ORM\Column(name: 'firstname', type: 'string', length: 255)]
     private $firstname;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="phone", type="string", length=255, nullable=true)
      */
+    #[ORM\Column(name: 'phone', type: 'string', length: 255, nullable: true)]
     private $phone;
 
     /**
      * @var Address
      *              One Beneficiary has One Address
-     *
-     * @ORM\OneToOne(targetEntity="Address", inversedBy="beneficiary", cascade={"persist", "remove"}, orphanRemoval=true)
-     *
-     * @ORM\JoinColumn(name="address_id", referencedColumnName="id")
-     *
-     * The address is required or optional depending on ADDRESS_REQUIRED_FOR_MEMBERSHIP (see BeneficiaryType).
      */
     #[Assert\Valid]
+    #[ORM\OneToOne(targetEntity: Address::class, inversedBy: 'beneficiary', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[ORM\JoinColumn(name: 'address_id', referencedColumnName: 'id')]
     private $address;
 
     /**
      * @var bool
-     *
-     * @ORM\Column(name="flying", type="boolean", options={"default" : 0}, nullable=false)
      */
+    #[ORM\Column(name: 'flying', type: 'boolean', options: ['default' => 0], nullable: false)]
     private $flying;
 
-    /**
-     * @ORM\OneToOne(targetEntity="User", inversedBy="beneficiary", cascade={"persist", "remove"})
-     *
-     * @ORM\JoinColumn(name="user_id", referencedColumnName="id",nullable=false)
-     */
     #[Assert\NotNull]
     #[Assert\Valid]
+    #[ORM\OneToOne(targetEntity: User::class, inversedBy: 'beneficiary', cascade: ['persist', 'remove'])]
+    #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: false)]
     private $user;
 
     /**
      * @var Membership
-     *
-     * @ORM\ManyToOne(targetEntity="Membership", inversedBy="beneficiaries", cascade={"persist"})
-     *
-     * @ORM\JoinColumn(name="membership_id", referencedColumnName="id", onDelete="CASCADE")
      */
+    #[ORM\ManyToOne(targetEntity: Membership::class, inversedBy: 'beneficiaries', cascade: ['persist'])]
+    #[ORM\JoinColumn(name: 'membership_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     private $membership;
 
     /**
-     * @ORM\Column(name="openid", type="string", length=255, nullable=true)
-     *
      * @var null|string
      */
+    #[ORM\Column(name: 'openid', type: 'string', length: 255, nullable: true)]
     protected $openid;
 
     /**
-     * @ORM\Column(name="openid_member_number", type="string", length=255, nullable=true)
-     *
      * @var null|string
      */
+    #[ORM\Column(name: 'openid_member_number', type: 'string', length: 255, nullable: true)]
     protected $openid_member_number;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Shift", mappedBy="shifter")
-     *
-     * @OrderBy({"start" = "DESC"})
-     */
+    #[ORM\OneToMany(targetEntity: Shift::class, mappedBy: 'shifter')]
+    #[OrderBy(['start' => 'DESC'])]
     private $shifts;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Shift", mappedBy="lastShifter")
-     */
+    #[ORM\OneToMany(targetEntity: Shift::class, mappedBy: 'lastShifter')]
     private $reservedShifts;
 
-    /**
-     * @ORM\OneToMany(targetEntity="PeriodPosition", mappedBy="shifter", cascade={"persist"})
-     */
+    #[ORM\OneToMany(targetEntity: PeriodPosition::class, mappedBy: 'shifter', cascade: ['persist'])]
     private $periodPositions;
 
-    /**
-     * @ORM\OneToMany(targetEntity="SwipeCard", mappedBy="beneficiary", cascade={"remove"})
-     *
-     * @OrderBy({"number" = "DESC"})
-     */
+    #[ORM\OneToMany(targetEntity: SwipeCard::class, mappedBy: 'beneficiary', cascade: ['remove'])]
+    #[OrderBy(['number' => 'DESC'])]
     private $swipe_cards;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Commission", inversedBy="owners")
-     *
-     * @ORM\JoinColumn(name="commission_id", referencedColumnName="id", onDelete="SET NULL")
-     */
+    #[ORM\ManyToOne(targetEntity: Commission::class, inversedBy: 'owners')]
+    #[ORM\JoinColumn(name: 'commission_id', referencedColumnName: 'id', onDelete: 'SET NULL')]
     private $own;
 
     /**
      * Many Beneficiary have Many Commissions.
-     *
-     * @ORM\ManyToMany(targetEntity="Commission", inversedBy="beneficiaries")
-     *
-     * @ORM\JoinTable(name="beneficiaries_commissions")
      */
+    #[ORM\ManyToMany(targetEntity: Commission::class, inversedBy: 'beneficiaries')]
+    #[ORM\JoinTable(name: 'beneficiaries_commissions')]
     private $commissions;
 
     /**
      * Many Beneficiary have Many Tasks.
-     *
-     * @ORM\ManyToMany(targetEntity="Task", mappedBy="owners")
      */
+    #[ORM\ManyToMany(targetEntity: Task::class, mappedBy: 'owners')]
     private $tasks;
 
     /**
      * Many Beneficiary have Many Formations.
-     *
-     * @ORM\ManyToMany(targetEntity="Formation", inversedBy="beneficiaries")
-     *
-     * @ORM\JoinTable(name="beneficiaries_formations")
      */
+    #[ORM\ManyToMany(targetEntity: Formation::class, inversedBy: 'beneficiaries')]
+    #[ORM\JoinTable(name: 'beneficiaries_formations')]
     private $formations;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Proxy", mappedBy="owner", cascade={"persist", "remove"})
-     */
+    #[ORM\OneToMany(targetEntity: Proxy::class, mappedBy: 'owner', cascade: ['persist', 'remove'])]
     private $received_proxies;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
     /**
@@ -190,9 +149,7 @@ class Beneficiary
         return $this->getDisplayNameWithMemberNumber();
     }
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

@@ -4,61 +4,50 @@ namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
+use App\Repository\ProcessUpdateRepository;
 
 /**
  * Process update.
- *
- * @ORM\Table(name="process_update")
- *
- * @ORM\Entity(repositoryClass="App\Repository\ProcessUpdateRepository")
  */
+#[ORM\Entity(repositoryClass: ProcessUpdateRepository::class)]
+#[ORM\Table(name: 'process_update')]
 class ProcessUpdate
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     protected $id;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="date", type="datetime")
      */
     #[Assert\Type('\DateTimeInterface')]
+    #[ORM\Column(name: 'date', type: 'datetime')]
     private $date;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User", inversedBy="processUpdates")
-     *
-     * @ORM\JoinColumn(name="author_id", referencedColumnName="id", onDelete="SET NULL")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'processUpdates')]
+    #[ORM\JoinColumn(name: 'author_id', referencedColumnName: 'id', onDelete: 'SET NULL')]
     private $author;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="title", type="string", length=64)
      */
+    #[ORM\Column(name: 'title', type: 'string', length: 64)]
     protected $title;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="description", type="text")
      */
+    #[ORM\Column(name: 'description', type: 'text')]
     protected $description;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="link", type="string", length=256, nullable=true)
      */
+    #[ORM\Column(name: 'link', type: 'string', length: 256, nullable: true)]
     protected $link;
 
     /**

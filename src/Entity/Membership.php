@@ -2,145 +2,109 @@
 
 namespace App\Entity;
 
-use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Mapping\OrderBy;
 use Doctrine\Common\Collections\Collection;
+use App\Repository\MembershipRepository;
 
 /**
  * Membership.
- *
- * @ORM\Table(name="membership", uniqueConstraints={@ORM\UniqueConstraint(columns={"member_number"})})
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\MembershipRepository")
  */
 #[UniqueEntity(fields: ['member_number'], message: 'Ce numéro de membre existe déjà')]
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: MembershipRepository::class)]
+#[ORM\Table(name: 'membership')]
+#[ORM\UniqueConstraint(columns: ['member_number'])]
 class Membership
 {
-    /**
-     * @ORM\Id
-     *
-     * @ORM\Column(type="integer")
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
-     */
+    #[ORM\Id]
+    #[ORM\Column(type: 'integer')]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     protected $id;
 
-    /**
-     * @ORM\Column(type="bigint")
-     */
     #[Assert\NotBlank(message: "Merci d'entrer votre numéro d'adhérent")]
+    #[ORM\Column(type: 'bigint')]
     protected $member_number;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="withdrawn", type="boolean", nullable=false, options={"default" : 0})
      */
+    #[ORM\Column(name: 'withdrawn', type: 'boolean', nullable: false, options: ['default' => 0])]
     private $withdrawn;
 
     /**
      * @var bool
-     *
-     * @ORM\Column(name="withdrawn_date", type="date", nullable=true)
      */
+    #[ORM\Column(name: 'withdrawn_date', type: 'date', nullable: true)]
     private $withdrawnDate;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="withdrawn_by_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'withdrawn_by_id', referencedColumnName: 'id')]
     private $withdrawnBy;
 
     /**
      * @var bool
-     *
-     * @ORM\Column(name="frozen", type="boolean", nullable=false, options={"default" : 0})
      */
+    #[ORM\Column(name: 'frozen', type: 'boolean', nullable: false, options: ['default' => 0])]
     private $frozen;
 
     /**
      * @var bool
-     *
-     * @ORM\Column(name="frozen_change", type="boolean", nullable=false, options={"default" : 0})
      */
+    #[ORM\Column(name: 'frozen_change', type: 'boolean', nullable: false, options: ['default' => 0])]
     private $frozen_change;
 
     /**
      * @var bool
-     *
-     * @ORM\Column(name="flying", type="boolean", options={"default" : 0}, nullable=false)
      */
+    #[ORM\Column(name: 'flying', type: 'boolean', options: ['default' => 0], nullable: false)]
     private $flying;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Registration", mappedBy="membership",cascade={"persist", "remove"})
-     *
-     * @OrderBy({"date" = "DESC"})
-     */
+    #[ORM\OneToMany(targetEntity: Registration::class, mappedBy: 'membership', cascade: ['persist', 'remove'])]
+    #[OrderBy(['date' => 'DESC'])]
     private $registrations;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Beneficiary", mappedBy="membership", cascade={"persist", "remove"})
-     */
+    #[ORM\OneToMany(targetEntity: Beneficiary::class, mappedBy: 'membership', cascade: ['persist', 'remove'])]
     private $beneficiaries;
 
     /**
      * @var Beneficiary
      *
      * One Membership has One Main Beneficiary
-     *
-     * @ORM\OneToOne(targetEntity="Beneficiary",cascade={"persist", "remove"})
-     *
-     * @ORM\JoinColumn(name="main_beneficiary_id", referencedColumnName="id", onDelete="SET NULL")
      */
     #[Assert\Valid]
+    #[ORM\OneToOne(targetEntity: Beneficiary::class, cascade: ['persist', 'remove'])]
+    #[ORM\JoinColumn(name: 'main_beneficiary_id', referencedColumnName: 'id', onDelete: 'SET NULL')]
     private $mainBeneficiary;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Note", mappedBy="subject",cascade={"persist", "remove"})
-     *
-     * @OrderBy({"createdAt" = "ASC"})
-     */
+    #[ORM\OneToMany(targetEntity: Note::class, mappedBy: 'subject', cascade: ['persist', 'remove'])]
+    #[OrderBy(['createdAt' => 'ASC'])]
     private $notes;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Proxy", mappedBy="giver", cascade={"persist", "remove"})
-     */
+    #[ORM\OneToMany(targetEntity: Proxy::class, mappedBy: 'giver', cascade: ['persist', 'remove'])]
     private $given_proxies;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="first_shift_date", type="date", nullable=true)
      */
+    #[ORM\Column(name: 'first_shift_date', type: 'date', nullable: true)]
     private $firstShiftDate;
 
-    /**
-     * @ORM\OneToMany(targetEntity="TimeLog", mappedBy="membership", cascade={"persist", "remove"})
-     *
-     * @OrderBy({"createdAt" = "DESC", "type" = "DESC"})
-     */
+    #[ORM\OneToMany(targetEntity: TimeLog::class, mappedBy: 'membership', cascade: ['persist', 'remove'])]
+    #[OrderBy(['createdAt' => 'DESC', 'type' => 'DESC'])]
     private $timeLogs;
 
-    /**
-     * @ORM\OneToMany(targetEntity="MembershipShiftExemption", mappedBy="membership", cascade={"persist", "remove"})
-     *
-     * @OrderBy({"createdAt" = "DESC"})
-     */
+    #[ORM\OneToMany(targetEntity: MembershipShiftExemption::class, mappedBy: 'membership', cascade: ['persist', 'remove'])]
+    #[OrderBy(['createdAt' => 'DESC'])]
     private $membershipShiftExemptions;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
     /**
@@ -159,9 +123,7 @@ class Membership
         return $this->getDisplayMemberNumber();
     }
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

@@ -3,76 +3,58 @@
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
+use App\Repository\PeriodPositionFreeLogRepository;
 
 /**
  * PeriodPositionFreeLog.
- *
- * @ORM\Table(name="period_position_free_log")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\PeriodPositionFreeLogRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: PeriodPositionFreeLogRepository::class)]
+#[ORM\Table(name: 'period_position_free_log')]
 class PeriodPositionFreeLog
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="PeriodPosition", inversedBy="freeLogs")
-     *
-     * @ORM\JoinColumn(referencedColumnName="id", onDelete="SET NULL")
-     */
+    #[ORM\ManyToOne(targetEntity: PeriodPosition::class, inversedBy: 'freeLogs')]
+    #[ORM\JoinColumn(referencedColumnName: 'id', onDelete: 'SET NULL')]
     private $periodPosition;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="period_position_string", type="text")
      */
+    #[ORM\Column(name: 'period_position_string', type: 'text')]
     private $periodPositionString;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Beneficiary", cascade={"remove"})
-     *
-     * @ORM\JoinColumn(referencedColumnName="id", onDelete="CASCADE")
-     */
+    #[ORM\ManyToOne(targetEntity: Beneficiary::class, cascade: ['remove'])]
+    #[ORM\JoinColumn(referencedColumnName: 'id', onDelete: 'CASCADE')]
     private $beneficiary;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="booked_time", type="datetime", nullable=true)
      */
+    #[ORM\Column(name: 'booked_time', type: 'datetime', nullable: true)]
     private $bookedTime;
 
     /**
      * @var string
-     *
-     * @ORM\Column(type="string", length=255, nullable=true)
      */
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private $requestRoute;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(referencedColumnName: 'id')]
     private $createdBy;
 
     public function getId(): ?int
@@ -80,9 +62,7 @@ class PeriodPositionFreeLog
         return $this->id;
     }
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

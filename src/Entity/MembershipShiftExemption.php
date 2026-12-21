@@ -5,83 +5,61 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use App\Repository\MembershipShiftExemptionRepository;
 
 /**
  * MembershipShiftExemption.
- *
- * @ORM\Table(name="membership_shift_exemption")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\MembershipShiftExemptionRepository")
  */
 #[UniqueEntity(fields: ['membership', 'start'])]
 #[UniqueEntity(fields: ['membership', 'end'])]
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: MembershipShiftExemptionRepository::class)]
+#[ORM\Table(name: 'membership_shift_exemption')]
 class MembershipShiftExemption
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="ShiftExemption", inversedBy="membershipShiftExemptions", fetch="EAGER")
-     *
-     * @ORM\JoinColumn(name="shift_exemption_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: ShiftExemption::class, inversedBy: 'membershipShiftExemptions', fetch: 'EAGER')]
+    #[ORM\JoinColumn(name: 'shift_exemption_id', referencedColumnName: 'id')]
     private $shiftExemption;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="description", type="string", length=255, nullable=false)
      */
     #[Assert\NotBlank]
+    #[ORM\Column(name: 'description', type: 'string', length: 255, nullable: false)]
     private $description;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Membership", inversedBy="membershipShiftExemptions")
-     *
-     * @ORM\JoinColumn(name="membership_id", referencedColumnName="id", onDelete="CASCADE", nullable=false)
-     */
+    #[ORM\ManyToOne(targetEntity: Membership::class, inversedBy: 'membershipShiftExemptions')]
+    #[ORM\JoinColumn(name: 'membership_id', referencedColumnName: 'id', onDelete: 'CASCADE', nullable: false)]
     private $membership;
 
-    /**
-     * @ORM\Column(name="start", type="date")
-     */
     #[Assert\Type('\DateTimeInterface')]
+    #[ORM\Column(name: 'start', type: 'date')]
     private $start;
 
-    /**
-     * @ORM\Column(name="end", type="date")
-     */
     #[Assert\Type('\DateTimeInterface')]
     #[Assert\GreaterThan(propertyPath: 'start')]
+    #[ORM\Column(name: 'end', type: 'date')]
     private $end;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="created_by_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'created_by_id', referencedColumnName: 'id')]
     private $createdBy;
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

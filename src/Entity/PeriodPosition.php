@@ -4,36 +4,29 @@ namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\Collection;
+use App\Repository\PeriodPositionRepository;
 
 /**
  * PeriodRoom.
- *
- * @ORM\Table(name="period_position")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\PeriodPositionRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: PeriodPositionRepository::class)]
+#[ORM\Table(name: 'period_position')]
 class PeriodPosition
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * One Period has One Formation.
-     *
-     * @ORM\ManyToOne(targetEntity="Formation", fetch="EAGER")
-     *
-     * @ORM\JoinColumn(name="formation_id", referencedColumnName="id", onDelete="CASCADE")
      */
+    #[ORM\ManyToOne(targetEntity: Formation::class, fetch: 'EAGER')]
+    #[ORM\JoinColumn(name: 'formation_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     private $formation;
 
     /**
@@ -41,82 +34,58 @@ class PeriodPosition
      * Not a formation: it is chosen in the same dropdown, so it excludes a formation.
      *
      * @var bool
-     *
-     * @ORM\Column(name="new_beneficiary_only", type="boolean", options={"default" : 0}, nullable=false)
      */
+    #[ORM\Column(name: 'new_beneficiary_only', type: 'boolean', options: ['default' => 0], nullable: false)]
     private $newBeneficiaryOnly = false;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Period", inversedBy="positions", fetch="EAGER")
-     *
-     * @ORM\JoinColumn(name="period_id", referencedColumnName="id", onDelete="CASCADE")
-     */
+    #[ORM\ManyToOne(targetEntity: Period::class, inversedBy: 'positions', fetch: 'EAGER')]
+    #[ORM\JoinColumn(name: 'period_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     private $period;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="week_cycle", type="string", length=1, nullable=true)
      */
+    #[ORM\Column(name: 'week_cycle', type: 'string', length: 1, nullable: true)]
     private $weekCycle;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Beneficiary", inversedBy="periodPositions")
-     *
-     * @ORM\JoinColumn(name="shifter_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: Beneficiary::class, inversedBy: 'periodPositions')]
+    #[ORM\JoinColumn(name: 'shifter_id', referencedColumnName: 'id')]
     private $shifter;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="booker_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'booker_id', referencedColumnName: 'id')]
     private $booker;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="booked_time", type="datetime", nullable=true)
      */
+    #[ORM\Column(name: 'booked_time', type: 'datetime', nullable: true)]
     private $bookedTime;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Shift", mappedBy="position", cascade={"persist"})
-     */
+    #[ORM\OneToMany(targetEntity: Shift::class, mappedBy: 'position', cascade: ['persist'])]
     private $shifts;
 
-    /**
-     * @ORM\OneToMany(targetEntity="PeriodPositionFreeLog", mappedBy="periodPosition")
-     */
+    #[ORM\OneToMany(targetEntity: PeriodPositionFreeLog::class, mappedBy: 'periodPosition')]
     private $freeLogs;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="created_by_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'created_by_id', referencedColumnName: 'id')]
     private $createdBy;
 
     /**
-     * @ORM\Column(type="datetime")
-     *
      * @var \DateTime
      */
+    #[ORM\Column(type: 'datetime')]
     private $updatedAt;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="updated_by_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'updated_by_id', referencedColumnName: 'id')]
     private $updatedBy;
 
     /**
@@ -142,9 +111,7 @@ class PeriodPosition
         return $name;
     }
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {
@@ -152,11 +119,8 @@ class PeriodPosition
         }
     }
 
-    /**
-     * @ORM\PrePersist
-     *
-     * @ORM\PreUpdate
-     */
+    #[ORM\PrePersist]
+    #[ORM\PreUpdate]
     public function setUpdatedAtValue()
     {
         $this->updatedAt = new \DateTime();

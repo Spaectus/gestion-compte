@@ -3,16 +3,14 @@
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
+use App\Repository\TimeLogRepository;
 
 /**
  * TimeLog.
- *
- * @ORM\Table(name="time_log")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\TimeLogRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: TimeLogRepository::class)]
+#[ORM\Table(name: 'time_log')]
 class TimeLog
 {
     public const TYPE_CUSTOM = 0;
@@ -41,74 +39,55 @@ class TimeLog
 
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="created_by_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'created_by_id', referencedColumnName: 'id')]
     private $createdBy;
 
     /**
      * @var int
-     *
-     * @ORM\Column(name="time", type="smallint")
      */
+    #[ORM\Column(name: 'time', type: 'smallint')]
     private $time;
 
     /**
      * @var int
-     *
-     * @ORM\Column(name="type", type="smallint")
      */
+    #[ORM\Column(name: 'type', type: 'smallint')]
     private $type;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="description", type="string", length=255, nullable=true)
      */
+    #[ORM\Column(name: 'description', type: 'string', length: 255, nullable: true)]
     private $description;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Membership", inversedBy="timeLogs")
-     *
-     * @ORM\JoinColumn(name="membership_id", referencedColumnName="id", onDelete="CASCADE", nullable=false)
-     */
+    #[ORM\ManyToOne(targetEntity: Membership::class, inversedBy: 'timeLogs')]
+    #[ORM\JoinColumn(name: 'membership_id', referencedColumnName: 'id', onDelete: 'CASCADE', nullable: false)]
     private $membership;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Shift", inversedBy="timeLogs")
-     *
-     * @ORM\JoinColumn(name="shift_id", referencedColumnName="id", onDelete="SET NULL")
-     */
+    #[ORM\ManyToOne(targetEntity: Shift::class, inversedBy: 'timeLogs')]
+    #[ORM\JoinColumn(name: 'shift_id', referencedColumnName: 'id', onDelete: 'SET NULL')]
     private $shift;
 
     /**
      * @var string
-     *
-     * @ORM\Column(type="string", length=255, nullable=true)
      */
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private $requestRoute;
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

@@ -11,64 +11,43 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Mapping\OrderBy;
 use Doctrine\Common\Collections\Collection;
+use App\Repository\UserRepository;
 
-/**
- * @ORM\Entity(repositoryClass="App\Repository\UserRepository")
- *
- * @ORM\Table(name="fos_user")
- */
 #[UniqueEntity(fields: ['email'], message: 'Cette adresse e-mail est déjà utilisée par un autre compte')]
 #[UniqueEntity(fields: ['username'], message: "Ce nom d'utilisateur est déjà utilisé par un autre compte")]
+#[ORM\Entity(repositoryClass: UserRepository::class)]
+#[ORM\Table(name: 'fos_user')]
 class User extends BaseUser
 {
-    /**
-     * @ORM\Id
-     *
-     * @ORM\Column(type="integer")
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
-     */
+    #[ORM\Id]
+    #[ORM\Column(type: 'integer')]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     protected $id;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Registration", mappedBy="registrar",cascade={"persist"})
-     *
-     * @OrderBy({"date" = "DESC"})
-     */
+    #[ORM\OneToMany(targetEntity: Registration::class, mappedBy: 'registrar', cascade: ['persist'])]
+    #[OrderBy(['date' => 'DESC'])]
     private $recordedRegistrations;
 
     /**
      * Beneficiary's user.
-     *
-     * @ORM\OneToOne(targetEntity="Beneficiary", mappedBy="user", fetch="EAGER")
      */
     #[Assert\Valid]
+    #[ORM\OneToOne(targetEntity: Beneficiary::class, mappedBy: 'user', fetch: 'EAGER')]
     private $beneficiary;
 
     /**
      * Many Users have Many clients.
-     *
-     * @ORM\ManyToMany(targetEntity="Client", inversedBy="users")
-     *
-     * @ORM\JoinTable(name="users_clients",
-     *     joinColumns={@ORM\JoinColumn(name="user_id", referencedColumnName="id", onDelete="CASCADE")},
-     *     inverseJoinColumns={@ORM\JoinColumn(name="client_identifier", referencedColumnName="identifier", onDelete="CASCADE")}
-     * )
      */
+    #[ORM\ManyToMany(targetEntity: Client::class, inversedBy: 'users')]
+    #[ORM\JoinTable(name: 'users_clients', joinColumns: [new ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', onDelete: 'CASCADE')], inverseJoinColumns: [new ORM\JoinColumn(name: 'client_identifier', referencedColumnName: 'identifier', onDelete: 'CASCADE')])]
     private $clients;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Note", mappedBy="author",cascade={"persist", "remove"})
-     *
-     * @OrderBy({"createdAt" = "DESC"})
-     */
+    #[ORM\OneToMany(targetEntity: Note::class, mappedBy: 'author', cascade: ['persist', 'remove'])]
+    #[OrderBy(['createdAt' => 'DESC'])]
     private $annotations;
 
-    /**
-     * @ORM\OneToMany(targetEntity="ProcessUpdate", mappedBy="author",cascade={"persist"})
-     *
-     * @OrderBy({"date" = "DESC"})
-     */
+    #[ORM\OneToMany(targetEntity: ProcessUpdate::class, mappedBy: 'author', cascade: ['persist'])]
+    #[OrderBy(['date' => 'DESC'])]
     private $processUpdates;
 
     // other fields

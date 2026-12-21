@@ -6,77 +6,63 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use App\Repository\FormationRepository;
 
 /**
  * Formation.
- *
- * @ORM\Table(name="formation")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\FormationRepository")
  */
 #[UniqueEntity(fields: ['name'], message: 'Ce nom est déjà utilisé par une autre formation')]
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: FormationRepository::class)]
+#[ORM\Table(name: 'formation')]
 class Formation
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     protected $id;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="name", type="text", nullable=false)
      */
+    #[ORM\Column(name: 'name', type: 'text', nullable: false)]
     private $name;
 
     /**
      * @var array
-     *
-     * @ORM\Column(name="roles", type="array", nullable=false)
      */
+    #[ORM\Column(name: 'roles', type: 'array', nullable: false)]
     private $roles = [];
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="description", type="text", nullable=true)
      */
+    #[ORM\Column(name: 'description', type: 'text', nullable: true)]
     private $description;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="url", type="string", length=255, nullable=true)
      */
+    #[ORM\Column(name: 'url', type: 'string', length: 255, nullable: true)]
     private $url;
 
     /**
      * Many Formations have Many Beneficiaries.
-     *
-     * @ORM\ManyToMany(targetEntity="Beneficiary", mappedBy="formations")
      */
+    #[ORM\ManyToMany(targetEntity: Beneficiary::class, mappedBy: 'formations')]
     private $beneficiaries;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="created_by_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'created_by_id', referencedColumnName: 'id')]
     private $createdBy;
 
     /**
@@ -98,9 +84,7 @@ class Formation
         return $name ?? '';
     }
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

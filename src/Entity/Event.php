@@ -9,161 +9,130 @@ use Vich\UploaderBundle\Mapping\Annotation as Vich;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use App\Repository\EventRepository;
 
 /**
  * Event.
- *
- * @ORM\Table(name="event")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\EventRepository")
- *
- * @Vich\Uploadable
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: EventRepository::class)]
+#[ORM\Table(name: 'event')]
+#[Vich\Uploadable]
 class Event
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="title", type="string", length=255)
      */
     #[Assert\NotBlank]
+    #[ORM\Column(name: 'title', type: 'string', length: 255)]
     private $title;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="EventKind", inversedBy="events", fetch="EAGER")
-     *
-     * @ORM\JoinColumn(name="event_kind_id", referencedColumnName="id", onDelete="SET NULL")
-     */
+    #[ORM\ManyToOne(targetEntity: EventKind::class, inversedBy: 'events', fetch: 'EAGER')]
+    #[ORM\JoinColumn(name: 'event_kind_id', referencedColumnName: 'id', onDelete: 'SET NULL')]
     private $kind;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="description", type="text", nullable=true)
      */
+    #[ORM\Column(name: 'description', type: 'text', nullable: true)]
     private $description;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="date", type="datetime")
      */
     #[Assert\Type('\DateTimeInterface')]
     #[Assert\NotNull]
+    #[ORM\Column(name: 'date', type: 'datetime')]
     private $date;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="end", type="datetime", nullable=true)
      */
     #[Assert\Type('\DateTimeInterface')]
+    #[ORM\Column(name: 'end', type: 'datetime', nullable: true)]
     private $end;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="location", type="string", length=255, nullable=true)
      */
+    #[ORM\Column(name: 'location', type: 'string', length: 255, nullable: true)]
     private $location;
 
     /**
      * NOTE: This is not a mapped field of entity metadata, just a simple property.
      *
-     * @Vich\UploadableField(mapping="event_img", fileNameProperty="img", size="imgSize")
-     *
      * @var File
      */
+    #[Vich\UploadableField(mapping: 'event_img', fileNameProperty: 'img', size: 'imgSize')]
     #[Assert\Image(maxSize: '5M', mimeTypes: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'])]
     #[AppAssert\ImageExtension]
     private $imgFile;
 
     /**
-     * @ORM\Column(type="string", length=255, nullable=true)
-     *
      * @var string
      */
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private $img;
 
     /**
-     * @ORM\Column(type="integer",nullable=true)
-     *
      * @var int
      */
+    #[ORM\Column(type: 'integer', nullable: true)]
     private $imgSize;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="max_date_of_last_registration", type="datetime", nullable=true)
      */
+    #[ORM\Column(name: 'max_date_of_last_registration', type: 'datetime', nullable: true)]
     private $max_date_of_last_registration;
 
     /**
      * @var bool
-     *
-     * @ORM\Column(name="need_proxy", type="boolean", unique=false, options={"default" : 0}, nullable=true)
      */
+    #[ORM\Column(name: 'need_proxy', type: 'boolean', unique: false, options: ['default' => 0], nullable: true)]
     private $need_proxy;
 
     /**
      * @var bool
-     *
-     * @ORM\Column(name="anonymous_proxy", type="boolean", unique=false, options={"default" : 0}, nullable=true)
      */
+    #[ORM\Column(name: 'anonymous_proxy', type: 'boolean', unique: false, options: ['default' => 0], nullable: true)]
     private $anonymous_proxy;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Proxy", mappedBy="event", cascade={"persist", "remove"})
-     */
+    #[ORM\OneToMany(targetEntity: Proxy::class, mappedBy: 'event', cascade: ['persist', 'remove'])]
     private $proxies;
 
     /**
      * @var bool
-     *
-     * @ORM\Column(name="displayed_home", type="boolean", options={"default" : 0}, nullable=false)
      */
+    #[ORM\Column(name: 'displayed_home', type: 'boolean', options: ['default' => 0], nullable: false)]
     private $displayedHome;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="created_by_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'created_by_id', referencedColumnName: 'id')]
     private $createdBy;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(type="datetime")
      */
+    #[ORM\Column(type: 'datetime')]
     private $updatedAt;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="updated_by_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'updated_by_id', referencedColumnName: 'id')]
     private $updatedBy;
 
     /**
@@ -174,9 +143,7 @@ class Event
         $this->proxies = new ArrayCollection();
     }
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {
@@ -184,11 +151,8 @@ class Event
         }
     }
 
-    /**
-     * @ORM\PrePersist
-     *
-     * @ORM\PreUpdate
-     */
+    #[ORM\PrePersist]
+    #[ORM\PreUpdate]
     public function setUpdatedAtValue()
     {
         $this->updatedAt = new \DateTime();

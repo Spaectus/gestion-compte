@@ -8,112 +8,94 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Vich\UploaderBundle\Mapping\Annotation as Vich;
 use Doctrine\Common\Collections\Collection;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use App\Repository\ServiceRepository;
 
 /**
  * Service.
- *
- * @ORM\Table(name="service")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\ServiceRepository")
- *
- * @Vich\Uploadable
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: ServiceRepository::class)]
+#[ORM\Table(name: 'service')]
+#[Vich\Uploadable]
 class Service
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="name", type="string", length=255)
      */
     #[Assert\NotBlank]
+    #[ORM\Column(name: 'name', type: 'string', length: 255)]
     private $name;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="description", type="string", length=255)
      */
     #[Assert\NotBlank]
+    #[ORM\Column(name: 'description', type: 'string', length: 255)]
     private $description;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="icon", type="string", length=255)
      */
     #[Assert\NotBlank]
+    #[ORM\Column(name: 'icon', type: 'string', length: 255)]
     private $icon;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="slug", type="string", length=255)
      */
     #[Assert\NotBlank]
+    #[ORM\Column(name: 'slug', type: 'string', length: 255)]
     private $slug;
 
     /**
      * @var bool
-     *
-     * @ORM\Column(name="public", type="boolean", unique=false, options={"default" : 0},nullable=true)
      */
+    #[ORM\Column(name: 'public', type: 'boolean', unique: false, options: ['default' => 0], nullable: true)]
     private $public;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="url", type="string", length=255, nullable=true)
      */
+    #[ORM\Column(name: 'url', type: 'string', length: 255, nullable: true)]
     private $url;
 
     /**
      * NOTE: This is not a mapped field of entity metadata, just a simple property.
      *
-     * @Vich\UploadableField(mapping="service_logo", fileNameProperty="logo", size="logoSize")
-     *
      * @var File
      */
+    #[Vich\UploadableField(mapping: 'service_logo', fileNameProperty: 'logo', size: 'logoSize')]
     #[Assert\Image(maxSize: '5M', mimeTypes: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'])]
     #[AppAssert\ImageExtension]
     private $logoFile;
 
     /**
-     * @ORM\Column(type="string", length=255, nullable=true)
-     *
      * @var string
      */
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private $logo;
 
     /**
-     * @ORM\Column(type="integer",nullable=true)
-     *
      * @var int
      */
+    #[ORM\Column(type: 'integer', nullable: true)]
     private $logoSize;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Client", mappedBy="service",cascade={"persist", "remove"})
-     */
+    #[ORM\OneToMany(targetEntity: Client::class, mappedBy: 'service', cascade: ['persist', 'remove'])]
     private $clients;
 
     /**
-     * @ORM\Column(type="datetime")
-     *
      * @var \DateTime
      */
+    #[ORM\Column(type: 'datetime')]
     private $updatedAt;
 
     /**
@@ -121,9 +103,7 @@ class Service
      */
     public function __construct() {}
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setUpdatedAtValue()
     {
         $this->updatedAt = new \DateTime();

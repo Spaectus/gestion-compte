@@ -6,68 +6,50 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use App\Repository\NoteRepository;
 
 /**
  * Note.
- *
- * @ORM\Table(name="note")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\NoteRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: NoteRepository::class)]
+#[ORM\Table(name: 'note')]
 class Note
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="text", type="text")
      */
     #[Assert\NotBlank]
+    #[ORM\Column(name: 'text', type: 'text')]
     private $text;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User", inversedBy="annotations")
-     *
-     * @ORM\JoinColumn(name="author_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'annotations')]
+    #[ORM\JoinColumn(name: 'author_id', referencedColumnName: 'id')]
     private $author;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Membership", inversedBy="notes")
-     *
-     * @ORM\JoinColumn(name="membership_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: Membership::class, inversedBy: 'notes')]
+    #[ORM\JoinColumn(name: 'membership_id', referencedColumnName: 'id')]
     private $subject;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Note", inversedBy="children")
-     *
-     * @ORM\JoinColumn(name="parent_id", referencedColumnName="id", onDelete="SET NULL")
-     */
+    #[ORM\ManyToOne(targetEntity: Note::class, inversedBy: 'children')]
+    #[ORM\JoinColumn(name: 'parent_id', referencedColumnName: 'id', onDelete: 'SET NULL')]
     private $parent;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Note", mappedBy="parent", cascade={"persist", "remove"})
-     */
+    #[ORM\OneToMany(targetEntity: Note::class, mappedBy: 'parent', cascade: ['persist', 'remove'])]
     private $children;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
     /**
@@ -78,9 +60,7 @@ class Note
         $this->children = new ArrayCollection();
     }
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

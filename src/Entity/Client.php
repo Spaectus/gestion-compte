@@ -15,11 +15,9 @@ use League\Bundle\OAuth2ServerBundle\ValueObject\Scope;
  * application for tokens. The model, the secret (stored hashed), the grants,
  * the redirection URIs and the scopes come from league/oauth2-server-bundle;
  * the service it belongs to and the members who allowed it are ours.
- *
- * @ORM\Entity
- *
- * @ORM\Table(name="oauth2_client")
  */
+#[ORM\Entity]
+#[ORM\Table(name: 'oauth2_client')]
 class Client extends AbstractClient
 {
     /**
@@ -28,25 +26,18 @@ class Client extends AbstractClient
      */
     public const DEFAULT_SCOPE = 'oauth_login';
 
-    /**
-     * @ORM\Id
-     *
-     * @ORM\Column(name="identifier", type="string", length=80)
-     */
+    #[ORM\Id]
+    #[ORM\Column(name: 'identifier', type: 'string', length: 80)]
     protected string $identifier;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Service", inversedBy="clients")
-     *
-     * @ORM\JoinColumn(name="service_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: Service::class, inversedBy: 'clients')]
+    #[ORM\JoinColumn(name: 'service_id', referencedColumnName: 'id')]
     private $service;
 
     /**
      * Many Clients have Many Users.
-     *
-     * @ORM\ManyToMany(targetEntity="User", mappedBy="clients")
      */
+    #[ORM\ManyToMany(targetEntity: User::class, mappedBy: 'clients')]
     private $users;
 
     /**

@@ -4,46 +4,37 @@ namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\Collection;
+use App\Repository\ShiftExemptionRepository;
 
 /**
  * ShiftExemption.
- *
- * @ORM\Table(name="shift_exemption")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\ShiftExemptionRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: ShiftExemptionRepository::class)]
+#[ORM\Table(name: 'shift_exemption')]
 class ShiftExemption
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="name", type="string", length=255, unique=true)
      */
+    #[ORM\Column(name: 'name', type: 'string', length: 255, unique: true)]
     private $name;
 
-    /**
-     * @ORM\OneToMany(targetEntity="MembershipShiftExemption", mappedBy="shiftExemption", cascade={"persist"})
-     */
+    #[ORM\OneToMany(targetEntity: MembershipShiftExemption::class, mappedBy: 'shiftExemption', cascade: ['persist'])]
     private $membershipShiftExemptions;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
     /**
@@ -56,9 +47,7 @@ class ShiftExemption
         return $this->name;
     }
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

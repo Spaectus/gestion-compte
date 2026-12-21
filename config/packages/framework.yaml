@@ -4,7 +4,6 @@ framework:
     form:
         legacy_error_messages: false
     csrf_protection: ~
-    validation: { enable_annotations: true }
     default_locale: '%locale%'
     trusted_hosts: ~
     session:

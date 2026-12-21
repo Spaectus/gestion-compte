@@ -5,74 +5,59 @@ namespace App\Entity;
 use App\Helper\FrenchDate;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
+use App\Repository\OpeningHourRepository;
 
 /**
  * OpeningHour.
- *
- * @ORM\Table(name="opening_hour")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\OpeningHourRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: OpeningHourRepository::class)]
+#[ORM\Table(name: 'opening_hour')]
 class OpeningHour
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * @var int
-     *
-     * @ORM\Column(name="day_of_week", type="smallint")
      */
+    #[ORM\Column(name: 'day_of_week', type: 'smallint')]
     private $dayOfWeek;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="start", type="time", nullable=true)
      */
+    #[ORM\Column(name: 'start', type: 'time', nullable: true)]
     private $start;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="end", type="time", nullable=true)
      */
+    #[ORM\Column(name: 'end', type: 'time', nullable: true)]
     private $end;
 
     /**
      * @var bool
-     *
-     * @ORM\Column(name="closed", type="boolean", options={"default" : 0})
      */
+    #[ORM\Column(name: 'closed', type: 'boolean', options: ['default' => 0])]
     private $closed;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="OpeningHourKind", inversedBy="openingHours", fetch="EAGER")
-     *
-     * @ORM\JoinColumn(name="opening_hour_kind_id", referencedColumnName="id", onDelete="SET NULL")
-     */
+    #[ORM\ManyToOne(targetEntity: OpeningHourKind::class, inversedBy: 'openingHours', fetch: 'EAGER')]
+    #[ORM\JoinColumn(name: 'opening_hour_kind_id', referencedColumnName: 'id', onDelete: 'SET NULL')]
     private $kind;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

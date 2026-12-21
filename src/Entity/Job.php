@@ -6,95 +6,76 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use App\Repository\JobRepository;
 
 /**
  * Job.
- *
- * @ORM\Table(name="job")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\JobRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: JobRepository::class)]
+#[ORM\Table(name: 'job')]
 class Job
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="name", type="string", length=191, unique=true)
      */
     #[Assert\NotBlank]
+    #[ORM\Column(name: 'name', type: 'string', length: 191, unique: true)]
     private $name;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="color", type="string", length=255, unique=false)
      */
     #[Assert\NotBlank]
+    #[ORM\Column(name: 'color', type: 'string', length: 255, unique: false)]
     private $color;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="description", type="text", nullable=true)
      */
+    #[ORM\Column(name: 'description', type: 'text', nullable: true)]
     private $description;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="url", type="string", length=255, nullable=true)
      */
+    #[ORM\Column(name: 'url', type: 'string', length: 255, nullable: true)]
     private $url;
 
     /**
      * @var int
-     *
-     * @ORM\Column(name="min_shifter_alert", type="integer", options={"default" : 2})
      */
+    #[ORM\Column(name: 'min_shifter_alert', type: 'integer', options: ['default' => 2])]
     private $min_shifter_alert;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Shift", mappedBy="job", cascade={"persist", "remove"}), orphanRemoval=true)
-     */
+    #[ORM\OneToMany(targetEntity: Shift::class, mappedBy: 'job', cascade: ['persist', 'remove'])]
     private $shifts;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Period", mappedBy="job", cascade={"persist", "remove"}), orphanRemoval=true)
-     */
+    #[ORM\OneToMany(targetEntity: Period::class, mappedBy: 'job', cascade: ['persist', 'remove'])]
     private $periods;
 
     /**
      * @var bool
-     *
-     * @ORM\Column(name="enabled", type="boolean", nullable=false, options={"default" : 1})
      */
+    #[ORM\Column(name: 'enabled', type: 'boolean', nullable: false, options: ['default' => 1])]
     private $enabled;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="created_by_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'created_by_id', referencedColumnName: 'id')]
     private $createdBy;
 
     /**
@@ -113,9 +94,7 @@ class Job
         return $this->getName();
     }
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

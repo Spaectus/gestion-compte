@@ -5,16 +5,14 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use App\Repository\TaskRepository;
 
 /**
  * Task.
- *
- * @ORM\Table(name="task")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\TaskRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: TaskRepository::class)]
+#[ORM\Table(name: 'task')]
 class Task
 {
     public const PRIORITY_URGENT_VALUE = 5;
@@ -28,82 +26,66 @@ class Task
 
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="title", type="string", length=255)
      */
+    #[ORM\Column(name: 'title', type: 'string', length: 255)]
     private $title;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="due_date", type="date", nullable=true)
      */
+    #[ORM\Column(name: 'due_date', type: 'date', nullable: true)]
     private $dueDate;
 
     /**
      * @var bool
-     *
-     * @ORM\Column(name="closed", type="boolean", nullable=true, options={"default" : 0})
      */
+    #[ORM\Column(name: 'closed', type: 'boolean', nullable: true, options: ['default' => 0])]
     private $closed;
 
     /**
      * Many Tasks have Many Commissions.
-     *
-     * @ORM\ManyToMany(targetEntity="Commission", inversedBy="tasks")
-     *
-     * @ORM\JoinTable(name="tasks_commissions")
      */
+    #[ORM\ManyToMany(targetEntity: Commission::class, inversedBy: 'tasks')]
+    #[ORM\JoinTable(name: 'tasks_commissions')]
     private $commissions;
 
     /**
      * Many Tasks have Many Owners (beneficiaries).
-     *
-     * @ORM\ManyToMany(targetEntity="Beneficiary", inversedBy="tasks", cascade={"persist"})
-     *
-     * @ORM\JoinTable(name="tasks_beneficiaries")
      */
+    #[ORM\ManyToMany(targetEntity: Beneficiary::class, inversedBy: 'tasks', cascade: ['persist'])]
+    #[ORM\JoinTable(name: 'tasks_beneficiaries')]
     private $owners;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="registrar_id", referencedColumnName="id", onDelete="SET NULL")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'registrar_id', referencedColumnName: 'id', onDelete: 'SET NULL')]
     private $registrar;
 
     /**
      * @var int
-     *
-     * @ORM\Column(name="priority", type="smallint")
      */
+    #[ORM\Column(name: 'priority', type: 'smallint')]
     private $priority;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="status", type="string", length=255, nullable=true)
      */
+    #[ORM\Column(name: 'status', type: 'string', length: 255, nullable: true)]
     private $status;
 
     /**
      * @var \DateTime
      *
      * Used as start date...
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
     /**
@@ -115,9 +97,7 @@ class Task
         $this->owners = new ArrayCollection();
     }
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

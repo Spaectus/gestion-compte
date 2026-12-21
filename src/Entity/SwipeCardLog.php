@@ -6,43 +6,33 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * SwipeCardLog.
- *
- * @ORM\Table(name="swipe_card_log")
- *
- * @ORM\Entity
  */
+#[ORM\Entity]
+#[ORM\Table(name: 'swipe_card_log')]
 class SwipeCardLog
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="SwipeCard", inversedBy="logs")
-     *
-     * @ORM\JoinColumn(name="swipe_card_id", referencedColumnName="id", nullable=true)
-     */
+    #[ORM\ManyToOne(targetEntity: SwipeCard::class, inversedBy: 'logs')]
+    #[ORM\JoinColumn(name: 'swipe_card_id', referencedColumnName: 'id', nullable: true)]
     private $swipeCard;
 
     /**
      * @var int
-     *
-     * @ORM\Column(name="counter", type="integer")
      */
+    #[ORM\Column(name: 'counter', type: 'integer')]
     private $counter;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(type="datetime", nullable=false)
      */
+    #[ORM\Column(type: 'datetime', nullable: false)]
     private $date;
 
     /**

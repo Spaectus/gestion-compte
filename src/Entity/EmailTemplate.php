@@ -3,16 +3,14 @@
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
+use App\Repository\EmailTemplateRepository;
 
 /**
  * Email template.
- *
- * @ORM\Table(name="email_template")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\EmailTemplateRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: EmailTemplateRepository::class)]
+#[ORM\Table(name: 'email_template')]
 class EmailTemplate
 {
     /** Replaced by the message, before the whole is read as Twig (see App\Twig\EditableText). */
@@ -20,62 +18,48 @@ class EmailTemplate
 
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     protected $id;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="name", type="string", length=64)
      */
+    #[ORM\Column(name: 'name', type: 'string', length: 64)]
     protected $name;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="description", type="string", length=512)
      */
+    #[ORM\Column(name: 'description', type: 'string', length: 512)]
     protected $description;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="content", type="text")
      */
+    #[ORM\Column(name: 'content', type: 'text')]
     protected $content;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="created_by_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'created_by_id', referencedColumnName: 'id')]
     private $createdBy;
 
     /**
-     * @ORM\Column(name="updated_at", type="datetime")
-     *
      * @var \DateTime
      */
+    #[ORM\Column(name: 'updated_at', type: 'datetime')]
     private $updatedAt;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="updated_by_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'updated_by_id', referencedColumnName: 'id')]
     private $updatedBy;
 
     /**
@@ -88,9 +72,7 @@ class EmailTemplate
         return $this->getName();
     }
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {
@@ -98,11 +80,8 @@ class EmailTemplate
         }
     }
 
-    /**
-     * @ORM\PrePersist
-     *
-     * @ORM\PreUpdate
-     */
+    #[ORM\PrePersist]
+    #[ORM\PreUpdate]
     public function setUpdatedAtValue()
     {
         $this->updatedAt = new \DateTime();

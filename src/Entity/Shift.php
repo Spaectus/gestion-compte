@@ -5,85 +5,65 @@ namespace App\Entity;
 use App\Helper\FrenchDate;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\Collection;
+use App\Repository\ShiftRepository;
 
 /**
  * Shift.
- *
- * @ORM\Table(name="shift")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\ShiftRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: ShiftRepository::class)]
+#[ORM\Table(name: 'shift')]
 class Shift
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="start", type="datetime")
      */
+    #[ORM\Column(name: 'start', type: 'datetime')]
     private $start;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="end", type="datetime")
      */
+    #[ORM\Column(name: 'end', type: 'datetime')]
     private $end;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="booked_time", type="datetime", nullable=true)
      */
+    #[ORM\Column(name: 'booked_time', type: 'datetime', nullable: true)]
     private $bookedTime;
 
     /**
      * @var bool
-     *
-     * @ORM\Column(name="was_carried_out", type="boolean", options={"default" : 0})
      */
+    #[ORM\Column(name: 'was_carried_out', type: 'boolean', options: ['default' => 0])]
     private $wasCarriedOut;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Beneficiary", inversedBy="shifts")
-     *
-     * @ORM\JoinColumn(name="shifter_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: Beneficiary::class, inversedBy: 'shifts')]
+    #[ORM\JoinColumn(name: 'shifter_id', referencedColumnName: 'id')]
     private $shifter;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="booker_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'booker_id', referencedColumnName: 'id')]
     private $booker;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Beneficiary", inversedBy="reservedShifts")
-     *
-     * @ORM\JoinColumn(name="last_shifter_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: Beneficiary::class, inversedBy: 'reservedShifts')]
+    #[ORM\JoinColumn(name: 'last_shifter_id', referencedColumnName: 'id')]
     private $lastShifter;
 
     /**
      * One Shift has one Formation.
-     *
-     * @ORM\ManyToOne(targetEntity="Formation")
-     *
-     * @ORM\JoinColumn(name="formation_id", referencedColumnName="id", onDelete="SET NULL")
      */
+    #[ORM\ManyToOne(targetEntity: Formation::class)]
+    #[ORM\JoinColumn(name: 'formation_id', referencedColumnName: 'id', onDelete: 'SET NULL')]
     private $formation;
 
     /**
@@ -91,65 +71,50 @@ class Shift
      * Not a formation: it is chosen in the same dropdown, so it excludes a formation.
      *
      * @var bool
-     *
-     * @ORM\Column(name="new_beneficiary_only", type="boolean", options={"default" : 0}, nullable=false)
      */
+    #[ORM\Column(name: 'new_beneficiary_only', type: 'boolean', options: ['default' => 0], nullable: false)]
     private $newBeneficiaryOnly = false;
 
     /**
      * One Shift has One Job.
-     *
-     * @ORM\ManyToOne(targetEntity="Job", inversedBy="shifts", fetch="EAGER")
-     *
-     * @ORM\JoinColumn(name="job_id", referencedColumnName="id", nullable=false)
      */
+    #[ORM\ManyToOne(targetEntity: Job::class, inversedBy: 'shifts', fetch: 'EAGER')]
+    #[ORM\JoinColumn(name: 'job_id', referencedColumnName: 'id', nullable: false)]
     private $job;
 
     /**
      * One Shift may have been created from One PeriodPosition.
-     *
-     * @ORM\ManyToOne(targetEntity="PeriodPosition", inversedBy="shifts")
-     *
-     * @ORM\JoinColumn(name="position_id", referencedColumnName="id", onDelete="SET NULL")
      */
+    #[ORM\ManyToOne(targetEntity: PeriodPosition::class, inversedBy: 'shifts')]
+    #[ORM\JoinColumn(name: 'position_id', referencedColumnName: 'id', onDelete: 'SET NULL')]
     private $position;
 
-    /**
-     * @ORM\OneToMany(targetEntity="TimeLog", mappedBy="shift")
-     */
+    #[ORM\OneToMany(targetEntity: TimeLog::class, mappedBy: 'shift')]
     private $timeLogs;
 
-    /**
-     * @ORM\OneToMany(targetEntity="ShiftFreeLog", mappedBy="shift")
-     */
+    #[ORM\OneToMany(targetEntity: ShiftFreeLog::class, mappedBy: 'shift')]
     private $freeLogs;
 
     /**
      * @var bool
-     *
-     * @ORM\Column(name="locked", type="boolean", options={"default" : 0}, nullable=false)
      */
+    #[ORM\Column(name: 'locked', type: 'boolean', options: ['default' => 0], nullable: false)]
     private $locked = false;
 
     /**
      * @var bool
-     *
-     * @ORM\Column(name="fixe", type="boolean", options={"default" : 0}, nullable=false)
      */
+    #[ORM\Column(name: 'fixe', type: 'boolean', options: ['default' => 0], nullable: false)]
     private $fixe = false;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="created_by_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'created_by_id', referencedColumnName: 'id')]
     private $createdBy;
 
     public function __construct()
@@ -165,9 +130,7 @@ class Shift
         return FrenchDate::format($this->getStart(), 'EEEE d MMMM') . ' de ' . $this->getStart()->format('G\hi') . ' à ' . $this->getEnd()->format('G\hi') . ' [' . $this->getShifter() . ']';
     }
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

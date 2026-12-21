@@ -7,93 +7,74 @@ use Symfony\Component\Validator\Constraints as Assert;
 use App\Validator\Constraints as AppAssert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use App\Repository\AnonymousBeneficiaryRepository;
 
 /**
  * AnonymousBeneficiary.
- *
- * @ORM\Table(name="anonymous_beneficiary")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\AnonymousBeneficiaryRepository")
  */
 #[UniqueEntity('email')]
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: AnonymousBeneficiaryRepository::class)]
+#[ORM\Table(name: 'anonymous_beneficiary')]
 class AnonymousBeneficiary
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="email", type="string", length=191, unique=true)
      */
     #[Assert\Email(mode: 'strict')]
     #[Assert\NotBlank(message: "L'email doit être saisie")]
     #[AppAssert\UniqueEmail]
+    #[ORM\Column(name: 'email', type: 'string', length: 191, unique: true)]
     private $email;
 
-    /**
-     * @ORM\OneToOne(targetEntity="Beneficiary", fetch="EAGER")
-     *
-     * @ORM\JoinColumn(name="join_to", referencedColumnName="id", onDelete="SET NULL")
-     */
     #[AppAssert\BeneficiaryCanHost]
+    #[ORM\OneToOne(targetEntity: Beneficiary::class, fetch: 'EAGER')]
+    #[ORM\JoinColumn(name: 'join_to', referencedColumnName: 'id', onDelete: 'SET NULL')]
     private $join_to;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="beneficiaries_emails", type="string", length=255, nullable=true)
      */
+    #[ORM\Column(name: 'beneficiaries_emails', type: 'string', length: 255, nullable: true)]
     private $beneficiaries_emails;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="amount", type="string", length=255, nullable=true)
      */
+    #[ORM\Column(name: 'amount', type: 'string', length: 255, nullable: true)]
     private $amount;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="mode", type="integer", nullable=true)
      */
+    #[ORM\Column(name: 'mode', type: 'integer', nullable: true)]
     private $mode;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User", fetch="EAGER")
-     *
-     * @ORM\JoinColumn(name="registrar_id", referencedColumnName="id", onDelete="SET NULL")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class, fetch: 'EAGER')]
+    #[ORM\JoinColumn(name: 'registrar_id', referencedColumnName: 'id', onDelete: 'SET NULL')]
     private $registrar;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="recall_date", type="datetime", nullable=true)
      */
+    #[ORM\Column(name: 'recall_date', type: 'datetime', nullable: true)]
     private $recallDate;
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

@@ -3,60 +3,43 @@
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
+use App\Repository\ProxyRepository;
 
 /**
  * Proxy.
- *
- * @ORM\Table(name="proxy")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\ProxyRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: ProxyRepository::class)]
+#[ORM\Table(name: 'proxy')]
 class Proxy
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Event", inversedBy="proxies")
-     *
-     * @ORM\JoinColumn(name="event_id", referencedColumnName="id", onDelete="CASCADE")
-     */
+    #[ORM\ManyToOne(targetEntity: Event::class, inversedBy: 'proxies')]
+    #[ORM\JoinColumn(name: 'event_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     private $event;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Beneficiary", inversedBy="received_proxies")
-     *
-     * @ORM\JoinColumn(name="owner", referencedColumnName="id", onDelete="CASCADE")
-     */
+    #[ORM\ManyToOne(targetEntity: Beneficiary::class, inversedBy: 'received_proxies')]
+    #[ORM\JoinColumn(name: 'owner', referencedColumnName: 'id', onDelete: 'CASCADE')]
     private $owner;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="Membership", inversedBy="given_proxies")
-     *
-     * @ORM\JoinColumn(name="giver", referencedColumnName="id", onDelete="CASCADE")
-     */
+    #[ORM\ManyToOne(targetEntity: Membership::class, inversedBy: 'given_proxies')]
+    #[ORM\JoinColumn(name: 'giver', referencedColumnName: 'id', onDelete: 'CASCADE')]
     private $giver;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {

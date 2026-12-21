@@ -7,16 +7,14 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use App\Repository\PeriodRepository;
 
 /**
  * Period.
- *
- * @ORM\Table(name="period")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\PeriodRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: PeriodRepository::class)]
+#[ORM\Table(name: 'period')]
 class Period
 {
     public const DAYS_OF_WEEK = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
@@ -30,78 +28,61 @@ class Period
 
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * @var int
-     *
-     * @ORM\Column(name="day_of_week", type="smallint")
      */
+    #[ORM\Column(name: 'day_of_week', type: 'smallint')]
     private $dayOfWeek;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="start", type="time")
      */
+    #[ORM\Column(name: 'start', type: 'time')]
     private $start;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="end", type="time")
      */
+    #[ORM\Column(name: 'end', type: 'time')]
     private $end;
 
     /**
      * One Period has One Job.
-     *
-     * @ORM\ManyToOne(targetEntity="Job", inversedBy="periods", fetch="EAGER")
-     *
-     * @ORM\JoinColumn(name="job_id", referencedColumnName="id", nullable=false)
      */
+    #[ORM\ManyToOne(targetEntity: Job::class, inversedBy: 'periods', fetch: 'EAGER')]
+    #[ORM\JoinColumn(name: 'job_id', referencedColumnName: 'id', nullable: false)]
     private $job;
 
     /**
      * One Period has Many Positions.
-     *
-     * @ORM\OneToMany(targetEntity="PeriodPosition", mappedBy="period", cascade={"persist", "remove"}), orphanRemoval=true)
      */
+    #[ORM\OneToMany(targetEntity: PeriodPosition::class, mappedBy: 'period', cascade: ['persist', 'remove'])]
     private $positions;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="created_by_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'created_by_id', referencedColumnName: 'id')]
     private $createdBy;
 
     /**
-     * @ORM\Column(type="datetime")
-     *
      * @var \DateTime
      */
+    #[ORM\Column(type: 'datetime')]
     private $updatedAt;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     *
-     * @ORM\JoinColumn(name="updated_by_id", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'updated_by_id', referencedColumnName: 'id')]
     private $updatedBy;
 
     /**
@@ -120,9 +101,7 @@ class Period
         return $this->getJob() . ' - ' . ucfirst($this->getDayOfWeekString()) . ' - ' . $this->getStart()->format('G\hi') . ' à ' . $this->getEnd()->format('G\hi');
     }
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {
@@ -130,11 +109,8 @@ class Period
         }
     }
 
-    /**
-     * @ORM\PrePersist
-     *
-     * @ORM\PreUpdate
-     */
+    #[ORM\PrePersist]
+    #[ORM\PreUpdate]
     public function setUpdatedAtValue()
     {
         $this->updatedAt = new \DateTime();

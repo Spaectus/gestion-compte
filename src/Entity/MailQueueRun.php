@@ -10,29 +10,24 @@ use Doctrine\ORM\Mapping as ORM;
  * One row at most. It lives in the database, not in the cache: with Docker the
  * command runs in the "cron" container and the page in the "php" one, which do
  * not share var/cache. See App\Mail\MailQueueStatus.
- *
- * @ORM\Table(name="mail_queue_run")
- *
- * @ORM\Entity
  */
+#[ORM\Entity]
+#[ORM\Table(name: 'mail_queue_run')]
 class MailQueueRun
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
     private $id;
 
     /**
      * Unix timestamp of the last run.
      *
      * @var int
-     *
-     * @ORM\Column(name="last_run", type="integer")
      */
+    #[ORM\Column(name: 'last_run', type: 'integer')]
     private $lastRun;
 
     /**

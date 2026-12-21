@@ -6,92 +6,77 @@ use Doctrine\ORM\Mapping as ORM;
 use Doctrine\ORM\Mapping\OrderBy;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use App\Repository\CommissionRepository;
 
 /**
  * Commission.
- *
- * @ORM\Table(name="commission")
- *
- * @ORM\HasLifecycleCallbacks()
- *
- * @ORM\Entity(repositoryClass="App\Repository\CommissionRepository")
  */
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Entity(repositoryClass: CommissionRepository::class)]
+#[ORM\Table(name: 'commission')]
 class Commission
 {
     /**
      * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     *
-     * @ORM\Id
-     *
-     * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private $id;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="name", type="string", length=255)
      */
+    #[ORM\Column(name: 'name', type: 'string', length: 255)]
     private $name;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="description", type="text")
      */
+    #[ORM\Column(name: 'description', type: 'text')]
     private $description;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="email", type="string", length=255)
      */
+    #[ORM\Column(name: 'email', type: 'string', length: 255)]
     private $email;
 
     /**
      * @var string
-     *
-     * @ORM\Column(name="next_meeting_desc", type="string", length=255, nullable=true)
      */
+    #[ORM\Column(name: 'next_meeting_desc', type: 'string', length: 255, nullable: true)]
     private $next_meeting_desc;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="next_meeting_date", type="datetime", nullable=true)
      */
+    #[ORM\Column(name: 'next_meeting_date', type: 'datetime', nullable: true)]
     private $next_meeting_date;
 
     /**
      * Many Commissions have Many Beneficiaries.
-     *
-     * @ORM\ManyToMany(targetEntity="Beneficiary", mappedBy="commissions")
      */
+    #[ORM\ManyToMany(targetEntity: Beneficiary::class, mappedBy: 'commissions')]
     private $beneficiaries;
 
     /**
      * Many Commissions have Many Tasks.
-     *
-     * @ORM\ManyToMany(targetEntity="Task", mappedBy="commissions")
-     *
-     * @OrderBy({"closed" = "ASC","dueDate" = "ASC"})
      */
+    #[ORM\ManyToMany(targetEntity: Task::class, mappedBy: 'commissions')]
+    #[OrderBy(['closed' => 'ASC', 'dueDate' => 'ASC'])]
     private $tasks;
 
     /**
      * One Commission has Many Owners (Beneficiary).
-     *
-     * @ORM\OneToMany(targetEntity="Beneficiary", mappedBy="own",cascade={"persist"})
      */
+    #[ORM\OneToMany(targetEntity: Beneficiary::class, mappedBy: 'own', cascade: ['persist'])]
     private $owners;
 
     /**
      * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
      */
+    #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
     /**
@@ -110,9 +95,7 @@ class Commission
         return $this->getName();
     }
 
-    /**
-     * @ORM\PrePersist
-     */
+    #[ORM\PrePersist]
     public function setCreatedAtValue()
     {
         if (!$this->createdAt) {
