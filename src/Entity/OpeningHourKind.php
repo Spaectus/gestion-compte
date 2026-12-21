@@ -39,14 +39,14 @@ class OpeningHourKind
     private $name;
 
     /**
-     * @Assert\Date
+     * @Assert\Type("\DateTimeInterface")
      *
      * @ORM\Column(name="start_date", type="date", nullable=true)
      */
     private $startDate;
 
     /**
-     * @Assert\Date
+     * @Assert\Type("\DateTimeInterface")
      *
      * @Assert\GreaterThan(propertyPath="start_date")
      *

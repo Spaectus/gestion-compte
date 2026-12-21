@@ -64,35 +64,35 @@ class SwipeCardVoter extends Voter
         // you know $subject is a Post object, thanks to supports
         switch ($attribute) {
             case self::DELETE:
-                if ($this->decisionManager->decide($token, $allowedRoles)) {
+                if ($this->hasAnyRole($token, $allowedRoles)) {
                     return true;
                 }
 
                 return false;
 
             case self::VIEW:
-                if ($this->decisionManager->decide($token, $allowedRoles)) {
+                if ($this->hasAnyRole($token, $allowedRoles)) {
                     return true;
                 }
 
                 return $this->own($swipeCard, $user);
 
             case self::DISABLE:
-                if ($this->decisionManager->decide($token, $allowedRoles)) {
+                if ($this->hasAnyRole($token, $allowedRoles)) {
                     return true;
                 }
 
                 return $this->own($swipeCard, $user);
 
             case self::ENABLE:
-                if ($this->decisionManager->decide($token, $allowedRoles)) {
+                if ($this->hasAnyRole($token, $allowedRoles)) {
                     return true;
                 }
 
                 return $this->own($swipeCard, $user);
 
             case self::PAIR:
-                if ($this->decisionManager->decide($token, $allowedRoles)) {
+                if ($this->hasAnyRole($token, $allowedRoles)) {
                     return true;
                 }
 
@@ -124,6 +124,23 @@ class SwipeCardVoter extends Voter
         }
         if ($user->getBeneficiary()->getEnabledSwipeCards()->count() === 0) {
             return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the token holds one of the roles (the decision manager takes one
+     * attribute at a time).
+     *
+     * @param string[] $roles
+     */
+    private function hasAnyRole(TokenInterface $token, array $roles): bool
+    {
+        foreach ($roles as $role) {
+            if ($this->decisionManager->decide($token, [$role])) {
+                return true;
+            }
         }
 
         return false;

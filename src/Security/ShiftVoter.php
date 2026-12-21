@@ -69,42 +69,42 @@ class ShiftVoter extends Voter
         // you know $subject is a Post object, thanks to supports
         switch ($attribute) {
             case self::BOOK:
-                if ($this->decisionManager->decide($token, ['ROLE_ADMIN', 'ROLE_SHIFT_MANAGER'])) {
+                if ($this->hasAnyRole($token, ['ROLE_ADMIN', 'ROLE_SHIFT_MANAGER'])) {
                     return true;
                 }
 
                 return $this->shiftService->isShiftBookable($shift, $user->getBeneficiary());
 
             case self::FREE:
-                if ($this->decisionManager->decide($token, ['ROLE_ADMIN', 'ROLE_SHIFT_MANAGER'])) {
+                if ($this->hasAnyRole($token, ['ROLE_ADMIN', 'ROLE_SHIFT_MANAGER'])) {
                     return true;
                 }
 
                 return $this->isShifter($shift, $user);
 
             case self::LOCK:
-                if ($this->decisionManager->decide($token, ['ROLE_ADMIN', 'ROLE_SHIFT_MANAGER'])) {
+                if ($this->hasAnyRole($token, ['ROLE_ADMIN', 'ROLE_SHIFT_MANAGER'])) {
                     return true;
                 }
 
                 return false;
 
             case self::REJECT:
-                if ($this->decisionManager->decide($token, ['ROLE_ADMIN', 'ROLE_SHIFT_MANAGER'])) {
+                if ($this->hasAnyRole($token, ['ROLE_ADMIN', 'ROLE_SHIFT_MANAGER'])) {
                     return true;
                 }
 
                 return $this->canReject($shift, $user);
 
             case self::ACCEPT:
-                if ($this->decisionManager->decide($token, ['ROLE_ADMIN', 'ROLE_SHIFT_MANAGER'])) {
+                if ($this->hasAnyRole($token, ['ROLE_ADMIN', 'ROLE_SHIFT_MANAGER'])) {
                     return true;
                 }
 
                 return $this->canAccept($shift, $user);
 
             case self::VALIDATE:
-                if ($this->decisionManager->decide($token, ['ROLE_ADMIN', 'ROLE_SHIFT_MANAGER'])) {
+                if ($this->hasAnyRole($token, ['ROLE_ADMIN', 'ROLE_SHIFT_MANAGER'])) {
                     return true;
                 }
 
@@ -135,5 +135,22 @@ class ShiftVoter extends Voter
     private function canAccept(Shift $shift, ?User $user = null)
     {
         return $this->canReject($shift, $user);
+    }
+
+    /**
+     * Whether the token holds one of the roles (the decision manager takes one
+     * attribute at a time).
+     *
+     * @param string[] $roles
+     */
+    private function hasAnyRole(TokenInterface $token, array $roles): bool
+    {
+        foreach ($roles as $role) {
+            if ($this->decisionManager->decide($token, [$role])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

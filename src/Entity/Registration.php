@@ -39,7 +39,7 @@ class Registration
      *
      * @ORM\Column(name="date", type="datetime")
      *
-     * @Assert\DateTime()
+     * @Assert\Type("\DateTimeInterface")
      */
     private $date;
 
@@ -87,7 +87,7 @@ class Registration
      *
      * @ORM\Column(name="created_at", type="datetime")
      *
-     * @Assert\DateTime()
+     * @Assert\Type("\DateTimeInterface")
      */
     private $createdAt;
 

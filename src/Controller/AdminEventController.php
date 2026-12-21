@@ -462,7 +462,6 @@ class AdminEventController extends AbstractController
             ])
             ->add('limit', IntegerType::class, [
                 'label' => "Nombre maximum d'événements à afficher ?",
-                'scale' => 0,
                 'required' => false,
             ])
             ->add('title', CheckboxType::class, [

@@ -59,14 +59,14 @@ class MembershipShiftExemption
     private $membership;
 
     /**
-     * @Assert\Date
+     * @Assert\Type("\DateTimeInterface")
      *
      * @ORM\Column(name="start", type="date")
      */
     private $start;
 
     /**
-     * @Assert\Date
+     * @Assert\Type("\DateTimeInterface")
      *
      * @Assert\GreaterThan(propertyPath="start")
      *

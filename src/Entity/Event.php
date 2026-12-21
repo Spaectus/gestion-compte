@@ -60,7 +60,7 @@ class Event
     /**
      * @var \DateTime
      *
-     * @Assert\DateTime()
+     * @Assert\Type("\DateTimeInterface")
      *
      * @Assert\NotNull()
      *
@@ -71,7 +71,7 @@ class Event
     /**
      * @var \DateTime
      *
-     * @Assert\DateTime()
+     * @Assert\Type("\DateTimeInterface")
      *
      * @ORM\Column(name="end", type="datetime", nullable=true)
      */

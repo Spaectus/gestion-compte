@@ -28,7 +28,7 @@ class ClosingException
     private $id;
 
     /**
-     * @Assert\Date
+     * @Assert\Type("\DateTimeInterface")
      *
      * @ORM\Column(name="date", type="date")
      */

@@ -288,7 +288,6 @@ class BookingController extends AbstractController
             ->add('week', IntegerType::class, [
                 'required' => false,
                 'label' => 'Numéro de semaine',
-                'scale' => 0,
                 'data' => $defaultWeek,
                 'attr' => [
                     'min' => 1,

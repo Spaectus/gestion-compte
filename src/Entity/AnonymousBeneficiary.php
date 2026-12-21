@@ -37,7 +37,7 @@ class AnonymousBeneficiary
      *
      * @ORM\Column(name="email", type="string", length=191, unique=true)
      *
-     * @Assert\Email(strict="true")
+     * @Assert\Email(mode="strict")
      *
      * @Assert\NotBlank(message="L'email doit être saisie")
      *

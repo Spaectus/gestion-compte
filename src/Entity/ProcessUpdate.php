@@ -30,7 +30,7 @@ class ProcessUpdate
      *
      * @ORM\Column(name="date", type="datetime")
      *
-     * @Assert\DateTime()
+     * @Assert\Type("\DateTimeInterface")
      */
     private $date;
 
