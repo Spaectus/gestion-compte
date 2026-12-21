@@ -306,20 +306,6 @@ class SwipeCardController extends AbstractController
     }
 
     /**
-     * show Swipe Card.
-     *
-     * @return Response A Response instance
-     */
-    #[IsGranted('ROLE_USER_MANAGER')]
-    #[Route(path: '/{id}/show', name: 'swipe_show', methods: ['GET'])]
-    public function showAction(SwipeCardEntity $card)
-    {
-        return $this->render('user/swipe_card.html.twig', [
-            'card' => $card,
-        ]);
-    }
-
-    /**
      * Swipe Card QR Code.
      *
      * @param string $code
