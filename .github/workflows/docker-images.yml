@@ -39,7 +39,7 @@ concurrency:
 env:
   APP_IMAGE: ghcr.io/elefan-grenoble/gestion-compte
   WEB_IMAGE: ghcr.io/elefan-grenoble/gestion-compte-web
-  PHP_BASE_IMAGE: php:8.2-fpm@sha256:7dc72667d2067d7462a824c5ab239e364797e0a7d3f58bc4a9a2b04d6a7523c0
+  PHP_BASE_IMAGE: php:8.3-fpm@sha256:a629b3a12550adb8957323a4f5169bddc2203c356afe5c06caaa73c85d584bc9
   # Commit built: the release tag when called by release-please.yml, else the
   # triggering commit (a branch ref could move between the two arch runners)
   SOURCE_REF: ${{ inputs.tag || github.sha }}

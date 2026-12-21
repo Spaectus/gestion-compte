@@ -4,7 +4,7 @@
 
 ## Prérequis
 
-* PHP 8.2
+* PHP 8.3
 * Node.js (construction des fichiers JavaScript et CSS)
 * [Composer](https://getcomposer.org/)
 * Mysql (ou mariadb)
@@ -96,15 +96,15 @@ Le `server` de l'application ne doit répondre qu'à son domaine (`server_name m
 
 ### Sécurité PHP (CVE-2026-109618 / CVE-2026-109619)
 
-Ces deux failles permettent une exécution de code à distance sans authentification, avant même que l'application ne s'exécute. Versions corrigées : 8.2.35, 8.3.36, 8.4.27 et 8.5.12. L'application tourne en PHP 8.2 : utiliser 8.2.35 ou plus récent.
+Ces deux failles permettent une exécution de code à distance sans authentification, avant même que l'application ne s'exécute. Versions corrigées : 8.2.35, 8.3.36, 8.4.27 et 8.5.12. L'application tourne en PHP 8.3 : utiliser 8.3.36 ou plus récent.
 
-* **Docker** : l'image (`.docker/Dockerfile`) part de `php:8.2-fpm`, épinglée par digest dans `.docker/prod/compose.yaml` et `.github/workflows/docker-images.yml` : mettre ce digest à jour vers une 8.2.35 ou plus récente. Il suffit ensuite de reconstruire l'image et de recréer les conteneurs :
+* **Docker** : l'image (`.docker/Dockerfile`) part de `php:8.3-fpm`, épinglée par digest dans `.docker/prod/compose.yaml` et `.github/workflows/docker-images.yml` : mettre ce digest à jour vers une 8.3.36 ou plus récente. Il suffit ensuite de reconstruire l'image et de recréer les conteneurs :
 
   ```shell
   docker compose build --pull php && docker compose up -d --force-recreate php
   ```
 
-* **Serveur sans Docker, PHP natif** : installer un PHP 8.2.35 ou plus récent (paquet de la distribution ou d'un fournisseur incluant le correctif).
+* **Serveur sans Docker, PHP natif** : installer un PHP 8.3.36 ou plus récent (paquet de la distribution ou d'un fournisseur incluant le correctif).
 
 Durcissement recommandé dans tous les cas, à mettre dans le pool php-fpm (et non dans un `.user.ini` ni via `ini_set()`, appliqués trop tard). Redémarrer ensuite php-fpm : un simple `reload` ne suffit pas.
 

@@ -18,7 +18,7 @@ x-app: &app
     dockerfile: .docker/Dockerfile
     target: prod
     args:
-      PHP_BASE_IMAGE: php:8.2-fpm@sha256:7dc72667d2067d7462a824c5ab239e364797e0a7d3f58bc4a9a2b04d6a7523c0
+      PHP_BASE_IMAGE: php:8.3-fpm@sha256:a629b3a12550adb8957323a4f5169bddc2203c356afe5c06caaa73c85d584bc9
   restart: unless-stopped
   logging: *logging
   environment:
@@ -46,7 +46,7 @@ services:
       dockerfile: .docker/Dockerfile
       target: web
       args:
-        PHP_BASE_IMAGE: php:8.2-fpm@sha256:7dc72667d2067d7462a824c5ab239e364797e0a7d3f58bc4a9a2b04d6a7523c0
+        PHP_BASE_IMAGE: php:8.3-fpm@sha256:a629b3a12550adb8957323a4f5169bddc2203c356afe5c06caaa73c85d584bc9
     restart: unless-stopped
     logging: *logging
     environment:

@@ -1,12 +1,12 @@
-# php:8.2 (CLI, used by the dev compose with `symfony serve`) by default;
-# pass --build-arg PHP_BASE_IMAGE=php:8.2-fpm to get php-fpm.
+# php:8.3 (CLI, used by the dev compose with `symfony serve`) by default;
+# pass --build-arg PHP_BASE_IMAGE=php:8.3-fpm to get php-fpm.
 #
 # Targets:
 #   dev (default) / test   development images, code bind-mounted
 #   prod                   php-fpm + application code, vendor and assets
-#                          (requires PHP_BASE_IMAGE=php:8.2-fpm)
+#                          (requires PHP_BASE_IMAGE=php:8.3-fpm)
 #   web                    Caddy serving public/ in front of prod
-ARG PHP_BASE_IMAGE=php:8.2
+ARG PHP_BASE_IMAGE=php:8.3
 ARG NODE_IMAGE=node:22-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee
 ARG CADDY_IMAGE=caddy:2.11.9-alpine@sha256:0bbb055bda6793c999bde78b1b5ce3e89f829fb031af2cf50056ea1246559fee
 # Composer 2: the 2.2 LTS line does not support PHP 8.2
@@ -71,7 +71,7 @@ COPY webpack.config.js ./
 COPY assets ./assets
 RUN npx encore production
 
-# Needs --build-arg PHP_BASE_IMAGE=php:8.2-fpm (checked by the entrypoint, not
+# Needs --build-arg PHP_BASE_IMAGE=php:8.3-fpm (checked by the entrypoint, not
 # here: the legacy builder builds every stage, also for the default dev target)
 FROM base AS prod
 

@@ -233,9 +233,9 @@ de `TODO-PRIORISEE.md`. Ajouter l'entrée au TODO fait partie du même commit qu
 | Job | Contenu |
 |-----|---------|
 | `setup` | `composer install`, `npm ci`, build des assets ; artefacts réutilisés par les autres jobs. |
-| `fast-tests` | `make test-unit` sur PHP **8.2** (matrice, `fail-fast: false`), tests de l'export anonymisé. |
-| `phpstan` | `make lint` (PHPStan + php-cs-fixer check), PHP 8.2. |
-| `symfony-tests` | `make test-integration` et `make test-func` sur PHP 8.2 (MariaDB 10.11). Ce job exécute **toutes les suites sous pcov** (`make test-coverage`). |
+| `fast-tests` | `make test-unit` sur PHP **8.3** (matrice, `fail-fast: false`), tests de l'export anonymisé. |
+| `phpstan` | `make lint` (PHPStan + php-cs-fixer check), PHP 8.3. |
+| `symfony-tests` | `make test-integration` et `make test-func` sur PHP 8.3 (MariaDB 10.11). Ce job exécute **toutes les suites sous pcov** (`make test-coverage`). |
 | `composer-audit` | `composer audit --locked`, **non bloquant** : la liste des avis est publiée dans le résumé du job. |
 | `cypress-tests` | Specs E2E hors OIDC, avec un mailcatcher pour les emails. |
 | `cypress-tests-oidc` | Specs OIDC avec Keycloak. |
@@ -292,6 +292,6 @@ justification dans `cypress/support/e2e.js` (`KNOWN_APPLICATION_ERRORS`).
 commentaire). Pas de `curl | bash` : Symfony CLI vient de l'outil `symfony-cli` de
 `setup-php`.
 
-**Checks requis.** La matrice nomme les checks `fast-tests (8.2)` et
-`symfony-tests (8.2)` : si la protection de branche exige
+**Checks requis.** La matrice nomme les checks `fast-tests (8.3)` et
+`symfony-tests (8.3)` : si la protection de branche exige
 les anciens noms, la mettre à jour.

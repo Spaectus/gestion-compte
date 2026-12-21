@@ -39,7 +39,7 @@ _cliquez pour voir l'image en grand_
 ## Developpement
 
 * Stack technique :
-  * PHP 8.2
+  * PHP 8.3
   * Symfony 7.4
   * jQuery 3.6
   * Materialize 1.2.2
