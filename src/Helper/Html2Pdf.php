@@ -23,10 +23,10 @@ class Html2Pdf
         $this->_pdf = new \Spipu\Html2Pdf\Html2Pdf($orientation, $format, $lang, $unicode, $encoding, $margins, $pdfa);
     }
 
-    public function generatePdf($template, $name)
+    public function generatePdf($template, $name, $dest = 'I')
     {
         $this->_pdf->writeHTML($template);
 
-        return $this->_pdf->Output($name . '.pdf');
+        return $this->_pdf->Output($name . '.pdf', $dest);
     }
 }
