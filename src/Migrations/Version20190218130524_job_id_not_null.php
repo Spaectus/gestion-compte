@@ -6,20 +6,16 @@ namespace app\Migrations;
 
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20190218130524_job_id_not_null extends AbstractMigration implements ContainerAwareInterface
+final class Version20190218130524_job_id_not_null extends AbstractMigration
 {
-    use ContainerAwareTrait;
-
     public function up(Schema $schema): void
     {
 
-        $connection = $this->container->get('doctrine.orm.entity_manager')->getConnection();
+        $connection = $this->connection;
         $result = $connection->fetchOne('select id from job limit 1');
 
         if (false === $result) {

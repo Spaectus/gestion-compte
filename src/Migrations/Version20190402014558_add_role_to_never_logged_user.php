@@ -4,54 +4,47 @@ declare(strict_types=1);
 
 namespace app\Migrations;
 
-use App\Entity\User;
 use App\EventListener\SetFirstPasswordListener;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 
 /**
- * Auto-generated Migration: Please modify to your needs!
+ * Gives the role "password to set" to the users who never logged in.
+ *
+ * Works on the table (roles is a serialized array, as at the time of this
+ * migration) rather than on the User entity, whose mapping has moved on since.
  */
-final class Version20190402014558_add_role_to_never_logged_user extends AbstractMigration implements ContainerAwareInterface
+final class Version20190402014558_add_role_to_never_logged_user extends AbstractMigration
 {
-    use ContainerAwareTrait;
-
     public function up(Schema $schema): void
     {
-        $em = $this->container->get('doctrine.orm.entity_manager');
-        // this up() migration is auto-generated, please modify it to your needs
-        $query = $em->getRepository(User::class)->createQueryBuilder('u')
-            ->where('u.lastLogin IS NULL')
-            ->getQuery()
-        ;
-
-        $users = $query->getResult();
-
-        foreach ($users as $user) {
-            $user->addRole(SetFirstPasswordListener::ROLE_PASSWORD_TO_SET);
-            $em->persist($user);
+        foreach ($this->neverLoggedUsers() as [$id, $roles]) {
+            if (!in_array(SetFirstPasswordListener::ROLE_PASSWORD_TO_SET, $roles, true)) {
+                $roles[] = SetFirstPasswordListener::ROLE_PASSWORD_TO_SET;
+                $this->addSql('UPDATE fos_user SET roles = ? WHERE id = ?', [serialize($roles), $id]);
+            }
         }
-        $em->flush();
     }
 
     public function down(Schema $schema): void
     {
-        // this down() migration is auto-generated, please modify it to your needs
-        $em = $this->container->get('doctrine.orm.entity_manager');
-        // this up() migration is auto-generated, please modify it to your needs
-        $query = $em->getRepository(User::class)->createQueryBuilder('u')
-            ->where('u.lastLogin IS NULL')
-            ->getQuery()
-        ;
-
-        $users = $query->getResult();
-
-        foreach ($users as $user) {
-            $user->removeRole(SetFirstPasswordListener::ROLE_PASSWORD_TO_SET);
-            $em->persist($user);
+        foreach ($this->neverLoggedUsers() as [$id, $roles]) {
+            if (in_array(SetFirstPasswordListener::ROLE_PASSWORD_TO_SET, $roles, true)) {
+                $roles = array_values(array_diff($roles, [SetFirstPasswordListener::ROLE_PASSWORD_TO_SET]));
+                $this->addSql('UPDATE fos_user SET roles = ? WHERE id = ?', [serialize($roles), $id]);
+            }
         }
-        $em->flush();
+    }
+
+    /**
+     * @return iterable<int, array{0: int|string, 1: array<int, string>}>
+     */
+    private function neverLoggedUsers(): iterable
+    {
+        foreach ($this->connection->fetchAllAssociative('SELECT id, roles FROM fos_user WHERE last_login IS NULL') as $row) {
+            $roles = unserialize((string) $row['roles'], ['allowed_classes' => false]);
+
+            yield [$row['id'], is_array($roles) ? $roles : []];
+        }
     }
 }

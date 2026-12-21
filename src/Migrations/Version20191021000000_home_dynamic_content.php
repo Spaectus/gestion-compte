@@ -6,17 +6,13 @@ namespace app\Migrations;
 
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20191021000000_home_dynamic_content extends AbstractMigration implements ContainerAwareInterface
+final class Version20191021000000_home_dynamic_content extends AbstractMigration
 {
-    use ContainerAwareTrait;
-
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
