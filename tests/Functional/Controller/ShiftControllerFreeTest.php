@@ -377,6 +377,30 @@ class ShiftControllerFreeTest extends FunctionalTestCase
         return static::persist($log);
     }
 
+    public function testTheMemberFileRendersThePastAndTheFutureShiftsOfAMember(): void
+    {
+        $client = static::createClient();
+        $membership = static::aMembership();
+        $membership->setFirstShiftDate(new \DateTime('-10 days'));
+        static::persist($membership);
+        $memberNumber = $membership->getMemberNumber();
+        $shifter = $membership->getMainBeneficiary();
+        $past = $this->aShiftBookedBy($shifter, new \DateTime('-3 days 09:00'));
+        $shifter = static::reloaded($shifter);
+        $future = $this->aShiftBookedBy($shifter, new \DateTime('+3 days 09:00'));
+        static::logIn($client, $this->aMemberWithRoles('ROLE_ADMIN'));
+
+        $client->request('GET', '/member/' . $memberNumber . '/show');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $page = $client->getResponse()->getContent();
+        $this->assertStringContainsString('id="shift_' . $past->getId() . '"', $page);
+        $this->assertStringContainsString('id="shift_' . $future->getId() . '"', $page);
+        // only a future shift opens the modal to free it
+        $this->assertStringContainsString('id="free' . $future->getId() . '"', $page);
+        $this->assertStringNotContainsString('id="free' . $past->getId() . '"', $page);
+    }
+
     private function aShiftManager(): User
     {
         return $this->aMemberWithRoles('ROLE_SHIFT_MANAGER');

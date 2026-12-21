@@ -36,6 +36,9 @@
             {% endif %}
         {% endif %}
     </div>
+    {# The modal is only opened by the "Libérer" link, shown for a future shift:
+       a past shift already renders (and hides the reason of) this form above. #}
+    {% if is_granted('free', shift) and not shift.isPast %}
     <div id="free{{ shift.id }}" class="modal black-text">
         {{ form_start(shift_free_forms[shift.id]) }}
             <div class="modal-content">
@@ -70,4 +73,5 @@
             </div>
         {{ form_end(shift_free_forms[shift.id]) }}
     </div>
+    {% endif %}
 </div>
