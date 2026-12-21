@@ -144,7 +144,7 @@ class Beneficiary
         $this->periodPositions = new ArrayCollection();
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         return $this->getDisplayNameWithMemberNumber();
     }

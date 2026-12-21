@@ -79,10 +79,7 @@ class HelloassoPayment
     #[ORM\Column(name: 'created_at', type: 'datetime')]
     private $createdAt;
 
-    /**
-     * @return string
-     */
-    public function __toString()
+    public function __toString(): string
     {
         return '#' . $this->getId() . ' de ' . $this->getEmail() . ' le ' . $this->getCreatedAt()->format('d/m/Y à H:i') . ' ' . $this->getAmount() . ' €';
     }

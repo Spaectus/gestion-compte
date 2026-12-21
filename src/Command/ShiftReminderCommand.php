@@ -30,7 +30,7 @@ class ShiftReminderCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setHelp('This command sends email reminder for all shifter of date given in param')

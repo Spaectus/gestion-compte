@@ -18,7 +18,7 @@ class MailExtension extends AbstractExtension
         $this->mailerService = $mailerService;
     }
 
-    public function getFunctions()
+    public function getFunctions(): array
     {
         return [
             new TwigFunction('isTemporaryEmail', $this->isTemporaryEmail(...)),

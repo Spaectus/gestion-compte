@@ -23,7 +23,7 @@ class MembershipToStringTransformer implements DataTransformerInterface
      *
      * @return string
      */
-    public function transform($membership)
+    public function transform($membership): mixed
     {
         if (null === $membership) {
             return '';
@@ -41,7 +41,7 @@ class MembershipToStringTransformer implements DataTransformerInterface
      *
      * @throws TransformationFailedException if object (Membership) is not found
      */
-    public function reverseTransform($autocomplete)
+    public function reverseTransform($autocomplete): mixed
     {
         if (!$autocomplete) {
             return null;

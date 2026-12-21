@@ -32,7 +32,7 @@ class InitTimeLogCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setHelp('This command allows you to init time logs data')

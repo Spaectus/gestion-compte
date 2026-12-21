@@ -23,7 +23,7 @@ class JobToNumberTransformer implements DataTransformerInterface
      *
      * @return string
      */
-    public function transform($job)
+    public function transform($job): mixed
     {
         if (null === $job) {
             return '';
@@ -37,14 +37,14 @@ class JobToNumberTransformer implements DataTransformerInterface
      *
      * @param string $jobId
      *
-     * @return Job
+     * @return null|Job
      *
      * @throws TransformationFailedException if object (job) is not found
      */
-    public function reverseTransform($jobId)
+    public function reverseTransform($jobId): mixed
     {
         if (!$jobId) {
-            return;
+            return null;
         }
 
         $job = $this->entityManager

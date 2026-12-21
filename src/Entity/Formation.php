@@ -73,10 +73,7 @@ class Formation
         $this->beneficiaries = new ArrayCollection();
     }
 
-    /**
-     * @return string
-     */
-    public function __toString()
+    public function __toString(): string
     {
         /** @var null|string $name */
         $name = $this->getName();

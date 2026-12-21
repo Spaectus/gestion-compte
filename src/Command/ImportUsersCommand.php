@@ -36,7 +36,7 @@ class ImportUsersCommand extends CsvCommand
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setHelp('This command allows you to import user from outside as a csv file')

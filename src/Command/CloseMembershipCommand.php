@@ -27,7 +27,7 @@ class CloseMembershipCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setHelp('This command close memberships when the registration has not been renewed after a delay specified parameters')

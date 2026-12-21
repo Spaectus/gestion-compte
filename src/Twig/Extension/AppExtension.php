@@ -48,7 +48,7 @@ class AppExtension extends AbstractExtension
         $this->logger = $logger;
     }
 
-    public function getFilters()
+    public function getFilters(): array
     {
         return [
             new TwigFilter('markdown', $this->markdown(...)),

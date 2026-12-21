@@ -25,13 +25,8 @@ class CodeType extends AbstractType
     {
         $builder->add('value', TextType::class, ['label' => 'valeur', 'constraints' => [
             new NotBlank(),
-            new Regex(
-                [
-                    'pattern' => '/^[0-9]\d*$/',
-                    'message' => 'Un nombre positif à 4 chiffres',
-                ]
-            ),
-            new Length(['max' => 4, 'min' => 4]),
+            new Regex(pattern: '/^[0-9]\d*$/', message: 'Un nombre positif à 4 chiffres'),
+            new Length(max: 4, min: 4),
         ]]);
     }
 

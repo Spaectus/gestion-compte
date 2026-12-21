@@ -24,9 +24,7 @@ class ShiftType extends AbstractType
                 ->add('start', DateTimeType::class, ['html5' => false, 'date_widget' => 'single_text', 'time_widget' => 'single_text'])
                 ->add('end', DateTimeType::class, ['html5' => false, 'date_widget' => 'single_text', 'time_widget' => 'single_text',
                     'constraints' => [
-                        new GreaterThan([
-                            'propertyPath' => 'parent.all[start].data',
-                        ])]])
+                        new GreaterThan(propertyPath: 'parent.all[start].data')]])
                 ->add('job', EntityType::class, [
                     'label' => 'Poste',
                     'class' => Job::class,

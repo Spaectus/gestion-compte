@@ -125,7 +125,7 @@ class Shift
     /**
      * Example: "vendredi 22 juillet de 09:30 à 12:30 [#0001 Prénom NOM]".
      */
-    public function __toString()
+    public function __toString(): string
     {
         return FrenchDate::format($this->getStart(), 'EEEE d MMMM') . ' de ' . $this->getStart()->format('G\hi') . ' à ' . $this->getEnd()->format('G\hi') . ' [' . $this->getShifter() . ']';
     }

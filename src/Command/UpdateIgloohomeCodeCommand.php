@@ -39,7 +39,7 @@ class UpdateIgloohomeCodeCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setHelp('This command create an igloohome code using the API and set it the code table')

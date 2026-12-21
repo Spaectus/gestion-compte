@@ -22,7 +22,7 @@ class CustomPurgerCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setHelp('This command allows you to purge the database while excluding specific tables (migration_versions, dynamic_content)')

@@ -70,7 +70,7 @@ class BeneficiaryType extends AbstractType
                 $form->add('phone', TextType::class, [
                     'label' => 'Téléphone',
                     'required' => true,
-                    'constraints' => [new NotBlank(['message' => 'Le téléphone du bénéficiaire est requis'])],
+                    'constraints' => [new NotBlank(message: 'Le téléphone du bénéficiaire est requis')],
                 ]);
             }
             if (is_object($user) && ($user->hasRole('ROLE_USER_MANAGER') || $user->hasRole('ROLE_ADMIN') || $user->hasRole('ROLE_SUPER_ADMIN'))) {

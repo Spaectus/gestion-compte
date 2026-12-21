@@ -18,7 +18,7 @@ class ProcessUpdateExtension extends AbstractExtension
         $this->container = $container;
     }
 
-    public function getFilters()
+    public function getFilters(): array
     {
         return [
             new TwigFilter('last_shift_date', $this->last_shift_date(...)),

@@ -31,7 +31,7 @@ class HelloassoPaymentCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setHelp('This command is an helper for helloasso payment')

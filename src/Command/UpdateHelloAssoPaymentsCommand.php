@@ -40,7 +40,7 @@ class UpdateHelloAssoPaymentsCommand extends Command
         $this->logger = $logger;
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->addOption('delay', '', InputOption::VALUE_REQUIRED, "Delay (example: '1 month')")

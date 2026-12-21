@@ -23,7 +23,7 @@ class BeneficiaryToStringTransformer implements DataTransformerInterface
      *
      * @return string
      */
-    public function transform($beneficiary)
+    public function transform($beneficiary): mixed
     {
         if ($beneficiary === null) {
             return '';
@@ -41,7 +41,7 @@ class BeneficiaryToStringTransformer implements DataTransformerInterface
      *
      * @throws TransformationFailedException if object (Beneficiary) is not found
      */
-    public function reverseTransform($autocomplete)
+    public function reverseTransform($autocomplete): mixed
     {
         if (!$autocomplete) {
             return null;

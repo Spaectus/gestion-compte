@@ -28,7 +28,7 @@ class EventExtension extends AbstractExtension
         $this->tokenStorage = $tokenStorage;
     }
 
-    public function getFilters()
+    public function getFilters(): array
     {
         return [
             new TwigFilter('givenProxy', $this->givenProxy(...)),

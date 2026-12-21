@@ -53,7 +53,7 @@ class User extends BaseUser
     // other fields
     // username, email, enabled, last_login, roles
 
-    public function __toString()
+    public function __toString(): string
     {
         if (!$this->getBeneficiary()) {
             return $this->getUsername();

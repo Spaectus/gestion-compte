@@ -23,7 +23,7 @@ class UniqueEmailValidator extends ConstraintValidator
         return $this->em;
     }
 
-    public function validate($value, Constraint $constraint)
+    public function validate($value, Constraint $constraint): void
     {
         // check if email already used
         $exist = $this->getEntityManager()->getRepository(User::class)->findOneBy(['email' => $value]);

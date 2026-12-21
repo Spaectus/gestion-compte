@@ -78,7 +78,7 @@ class MailerService implements FOSMailerInterface
     /**
      * Send an email to a user to confirm the account creation.
      */
-    public function sendConfirmationEmailMessage(UserInterface $user)
+    public function sendConfirmationEmailMessage(UserInterface $user): void
     {
         $emailObject = 'Bienvenue à ' . $this->project_name;
         $emailTo = $user->getEmail();
@@ -108,7 +108,7 @@ class MailerService implements FOSMailerInterface
     /**
      * Send an email to a user to confirm the password reset.
      */
-    public function sendResettingEmailMessage(UserInterface $user)
+    public function sendResettingEmailMessage(UserInterface $user): void
     {
         $emailObject = 'Réinitialisation de ton mot de passe';
         $emailTo = $user->getEmail();

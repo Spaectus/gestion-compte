@@ -33,7 +33,7 @@ class FreeReservedShiftsCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setHelp('This command allows you to free reserved shifts for a given date')

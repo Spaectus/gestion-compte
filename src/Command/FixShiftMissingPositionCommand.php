@@ -28,7 +28,7 @@ class FixShiftMissingPositionCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setHelp('This command allows you to fix missing shift position data (most likely deleted by the migration Version20211223205749')

@@ -25,7 +25,7 @@ class DoctorCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setHelp('This command may fix some data in DB')

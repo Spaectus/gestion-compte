@@ -31,7 +31,7 @@ class RandomSortMembersCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setHelp('This command give you a file containing a list of up to date beneficiary sorted randomly')

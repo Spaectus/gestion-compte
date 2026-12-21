@@ -58,7 +58,7 @@ class VerifyCodeChangeCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setHelp('This command send email to the user who generate the last code if he did not validate on the app that he actually change physically the code')

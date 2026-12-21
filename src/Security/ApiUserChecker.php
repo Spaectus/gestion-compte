@@ -5,6 +5,7 @@ namespace App\Security;
 use League\Bundle\OAuth2ServerBundle\Security\User\ClientCredentialsUser;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\User\UserCheckerInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -33,8 +34,8 @@ class ApiUserChecker implements UserCheckerInterface
         $this->inner->checkPreAuth($user);
     }
 
-    public function checkPostAuth(UserInterface $user): void
+    public function checkPostAuth(UserInterface $user, ?TokenInterface $token = null): void
     {
-        $this->inner->checkPostAuth($user);
+        $this->inner->checkPostAuth($user, $token); // @phpstan-ignore arguments.count (the token is documented, not yet declared, by the interface)
     }
 }

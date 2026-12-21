@@ -96,7 +96,7 @@ class PeriodPosition
     /**
      * Example: "Epicerie/Livraison - Lundi - 09:30 à 12:30 (Semaine D) (sans formation)".
      */
-    public function __toString()
+    public function __toString(): string
     {
         $name = (string) $this->getPeriod();
         if ($this->getWeekCycle()) {

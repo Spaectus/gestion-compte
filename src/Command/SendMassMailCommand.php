@@ -42,7 +42,7 @@ class SendMassMailCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setHelp('This command send a file as an html email to all active member')
