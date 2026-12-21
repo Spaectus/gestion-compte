@@ -6,12 +6,14 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Beneficiary;
 use App\Entity\Event;
 use App\Entity\Proxy;
+use App\Entity\User;
 use App\Event\EventProxyCreatedEvent;
 use App\Form\ProxyType;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Entity\EventKind;
@@ -111,6 +113,9 @@ class EventController extends AbstractController
     {
         $em = $this->entityManager;
         $current_app_user = $this->getUser();
+        if ($response = $this->refuseAccountWithoutBeneficiary($current_app_user)) {
+            return $response;
+        }
         $max_event_proxy_per_member = $this->getParameter('max_event_proxy_per_member');
 
         // check if member hasn't already given a proxy
@@ -295,6 +300,9 @@ class EventController extends AbstractController
     {
         $em = $this->entityManager;
         $current_app_user = $this->getUser();
+        if ($response = $this->refuseAccountWithoutBeneficiary($current_app_user)) {
+            return $response;
+        }
 
         $membership = $current_app_user->getBeneficiary()->getMembership();
 
@@ -395,6 +403,9 @@ class EventController extends AbstractController
     {
         $em = $this->entityManager;
         $current_app_user = $this->getUser();
+        if ($response = $this->refuseAccountWithoutBeneficiary($current_app_user)) {
+            return $response;
+        }
 
         // check if member hasn't already given a proxy
         $myproxy = $em->getRepository(Proxy::class)->findOneBy(
@@ -462,5 +473,20 @@ class EventController extends AbstractController
             'event' => $event,
             'form' => $form->createView(),
         ]);
+    }
+
+    /**
+     * Les procurations sont une fonction de membre : un compte sans bénéficiaire
+     * (par exemple un administrateur technique) est renvoyé à l'accueil.
+     */
+    private function refuseAccountWithoutBeneficiary(User $user): ?RedirectResponse
+    {
+        if ($user->getBeneficiary()) {
+            return null;
+        }
+
+        $this->addFlash('error', 'Ce compte n\'est rattaché à aucun membre : les procurations lui sont inaccessibles.');
+
+        return $this->redirectToRoute('homepage');
     }
 }

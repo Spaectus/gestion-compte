@@ -1597,12 +1597,6 @@ parameters:
 			path: src/Controller/MailController.php
 
 		-
-			message: '#^Left side of && is always true\.$#'
-			identifier: booleanAnd.leftAlwaysTrue
-			count: 3
-			path: src/Controller/MembershipController.php
-
-		-
 			message: '#^Method App\\Controller\\MembershipController\:\:createDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -2227,12 +2221,6 @@ parameters:
 			path: src/Controller/UserController.php
 
 		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: src/Controller/UserController.php
-
-		-
 			message: '#^Method App\\Controller\\UserController\:\:createDeleteForm\(\) should return Symfony\\Component\\Form\\Form but returns Symfony\\Component\\Form\\FormInterface\<mixed\>\.$#'
 			identifier: return.type
 			count: 1
@@ -2319,12 +2307,6 @@ parameters:
 		-
 			message: '#^Property App\\Controller\\UserController\:\:\$_current_app_user has no type specified\.$#'
 			identifier: missingType.property
-			count: 1
-			path: src/Controller/UserController.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: src/Controller/UserController.php
 
@@ -4735,12 +4717,6 @@ parameters:
 			path: src/Entity/TimeLog.php
 
 		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 5
-			path: src/Entity/User.php
-
-		-
 			message: '#^Method App\\Entity\\User\:\:__get\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -4885,12 +4861,6 @@ parameters:
 			path: src/Entity/User.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: src/Entity/User.php
-
-		-
 			message: '#^Property App\\Entity\\User\:\:\$annotations has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -4918,12 +4888,6 @@ parameters:
 			message: '#^Property App\\Entity\\User\:\:\$recordedRegistrations has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/Entity/User.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 5
 			path: src/Entity/User.php
 
 		-
@@ -5619,7 +5583,7 @@ parameters:
 		-
 			message: '#^If condition is always true\.$#'
 			identifier: if.alwaysTrue
-			count: 3
+			count: 2
 			path: src/EventListener/HelloassoEventListener.php
 
 		-
@@ -5763,12 +5727,6 @@ parameters:
 		-
 			message: '#^Method App\\EventListener\\SetFirstPasswordListener\:\:prePersist\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/EventListener/SetFirstPasswordListener.php
-
-		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
 			count: 1
 			path: src/EventListener/SetFirstPasswordListener.php
 
@@ -6511,12 +6469,6 @@ parameters:
 			path: src/Monolog/MonologUserProcessor.php
 
 		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: src/Monolog/MonologUserProcessor.php
-
-		-
 			message: '#^Property App\\Monolog\\MonologUserProcessor\:\:\$tokenStorage has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -7249,12 +7201,6 @@ parameters:
 			path: src/Security/CodeVoter.php
 
 		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: src/Security/CodeVoter.php
-
-		-
 			message: '#^Method App\\Security\\CodeVoter\:\:canAdd\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -7287,12 +7233,6 @@ parameters:
 		-
 			message: '#^Property App\\Security\\CodeVoter\:\:\$decisionManager has no type specified\.$#'
 			identifier: missingType.property
-			count: 1
-			path: src/Security/CodeVoter.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: src/Security/CodeVoter.php
 
@@ -7419,12 +7359,6 @@ parameters:
 		-
 			message: '#^Class App\\Security\\MembershipVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Security/MembershipVoter.php
-
-		-
-			message: '#^Left side of && is always true\.$#'
-			identifier: booleanAnd.leftAlwaysTrue
 			count: 1
 			path: src/Security/MembershipVoter.php
 

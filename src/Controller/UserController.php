@@ -264,6 +264,12 @@ class UserController extends AbstractController
     #[Route(path: '/self_register', name: 'user_self_register', methods: ['GET'])]
     public function selfRegistrationAction(MembershipService $membership_service)
     {
+        if (!$this->getCurrentAppUser()->getBeneficiary()) {
+            $this->addFlash('warning', 'Ce compte n\'est rattaché à aucun membre : il n\'y a pas d\'adhésion à renouveler.');
+
+            return $this->redirectToRoute('homepage');
+        }
+
         $membership = $this->getCurrentAppUser()->getBeneficiary()->getMembership();
         if (!$membership_service->canRegister($membership)) {
             $this->addFlash('warning', 'Pas besoin de ré-adhérer pour le moment :)');
