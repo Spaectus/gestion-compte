@@ -51,9 +51,7 @@ class MembershipShiftExemptionType extends AbstractType
                     // the first day of a cycle: the Monday of a week A
                     $form->add('start', DateType::class, ['html5' => false, 'widget' => 'single_text', 'label' => 'Début (premier jour du cycle)', 'attr' => $this->datepickerAttributes(0, 1),
                         'constraints' => [
-                            new GreaterThan([
-                                'value' => 'today',
-                            ]),
+                            new GreaterThan(value: 'today'),
                             ...$this->cycleBoundary(CycleBoundary::START),
                         ]]);
                 } else {
@@ -64,9 +62,7 @@ class MembershipShiftExemptionType extends AbstractType
                     // the last day of a cycle: the Sunday of a week D
                     $form->add('end', DateType::class, ['html5' => false, 'widget' => 'single_text', 'label' => 'Fin (dernier jour du cycle)', 'attr' => $this->datepickerAttributes(3, 7),
                         'constraints' => [
-                            new GreaterThan([
-                                'propertyPath' => 'parent.all[start].data',
-                            ]),
+                            new GreaterThan(propertyPath: 'parent.all[start].data'),
                             ...$this->cycleBoundary(CycleBoundary::END),
                         ]]);
                 } else {
@@ -124,6 +120,6 @@ class MembershipShiftExemptionType extends AbstractType
      */
     private function cycleBoundary(string $boundary): array
     {
-        return 'abcd' === $this->cycleType ? [new CycleBoundary(['boundary' => $boundary])] : [];
+        return 'abcd' === $this->cycleType ? [new CycleBoundary(boundary: $boundary)] : [];
     }
 }

@@ -28,7 +28,7 @@ class CycleBoundaryValidatorTest extends ConstraintValidatorTestCase
      */
     public function testTheFirstAndTheLastDayOfACycleAreAccepted(string $boundary, string $date): void
     {
-        $this->validator->validate(new \DateTime($date), new CycleBoundary(['boundary' => $boundary]));
+        $this->validator->validate(new \DateTime($date), new CycleBoundary(boundary: $boundary));
 
         $this->assertNoViolation();
     }
@@ -48,7 +48,7 @@ class CycleBoundaryValidatorTest extends ConstraintValidatorTestCase
      */
     public function testAnyOtherDayIsRefused(string $boundary, string $date, string $message): void
     {
-        $constraint = new CycleBoundary(['boundary' => $boundary]);
+        $constraint = new CycleBoundary(boundary: $boundary);
 
         $this->validator->validate(new \DateTime($date), $constraint);
 
@@ -72,7 +72,7 @@ class CycleBoundaryValidatorTest extends ConstraintValidatorTestCase
         $this->validator = new CycleBoundaryValidator(new WeekCycleService(''));
         $this->validator->initialize($this->context);
 
-        $this->validator->validate(new \DateTime('2027-01-04'), new CycleBoundary(['boundary' => CycleBoundary::START]));
+        $this->validator->validate(new \DateTime('2027-01-04'), new CycleBoundary(boundary: CycleBoundary::START));
 
         $this->assertNoViolation();
     }
