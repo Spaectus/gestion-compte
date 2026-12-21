@@ -4,7 +4,7 @@
 
 ## Prérequis
 
-* PHP 7.4
+* PHP 8.2
 * Node.js (construction des fichiers JavaScript et CSS)
 * [Composer](https://getcomposer.org/)
 * Mysql (ou mariadb)
@@ -90,17 +90,15 @@ Le `server` de l'application ne doit répondre qu'à son domaine (`server_name m
 
 ### Sécurité PHP (CVE-2026-109618 / CVE-2026-109619)
 
-Ces deux failles permettent une exécution de code à distance sans authentification, avant même que l'application ne s'exécute. Versions corrigées : 8.2.35, 8.3.36, 8.4.27 et 8.5.12. Les branches en fin de vie (8.1 et antérieures, dont 7.4) ne recevront pas de version corrigée : l'équipe sécurité PHP n'a publié pour 7.4, 8.0 et 8.1 qu'un correctif source à recompiler.
+Ces deux failles permettent une exécution de code à distance sans authentification, avant même que l'application ne s'exécute. Versions corrigées : 8.2.35, 8.3.36, 8.4.27 et 8.5.12. L'application tourne en PHP 8.2 : utiliser 8.2.35 ou plus récent.
 
-* **Docker** : l'image (`.docker/Dockerfile`) recompile PHP 7.4.33 avec ce correctif (`.docker/patches/`, identique au commit php-src `712e60f9ed`). Il suffit de reconstruire l'image et de recréer les conteneurs :
+* **Docker** : l'image (`.docker/Dockerfile`) part de `php:8.2-fpm`, épinglée par digest dans `.docker/prod/compose.yaml` et `.github/workflows/docker-images.yml` : mettre ce digest à jour vers une 8.2.35 ou plus récente. Il suffit ensuite de reconstruire l'image et de recréer les conteneurs :
 
   ```shell
   docker compose build --pull php && docker compose up -d --force-recreate php
   ```
 
-  Le correctif désactive définitivement la progression d'upload des sessions (non utilisée par l'application). En conséquence, les tests php-src `ext/session/tests/rfc1867*.phpt` échouent, et `tests/lang/bug45392.phpt` aussi (un saut de ligne en plus avant le message d'erreur mémoire) : c'est attendu.
-
-* **Serveur sans Docker, PHP natif** : installer un PHP corrigé, soit le paquet de la distribution ou d'un fournisseur LTS incluant le correctif, soit une recompilation des sources 7.4.33 avec `.docker/patches/php-7.4-cve-2026-109618-109619.patch` (`patch -p1`). Préférer ce patch à la branche [`PHP-7.4-CVE-2026-109618-109619`](https://github.com/php/php-src/tree/PHP-7.4-CVE-2026-109618-109619) compilée telle quelle : elle se déclare en version `7.4.31-dev`. Seule cette mise à jour protège complètement.
+* **Serveur sans Docker, PHP natif** : installer un PHP 8.2.35 ou plus récent (paquet de la distribution ou d'un fournisseur incluant le correctif).
 
 Durcissement recommandé dans tous les cas, à mettre dans le pool php-fpm (et non dans un `.user.ini` ni via `ini_set()`, appliqués trop tard). Redémarrer ensuite php-fpm : un simple `reload` ne suffit pas.
 
@@ -123,8 +121,6 @@ location ~ ^/index\.php(/|$) {
 }
 location ~ \.php$ { return 404; }
 ```
-
-Tant que PHP n'est pas corrigé, l'avis de sécurité recommande aussi `php_admin_value[memory_limit] = -1` (accompagné d'une limite mémoire cgroup sur le service) et `pm.max_requests = 1`. Ne jamais limiter php-fpm avec `RLIMIT_AS`/`RLIMIT_DATA` (`LimitAS=` systemd, `ulimit -v`).
 
 Références : [GHSA-w8hw-w9fx-j79w](https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w), [GHSA-6wmf-4rv5-p3rp](https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp).
 

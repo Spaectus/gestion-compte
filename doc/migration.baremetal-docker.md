@@ -26,9 +26,9 @@ Deux cas, signalés au fil du texte :
    * le fuseau horaire de PHP et celui de la base. Pour PHP, côté web et côté tâches planifiées (adapter la version ; `no value` : aucun fuseau défini, PHP était alors en UTC), plus un éventuel réglage propre au pool PHP-FPM, que `-i` ne montre pas :
 
      ```shell
-     sudo php-fpm7.4 -i | grep date.timezone
-     php7.4 -i | grep date.timezone
-     grep -r date.timezone /etc/php/7.4/fpm/pool.d/
+     sudo php-fpm8.2 -i | grep date.timezone
+     php8.2 -i | grep date.timezone
+     grep -r date.timezone /etc/php/8.2/fpm/pool.d/
      sudo mysql -N -e "SELECT @@system_time_zone, @@global.time_zone"
      ```
 
@@ -278,7 +278,7 @@ La nouvelle stack ne reçoit **aucun trafic public avant la recette** : elle res
    * **même serveur**, nginx, PHP-FPM et la base ne servent que cette application : dans `.env`, remettre le domaine dans `SITE_ADDRESS` (à la place de `:80`) et retirer les lignes `HTTP_PUBLISH` et `HTTPS_PUBLISH`, arrêter les anciens services, puis relancer la stack, qui prend les ports 80 et 443 :
 
      ```shell
-     sudo systemctl disable --now nginx php7.4-fpm
+     sudo systemctl disable --now nginx php8.2-fpm
      sudo systemctl disable --now mysql   # ou mariadb
      cd /opt/gestion-compte && sudo nano .env && sudo docker compose up -d --wait web php
      ```
@@ -321,7 +321,7 @@ Valable tant que l'étape 3.6 n'est pas commencée : aucun `systemctl disable`, 
 
 2. **Sur l'ancien serveur** : retirer la maintenance nginx (`sudo systemctl reload nginx`) et réactiver les tâches planifiées, là où elles avaient été suspendues (lignes décommentées, scripts remis à leur place, minuteries réactivées par `sudo systemctl enable --now <nom>.timer`).
 
-Si l'étape 3.6 a été commencée sans aboutir (port déjà pris, erreur dans `.env`…), remettre d'abord en service ce qu'elle a arrêté (`sudo systemctl enable --now nginx php7.4-fpm mysql`, selon ce qui l'a été) et, sur un nouveau serveur, les anciens enregistrements DNS (`A` et `AAAA`), puis appliquer ce qui précède. Un DNS déjà changé ne suffit pas à rendre la stack publique tant qu'elle reste en HTTP local. Si la stack a déjà reçu du trafic public (ports 80 et 443 publiés par la stack, ou `proxy_pass` en place), des membres ont pu écrire dedans : appliquer la section suivante.
+Si l'étape 3.6 a été commencée sans aboutir (port déjà pris, erreur dans `.env`…), remettre d'abord en service ce qu'elle a arrêté (`sudo systemctl enable --now nginx php8.2-fpm mysql`, selon ce qui l'a été) et, sur un nouveau serveur, les anciens enregistrements DNS (`A` et `AAAA`), puis appliquer ce qui précède. Un DNS déjà changé ne suffit pas à rendre la stack publique tant qu'elle reste en HTTP local. Si la stack a déjà reçu du trafic public (ports 80 et 443 publiés par la stack, ou `proxy_pass` en place), des membres ont pu écrire dedans : appliquer la section suivante.
 
 Pour retenter la bascule plus tard : [Retenter la bascule](#retenter-la-bascule).
 
@@ -382,7 +382,7 @@ Les membres écrivent dans la nouvelle base, dès l'étape 3.6 et avant même la
 
    **Ne passer à l'étape 4 que si `IMPORT OK` s'affiche.** Sinon, l'ancienne base est peut-être partiellement importée : ne rien remettre en service, ne supprimer aucun fichier (ni `retour-arriere.sql.gz`, ni les volumes de la stack, qui gardent les données), corriger la cause (le message de `mysql`, l'espace disque) et relancer l'import : l'export commence chaque table par `DROP TABLE IF EXISTS` (réglage par défaut de `mariadb-dump`, que la commande de l'étape 5.1 ne change pas), qui remplace donc ce que l'import raté a laissé.
 
-4. Remettre l'ancienne installation en service, une fois l'import réussi : ce qui avait été arrêté à l'étape 3.6 (`sudo systemctl enable --now php7.4-fpm nginx`), le `server` de nginx qui sert de nouveau l'ancienne application (plus de maintenance, plus de `proxy_pass` ; **serveur partagé** : restaurer la copie faite à l'étape 3.1, `sudo cp ~/nginx-<site>.avant-migration /etc/nginx/sites-available/<site>`, puis `sudo nginx -t && sudo systemctl reload nginx`), les tâches planifiées réactivées et, sur un nouveau serveur, les anciens enregistrements DNS (`A` et `AAAA`). Fixer à l'avance un **point de non-retour** (par exemple une semaine sans incident), après lequel l'ancienne installation est désinstallée.
+4. Remettre l'ancienne installation en service, une fois l'import réussi : ce qui avait été arrêté à l'étape 3.6 (`sudo systemctl enable --now php8.2-fpm nginx`), le `server` de nginx qui sert de nouveau l'ancienne application (plus de maintenance, plus de `proxy_pass` ; **serveur partagé** : restaurer la copie faite à l'étape 3.1, `sudo cp ~/nginx-<site>.avant-migration /etc/nginx/sites-available/<site>`, puis `sudo nginx -t && sudo systemctl reload nginx`), les tâches planifiées réactivées et, sur un nouveau serveur, les anciens enregistrements DNS (`A` et `AAAA`). Fixer à l'avance un **point de non-retour** (par exemple une semaine sans incident), après lequel l'ancienne installation est désinstallée.
 5. **Supprimer `retour-arriere.sql.gz`** sur chaque serveur où il se trouve, une fois l'import réussi (`IMPORT OK`) et l'ancienne installation de nouveau en service : il contient les données personnelles des membres. Seule exception : pour [retenter la bascule](#retenter-la-bascule), le garder jusqu'à la fin de la nouvelle bascule.
 
 ### Retenter la bascule
