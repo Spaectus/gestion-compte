@@ -40,7 +40,7 @@ _cliquez pour voir l'image en grand_
 
 * Stack technique :
   * PHP 8.2
-  * Symfony 6.4
+  * Symfony 7.4
   * jQuery 3.6
   * Materialize 1.2.2
   * MySQL/MariaDB

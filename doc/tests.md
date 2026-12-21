@@ -111,7 +111,7 @@ construisent leurs données avec les builders.
 
 **Isolation.** Tout test qui démarre le Kernel tourne dans une transaction annulée à sa
 fin (`tests/PHPUnit/DatabaseIsolationExtension`, basée sur `dama/doctrine-test-bundle`
-6.7.x, dernière lignée compatible Symfony 4.4 / DBAL 2.13). L'ordre des tests n'a donc
+8.x). L'ordre des tests n'a donc
 aucune influence. Un test qui exécute du DDL (`ALTER`, `CREATE`, `TRUNCATE`) sur la
 connexion par défaut doit implémenter `App\Tests\PHPUnit\SkipDatabaseRollback`, sinon il
 échoue sur PHP 8 quand le rollback ne trouve plus de transaction, et nettoyer derrière lui.
@@ -268,11 +268,11 @@ rapport de `make test-coverage` est produit dans le conteneur (`/var/www/app`) :
 contrôle le refuse, il faut le produire dans le checkout (PHPUnit lancé sur l'hôte, ou
 conteneur monté au même chemin) avant `make diff-coverage`.
 
-**Dépréciations.** `SYMFONY_DEPRECATIONS_HELPER=weak` (`phpunit.xml.dist`) : le rapport
+**Dépréciations.** `SYMFONY_DEPRECATIONS_HELPER=max[direct]=0&quiet[]=indirect&quiet[]=other` (`phpunit.xml.dist`) : le rapport
 `symfony/phpunit-bridge` est affiché en fin de sortie PHPUnit et résumé dans le job
-summary du job `symfony-tests`, sans jamais faire échouer un test. `tests/bootstrap.php`
+summary du job `symfony-tests` ; une dépréciation directe (code de l'application) fait échouer la suite. `tests/bootstrap.php`
 enregistre le gestionnaire (`config/bootstrap.php` ne le faisait pas : la valeur seule
-serait restée muette). Durcir (`max[self]=0`) une fois la migration Symfony traitée.
+serait restée muette).
 
 **Rapport de couverture en ligne.** Après chaque CI réussie sur `main`, le workflow
 `coverage-pages.yml` publie le rapport HTML de couverture (par dossier, par fichier et

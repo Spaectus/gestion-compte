@@ -237,8 +237,8 @@ jobs:
         if: ${{ matrix.coverage }}
         run: php tests/tools/coverage-summary.php var/coverage/clover.xml >> "$GITHUB_STEP_SUMMARY"
 
-      # Deprecations are reported, never blocking (SYMFONY_DEPRECATIONS_HELPER=weak):
-      # the count is the progress indicator of the Symfony migration.
+      # Direct deprecations (the application's own code) fail the suite (max[direct]=0 in
+      # phpunit.xml.dist); this summary lists the counts, indirect ones included.
       - name: Publish deprecation summary
         if: ${{ always() && matrix.coverage }}
         run: |

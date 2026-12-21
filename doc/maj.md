@@ -65,6 +65,15 @@ php bin/console cache:clear --env=prod
 
 ## Rétro-compatibilité et nouveautés
 
+### Décembre 2026 : Symfony 7.4
+
+L'application passe à Symfony 7.4 (PHP 8.2 reste suffisant). Après `git pull`, lancer `composer install` puis `php bin/console cache:clear --env=prod`. Rien à changer dans le `.env`.
+
+- `sensio/framework-extra-bundle` et `doctrine/annotations` sont retirés (attributs PHP natifs : `#[IsGranted]`, mapping `#[ORM\…]`), ainsi que `incenteev/composer-parameter-handler` (inutilisé).
+- Les routes de FOSUserBundle sont déclarées dans `config/routes/fos_user.yaml` (mêmes noms, mêmes adresses).
+- Les paramètres de requête sont lus explicitement (`query` pour les liens, `request` pour les formulaires), `Request::get()` étant déprécié.
+- `spipu/html2pdf` reste en 5.3.x : la 5.4 (qui corrige un avis de sécurité) exige PHP 8.3.
+
 ### Décembre 2026 : nouveau serveur OAuth2 (Symfony 6.4)
 
 Le serveur OAuth2 (API et connexion des outils : wiki, messagerie, Nextcloud, outils des coopérateurs) change de bibliothèque : `league/oauth2-server-bundle` remplace `FOSOAuthServerBundle`. Les adresses sont les mêmes (`/oauth/v2/token`, `/oauth/v2/auth`).
