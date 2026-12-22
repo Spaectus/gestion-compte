@@ -2,6 +2,7 @@
 
 namespace App\Tests\Functional\Controller;
 
+use App\Entity\Membership;
 use App\Entity\User;
 use App\Tests\Functional\FunctionalTestCase;
 use App\Tests\Support\Builder\BeneficiaryBuilder;
@@ -137,6 +138,36 @@ class MembershipButtonsTest extends FunctionalTestCase
         $this->assertSame(400, $client->getResponse()->getStatusCode());
 
         $this->assertFalse(static::reloaded($member)->isWithdrawn());
+    }
+
+    public function testTheMembershipPageOffersASuperAdminToDeleteTheAccountAsAFormWithItsToken(): void
+    {
+        $client = static::createClient();
+        $member = static::aMembership();
+        $id = $member->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+        static::entityManager()->clear();
+
+        $crawler = $client->request('GET', '/member/' . $member->getMemberNumber() . '/show');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertButtonForm($crawler, '/member/' . $id);
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testDeletingAMembershipWithoutAValidTokenIsForbiddenAndChangesNothing(?string $token): void
+    {
+        $client = static::createClient();
+        $member = static::aMembership();
+        $id = $member->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+
+        $client->request('POST', '/member/' . $id, static::buttonParameters('DELETE', $token));
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertNotNull(static::entityManager()->getRepository(Membership::class)->find($id));
     }
 
     private function aUserManager(): User

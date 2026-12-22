@@ -29,6 +29,7 @@ class MembershipControllerStateTest extends FunctionalTestCase
      * The routes of the buttons that send a CSRF token of their own, by the end of their URL.
      */
     private const BUTTON_ROUTES = [
+        '' => 'member_delete',
         '/freeze' => 'member_freeze',
         '/unfreeze' => 'member_unfreeze',
         '/freeze_change' => 'member_freeze_change',

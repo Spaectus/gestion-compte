@@ -105,7 +105,6 @@ class MembershipController extends AbstractController
 
         $em = $this->entityManager;
 
-        $deleteForm = $this->createDeleteForm($member);
 
         $note = new Note();
         $noteNewForm = $this->createForm(NoteType::class, $note, [
@@ -211,7 +210,6 @@ class MembershipController extends AbstractController
             'new_beneficiary_form' => $beneficiaryForm->createView(),
             'detach_beneficiary_forms' => $detachBeneficiaryForms,
             'delete_beneficiary_forms' => $deleteBeneficiaryForms,
-            'delete_form' => $deleteForm->createView(),
             'time_log_new_form' => $timeLogNewForm->createView(),
             'time_log_delete_forms' => $timeLogDeleteForms,
             'period_positions' => $period_positions,
@@ -679,31 +677,26 @@ class MembershipController extends AbstractController
      */
     #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}', name: 'member_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, Membership $member, BeneficiaryRemovalChecker $removalChecker)
+    #[IsCsrfTokenValid('member_delete', tokenKey: '_token')]
+    public function deleteAction(Membership $member, BeneficiaryRemovalChecker $removalChecker)
     {
-
-        $form = $this->createDeleteForm($member);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $reasons = [];
-            foreach ($member->getBeneficiaries() as $beneficiary) {
-                $reasons = array_merge($reasons, $removalChecker->reasonsNotToRemove($beneficiary));
-            }
-            if ([] !== $reasons) {
-                foreach ($reasons as $reason) {
-                    $this->addFlash('error', $reason);
-                }
-
-                return $this->redirectToShow($member);
-            }
-
-            $em = $this->entityManager;
-            $em->remove($member);
-            $em->flush();
-
-            $this->addFlash('success', 'Le membre a bien été supprimé !');
+        $reasons = [];
+        foreach ($member->getBeneficiaries() as $beneficiary) {
+            $reasons = array_merge($reasons, $removalChecker->reasonsNotToRemove($beneficiary));
         }
+        if ([] !== $reasons) {
+            foreach ($reasons as $reason) {
+                $this->addFlash('error', $reason);
+            }
+
+            return $this->redirectToShow($member);
+        }
+
+        $em = $this->entityManager;
+        $em->remove($member);
+        $em->flush();
+
+        $this->addFlash('success', 'Le membre a bien été supprimé !');
 
         return $this->redirectToRoute('user_index');
     }
@@ -1081,20 +1074,6 @@ class MembershipController extends AbstractController
         $newBeneficiaryAction = $this->generateUrl('member_new_beneficiary', ['member_number' => $member->getMemberNumber()]);
 
         return $this->createForm(BeneficiaryType::class, new Beneficiary(), ['action' => $newBeneficiaryAction]);
-    }
-
-    /**
-     * Creates a form to delete a member entity.
-     *
-     * @return FormInterface
-     */
-    private function createDeleteForm(Membership $member)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('member_delete', ['id' => $member->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 
     /**

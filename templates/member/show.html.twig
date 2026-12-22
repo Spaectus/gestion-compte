@@ -341,8 +341,9 @@
                         <i class="material-icons">build</i>Actions super admin
                     </div>
                     <div class="collapsible-body white">
-                        {{ form_start(delete_form) }}
-                        {{ form_widget(delete_form) }}
+                        <form method="post" action="{{ path('member_delete', {'id': member.id}) }}">
+                            <input type="hidden" name="_method" value="DELETE">
+                            <input type="hidden" name="_token" value="{{ csrf_token('member_delete') }}">
                         <a href="#delete-member-confirmation-modal" class="modal-trigger btn red">
                             <i class="material-icons left">delete</i>Supprimer le compte
                         </a>
@@ -364,7 +365,7 @@
                                 </button>
                             </div>
                         </div>
-                        {{ form_end(delete_form) }}
+                        </form>
 
                         {% include "member/_partial/recorded_registrations.html.twig" %}
                     </div>
