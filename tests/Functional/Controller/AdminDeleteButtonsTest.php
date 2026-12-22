@@ -2,10 +2,12 @@
 
 namespace App\Tests\Functional\Controller;
 
+use App\Entity\Client;
 use App\Entity\Service;
 use App\Entity\User;
 use App\Tests\Functional\FunctionalTestCase;
 use App\Tests\Support\Builder\UserBuilder;
+use App\Tests\Support\OAuthTokens;
 use App\Tests\Support\ShiftScenarios;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -17,6 +19,7 @@ use Symfony\Component\DomCrawler\Crawler;
  */
 class AdminDeleteButtonsTest extends FunctionalTestCase
 {
+    use OAuthTokens;
     use ShiftScenarios;
 
     public function testDeletingAServiceWithAValidToken(): void
@@ -59,6 +62,49 @@ class AdminDeleteButtonsTest extends FunctionalTestCase
         $crawler = $client->request('GET', '/services/' . $id . '/edit');
 
         $this->assertDeleteForm($crawler, '/services/' . $id);
+    }
+
+    public function testDeletingAClientWithAValidToken(): void
+    {
+        $client = static::createClient();
+        $oauthClient = static::anOauthClient();
+        $id = $oauthClient->getIdentifier();
+        static::logIn($client, $this->aSuperAdmin());
+
+        $client->request('POST', '/admin/clients/' . $id, ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'client_delete')]);
+
+        $this->assertTrue($client->getResponse()->isRedirect('/admin/clients/'));
+        $this->assertSame(['Le client a bien été supprimé !'], static::flashes($client)['success'] ?? []);
+        $this->assertNull(static::entityManager()->getRepository(Client::class)->find($id));
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testDeletingAClientWithoutAValidTokenIsForbidden(?string $token): void
+    {
+        $client = static::createClient();
+        $oauthClient = static::anOauthClient();
+        $id = $oauthClient->getIdentifier();
+        static::logIn($client, $this->aSuperAdmin());
+
+        $client->request('POST', '/admin/clients/' . $id, ['_method' => 'DELETE'] + (null === $token ? [] : ['_token' => $token]));
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertNotNull(static::entityManager()->getRepository(Client::class)->find($id));
+    }
+
+    public function testTheClientEditPageOffersTheDeletionAsAFormWithItsToken(): void
+    {
+        $client = static::createClient();
+        $oauthClient = static::anOauthClient();
+        $id = $oauthClient->getIdentifier();
+        static::logIn($client, $this->aSuperAdmin());
+        static::entityManager()->clear();
+
+        $crawler = $client->request('GET', '/admin/clients/' . $id . '/edit');
+
+        $this->assertDeleteForm($crawler, '/admin/clients/' . $id);
     }
 
     /**
