@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Job;
 use App\Form\JobType;
@@ -99,10 +101,9 @@ class JobController extends AbstractController
      */
     #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/new', name: 'job_new', methods: ['GET', 'POST'])]
-    public function newAction(Request $request)
+    public function newAction(Request $request, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $job = new Job();
         $job->setEnabled(true);
