@@ -137,9 +137,12 @@
                             {% else %}
                                 Jamais relancé
                             {% endif %}&nbsp;
-                            <a href="{{ path('pre_user_recall', { 'id' : registration.id[2:] }) }}" class="btn waves-effect waves-light green darken-2">
-                                <i class="material-icons left">redo</i>Relancer
-                            </a>
+                            <form method="post" action="{{ path('pre_user_recall', { 'id' : registration.id[2:] }) }}" style="display: inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('pre_user_recall') }}">
+                                <button type="submit" class="btn waves-effect waves-light green darken-2">
+                                    <i class="material-icons left">redo</i>Relancer
+                                </button>
+                            </form>
                         </div>
                     </div>
                 {% endif %}

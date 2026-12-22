@@ -25,6 +25,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
@@ -359,7 +360,8 @@ class UserController extends AbstractController
      * Recall unconfirmed user.
      */
     #[IsGranted('ROLE_USER_VIEWER')]
-    #[Route(path: '/pre_users/{id}/recall', name: 'pre_user_recall', methods: ['GET'])]
+    #[Route(path: '/pre_users/{id}/recall', name: 'pre_user_recall', methods: ['POST'])]
+    #[IsCsrfTokenValid('pre_user_recall', tokenKey: '_token')]
     public function quickNewRecallAction(Request $request, AnonymousBeneficiary $anonymousBeneficiary, EventDispatcherInterface $event_dispatcher)
     {
         $event_dispatcher->dispatch(new AnonymousBeneficiaryRecallEvent($anonymousBeneficiary), AnonymousBeneficiaryRecallEvent::NAME);
@@ -380,7 +382,8 @@ class UserController extends AbstractController
      * Delete unconfirmed user.
      */
     #[IsGranted('ROLE_USER_MANAGER')]
-    #[Route(path: '/pre_users/{id}/delete', name: 'pre_user_delete', methods: ['GET'])]
+    #[Route(path: '/pre_users/{id}/delete', name: 'pre_user_delete', methods: ['POST'])]
+    #[IsCsrfTokenValid('pre_user_delete', tokenKey: '_token')]
     public function preUsersDeleteAction(AnonymousBeneficiary $anonymousBeneficiary, SessionInterface $session)
     {
         $this->entityManager->remove($anonymousBeneficiary);

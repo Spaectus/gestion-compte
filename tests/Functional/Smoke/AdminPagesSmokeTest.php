@@ -93,8 +93,6 @@ class AdminPagesSmokeTest extends FunctionalTestCase
         'code_toggle' => 'GET that opens or closes a code',
         'code_change_done' => 'GET that closes every code',
         'beneficiary_set_main' => 'GET that changes the main beneficiary',
-        'pre_user_recall' => 'GET that sends a reminder mail',
-        'pre_user_delete' => 'GET that deletes a pre-registration',
         'event_proxy_lite_delete' => 'GET that deletes a proxy',
         'shift_accept_reserved' => 'GET that books a reserved shift',
         'shift_reject_reserved' => 'GET that rejects a reserved shift',
