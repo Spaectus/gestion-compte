@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\DynamicContent;
 use App\Twig\EditableText;
@@ -59,10 +61,9 @@ class DynamicContentController extends AbstractController
      */
     #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/{id}/edit', name: 'dynamic_content_edit', methods: ['GET', 'POST'])]
-    public function dynamicContentEditAction(Request $request, DynamicContent $dynamicContent, EditableText $editableText)
+    public function dynamicContentEditAction(Request $request, DynamicContent $dynamicContent, EditableText $editableText, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $form = $this->createForm('App\Form\DynamicContentType', $dynamicContent);
         $form->handleRequest($request);
