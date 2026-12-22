@@ -31,12 +31,13 @@
         </ul>
     {% endif %}
 
-    {{ form_start(delete_form) }}
-    {{ form_widget(delete_form) }}
-    <button type="submit" class="btn waves-effect waves-light red" onclick="return confirm('Etes-vous sûr ?!');">
-        <i class="material-icons left">delete</i>Supprimer
-    </button>
-    {{ form_end(delete_form) }}
+    <form method="post" action="{{ path('admin_event_delete', {'id': event.id}) }}">
+        <input type="hidden" name="_method" value="DELETE">
+        <input type="hidden" name="_token" value="{{ csrf_token('admin_event_delete') }}">
+        <button type="submit" class="btn waves-effect waves-light red" onclick="return confirm('Etes-vous sûr ?!');">
+            <i class="material-icons left">delete</i>Supprimer
+        </button>
+    </form>
 {% endif %}
 {% endblock %}
 

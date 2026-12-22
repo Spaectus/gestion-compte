@@ -23,9 +23,9 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\ORM\Tools\Pagination\Paginator;
-use Symfony\Component\Form\FormInterface;
 use App\Entity\EventKind;
 
 /**
@@ -208,7 +208,6 @@ class AdminEventController extends AbstractController
         return $this->render('admin/event/edit.html.twig', [
             'form' => $form->createView(),
             'event' => $event,
-            'delete_form' => $this->getDeleteForm($event)->createView(),
         ]);
     }
 
@@ -217,19 +216,15 @@ class AdminEventController extends AbstractController
      */
     #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}', name: 'admin_event_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, Event $event)
+    #[IsCsrfTokenValid('admin_event_delete', tokenKey: '_token')]
+    public function deleteAction(Event $event)
     {
         $em = $this->entityManager;
 
-        $form = $this->getDeleteForm($event);
-        $form->handleRequest($request);
+        $em->remove($event);
+        $em->flush();
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->remove($event);
-            $em->flush();
-
-            $this->addFlash('success', 'L\'événement a bien été supprimé !');
-        }
+        $this->addFlash('success', 'L\'événement a bien été supprimé !');
 
         return $this->redirectToRoute('admin_event_index');
     }
@@ -361,7 +356,7 @@ class AdminEventController extends AbstractController
         return $this->render('admin/event/proxy/edit.html.twig', [
             'event' => $event,
             'form' => $form->createView(),
-            'delete_form' => $this->getProxyDeleteForm($proxy)->createView(),
+            'proxy' => $proxy,
         ]);
     }
 
@@ -370,19 +365,15 @@ class AdminEventController extends AbstractController
      */
     #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}/proxies/{proxy}', name: 'admin_event_proxy_delete', methods: ['DELETE'])]
-    public function deleteEventProxyAction(Event $event, Proxy $proxy, Request $request)
+    #[IsCsrfTokenValid('admin_event_proxy_delete', tokenKey: '_token')]
+    public function deleteEventProxyAction(Event $event, Proxy $proxy)
     {
         $em = $this->entityManager;
 
-        $form = $this->getProxyDeleteForm($proxy);
-        $form->handleRequest($request);
+        $em->remove($proxy);
+        $em->flush();
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->remove($proxy);
-            $em->flush();
-
-            $this->addFlash('success', 'La procuration a bien été supprimée !');
-        }
+        $this->addFlash('success', 'La procuration a bien été supprimée !');
 
         return $this->redirectToRoute('admin_event_proxies_list', ['id' => $proxy->getEvent()->getId()]);
     }
@@ -484,29 +475,5 @@ class AdminEventController extends AbstractController
         return $this->render('admin/event/widget_generator.html.twig', [
             'form' => $form->createView(),
         ]);
-    }
-
-    /**
-     * @return FormInterface
-     */
-    protected function getDeleteForm(Event $event)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('admin_event_delete', ['id' => $event->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
-    }
-
-    /**
-     * @return FormInterface
-     */
-    protected function getProxyDeleteForm(Proxy $proxy)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('admin_event_proxy_delete', ['id' => $proxy->getEvent()->getId(), 'proxy' => $proxy->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 }

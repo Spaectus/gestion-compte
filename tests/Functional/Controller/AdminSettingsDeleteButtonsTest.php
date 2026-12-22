@@ -3,10 +3,12 @@
 namespace App\Tests\Functional\Controller;
 
 use App\Entity\ClosingException;
+use App\Entity\Event;
 use App\Entity\EventKind;
 use App\Entity\MembershipShiftExemption;
 use App\Entity\OpeningHour;
 use App\Entity\OpeningHourKind;
+use App\Entity\Proxy;
 use App\Entity\ShiftExemption;
 use App\Tests\Functional\FunctionalTestCase;
 use App\Tests\Support\ButtonFormAssertions;
@@ -279,6 +281,91 @@ class AdminSettingsDeleteButtonsTest extends FunctionalTestCase
         $this->assertButtonForm($crawler, '/admin/openinghours/' . $id);
     }
 
+    public function testDeletingAnEventWithAValidToken(): void
+    {
+        $client = static::createClient();
+        $id = $this->anEvent()->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_ADMIN'));
+
+        $client->request('POST', '/admin/events/' . $id, ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'admin_event_delete')]);
+
+        $this->assertTrue($client->getResponse()->isRedirect('/admin/events/'));
+        $this->assertSame(['L\'événement a bien été supprimé !'], static::flashes($client)['success'] ?? []);
+        $this->assertNull(static::entityManager()->getRepository(Event::class)->find($id));
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testDeletingAnEventWithoutAValidTokenIsForbidden(?string $token): void
+    {
+        $client = static::createClient();
+        $id = $this->anEvent()->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_ADMIN'));
+
+        $client->request('POST', '/admin/events/' . $id, static::buttonParameters('DELETE', $token));
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertNotNull(static::entityManager()->getRepository(Event::class)->find($id));
+    }
+
+    public function testTheEventEditPageOffersTheDeletionAsAFormWithItsToken(): void
+    {
+        $client = static::createClient();
+        $id = $this->anEvent()->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_ADMIN'));
+        static::entityManager()->clear();
+
+        $crawler = $client->request('GET', '/admin/events/' . $id . '/edit');
+
+        $this->assertButtonForm($crawler, '/admin/events/' . $id);
+    }
+
+    public function testDeletingAProxyWithAValidToken(): void
+    {
+        $client = static::createClient();
+        $proxy = $this->aProxy();
+        $url = '/admin/events/' . $proxy->getEvent()->getId() . '/proxies/' . $proxy->getId();
+        $id = $proxy->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+
+        $client->request('POST', $url, ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'admin_event_proxy_delete')]);
+
+        $this->assertTrue($client->getResponse()->isRedirect('/admin/events/' . $proxy->getEvent()->getId() . '/proxies'));
+        $this->assertSame(['La procuration a bien été supprimée !'], static::flashes($client)['success'] ?? []);
+        $this->assertNull(static::entityManager()->getRepository(Proxy::class)->find($id));
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testDeletingAProxyWithoutAValidTokenIsForbidden(?string $token): void
+    {
+        $client = static::createClient();
+        $proxy = $this->aProxy();
+        $url = '/admin/events/' . $proxy->getEvent()->getId() . '/proxies/' . $proxy->getId();
+        $id = $proxy->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+
+        $client->request('POST', $url, static::buttonParameters('DELETE', $token));
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertNotNull(static::entityManager()->getRepository(Proxy::class)->find($id));
+    }
+
+    public function testTheProxyEditPageOffersTheDeletionAsAFormWithItsToken(): void
+    {
+        $client = static::createClient();
+        $proxy = $this->aProxy();
+        $url = '/admin/events/' . $proxy->getEvent()->getId() . '/proxies/' . $proxy->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+        static::entityManager()->clear();
+
+        $crawler = $client->request('GET', $url);
+
+        $this->assertButtonForm($crawler, $url);
+    }
+
     private function anEventKind(): EventKind
     {
         $kind = new EventKind();
@@ -333,6 +420,25 @@ class AdminSettingsDeleteButtonsTest extends FunctionalTestCase
         $hour->setKind($kind);
 
         return static::persist($hour, $kind);
+    }
+
+    private function anEvent(): Event
+    {
+        $event = new Event();
+        $event->setTitle('General assembly');
+        $event->setDate(new \DateTime('+10 days'));
+        $event->setDisplayedHome(false);
+
+        return static::persist($event);
+    }
+
+    private function aProxy(): Proxy
+    {
+        $proxy = new Proxy();
+        $proxy->setEvent($this->anEvent());
+        $proxy->setOwner(static::aMembership()->getMainBeneficiary());
+
+        return static::persist($proxy);
     }
 
     private function aClosingException(string $date): ClosingException
