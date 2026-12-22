@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\ClosingException;
 use App\Form\ClosingExceptionType;
@@ -87,10 +89,9 @@ class AdminClosingExceptionController extends AbstractController
      */
     #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/new', name: 'admin_closingexception_new', methods: ['GET', 'POST'])]
-    public function newAction(Request $request)
+    public function newAction(Request $request, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $closingException = new ClosingException();
 
