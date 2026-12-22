@@ -8,8 +8,8 @@ use App\Form\SocialNetworkType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\Form\FormInterface;
 
 /**
  * SocialNetwork controller.
@@ -93,7 +93,7 @@ class SocialNetworkController extends AbstractController
 
         return $this->render('admin/socialnetwork/edit.html.twig', [
             'form' => $form->createView(),
-            'delete_form' => $this->getDeleteForm($socialNetwork)->createView(),
+            'socialNetwork' => $socialNetwork,
         ]);
     }
 
@@ -102,34 +102,15 @@ class SocialNetworkController extends AbstractController
      */
     #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}', name: 'admin_socialnetwork_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, SocialNetwork $socialNetwork)
+    #[IsCsrfTokenValid('admin_socialnetwork_delete', tokenKey: '_token')]
+    public function deleteAction(SocialNetwork $socialNetwork)
     {
+        $em = $this->entityManager;
+        $em->remove($socialNetwork);
+        $em->flush();
 
-        $form = $this->getDeleteForm($socialNetwork);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->entityManager;
-            $em->remove($socialNetwork);
-            $em->flush();
-
-            $this->addFlash('success', 'Le réseau social a bien été supprimé !');
-
-            return $this->redirectToRoute('admin_socialnetwork_list');
-        }
+        $this->addFlash('success', 'Le réseau social a bien été supprimé !');
 
         return $this->redirectToRoute('admin_socialnetwork_list');
-    }
-
-    /**
-     * @return FormInterface
-     */
-    protected function getDeleteForm(SocialNetwork $socialNetwork)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('admin_socialnetwork_delete', ['id' => $socialNetwork->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 }

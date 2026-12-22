@@ -10,8 +10,8 @@ use App\Form\FormationType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\Form\FormInterface;
 
 /**
  * Formation controller.
@@ -99,7 +99,6 @@ class FormationController extends AbstractController
         return $this->render('admin/formation/edit.html.twig', [
             'formation' => $formation,
             'form' => $form->createView(),
-            'delete_form' => $this->getDeleteForm($formation)->createView(),
         ]);
     }
 
@@ -108,32 +107,15 @@ class FormationController extends AbstractController
      */
     #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}', name: 'formation_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, Formation $formation)
+    #[IsCsrfTokenValid('formation_delete', tokenKey: '_token')]
+    public function deleteAction(Formation $formation)
     {
+        $em = $this->entityManager;
+        $em->remove($formation);
+        $em->flush();
 
-        $form = $this->getDeleteForm($formation);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->entityManager;
-            $em->remove($formation);
-            $em->flush();
-
-            $this->addFlash('success', 'La formation a bien été supprimée !');
-        }
+        $this->addFlash('success', 'La formation a bien été supprimée !');
 
         return $this->redirectToRoute('formation_list');
-    }
-
-    /**
-     * @return FormInterface
-     */
-    protected function getDeleteForm(Formation $formation)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('formation_delete', ['id' => $formation->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 }

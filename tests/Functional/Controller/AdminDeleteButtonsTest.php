@@ -3,7 +3,9 @@
 namespace App\Tests\Functional\Controller;
 
 use App\Entity\Client;
+use App\Entity\Formation;
 use App\Entity\Service;
+use App\Entity\SocialNetwork;
 use App\Entity\User;
 use App\Tests\Functional\FunctionalTestCase;
 use App\Tests\Support\Builder\UserBuilder;
@@ -107,6 +109,92 @@ class AdminDeleteButtonsTest extends FunctionalTestCase
         $this->assertDeleteForm($crawler, '/admin/clients/' . $id);
     }
 
+    public function testDeletingAFormationWithAValidToken(): void
+    {
+        $client = static::createClient();
+        $entity = $this->aFormation();
+        $id = $entity->getId();
+        static::logIn($client, $this->aSuperAdmin());
+
+        $client->request('POST', '/admin/formations/' . $id, ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'formation_delete')]);
+
+        $this->assertTrue($client->getResponse()->isRedirect('/admin/formations/'));
+        $this->assertSame(['La formation a bien été supprimée !'], static::flashes($client)['success'] ?? []);
+        $this->assertNull(static::entityManager()->getRepository(Formation::class)->find($id));
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testDeletingAFormationWithoutAValidTokenIsForbidden(?string $token): void
+    {
+        $client = static::createClient();
+        $entity = $this->aFormation();
+        $id = $entity->getId();
+        static::logIn($client, $this->aSuperAdmin());
+
+        $client->request('POST', '/admin/formations/' . $id, ['_method' => 'DELETE'] + (null === $token ? [] : ['_token' => $token]));
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertNotNull(static::entityManager()->getRepository(Formation::class)->find($id));
+    }
+
+    public function testTheAFormationEditPageOffersTheDeletionAsAFormWithItsToken(): void
+    {
+        $client = static::createClient();
+        $entity = $this->aFormation();
+        $id = $entity->getId();
+        static::logIn($client, $this->aSuperAdmin());
+        static::entityManager()->clear();
+
+        $crawler = $client->request('GET', '/admin/formations/' . $id . '/edit');
+
+        $this->assertDeleteForm($crawler, '/admin/formations/' . $id);
+    }
+
+    public function testDeletingASocialNetworkWithAValidToken(): void
+    {
+        $client = static::createClient();
+        $entity = $this->aSocialNetwork();
+        $id = $entity->getId();
+        static::logIn($client, $this->aSuperAdmin());
+
+        $client->request('POST', '/admin/socialnetworks/' . $id, ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'admin_socialnetwork_delete')]);
+
+        $this->assertTrue($client->getResponse()->isRedirect('/admin/socialnetworks/'));
+        $this->assertSame(['Le réseau social a bien été supprimé !'], static::flashes($client)['success'] ?? []);
+        $this->assertNull(static::entityManager()->getRepository(SocialNetwork::class)->find($id));
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testDeletingASocialNetworkWithoutAValidTokenIsForbidden(?string $token): void
+    {
+        $client = static::createClient();
+        $entity = $this->aSocialNetwork();
+        $id = $entity->getId();
+        static::logIn($client, $this->aSuperAdmin());
+
+        $client->request('POST', '/admin/socialnetworks/' . $id, ['_method' => 'DELETE'] + (null === $token ? [] : ['_token' => $token]));
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertNotNull(static::entityManager()->getRepository(SocialNetwork::class)->find($id));
+    }
+
+    public function testTheASocialNetworkEditPageOffersTheDeletionAsAFormWithItsToken(): void
+    {
+        $client = static::createClient();
+        $entity = $this->aSocialNetwork();
+        $id = $entity->getId();
+        static::logIn($client, $this->aSuperAdmin());
+        static::entityManager()->clear();
+
+        $crawler = $client->request('GET', '/admin/socialnetworks/edit/' . $id);
+
+        $this->assertDeleteForm($crawler, '/admin/socialnetworks/' . $id);
+    }
+
     /**
      * @return array<string, array{null|string}>
      */
@@ -122,6 +210,26 @@ class AdminDeleteButtonsTest extends FunctionalTestCase
         $this->assertSame('DELETE', $form->filterXPath('.//input[@name="_method"]')->attr('value'));
         $this->assertNotEmpty($form->filterXPath('.//input[@name="_token"]')->attr('value'));
         $this->assertCount(1, $form->filterXPath('.//button[@type="submit"]'));
+    }
+
+    private function aFormation(): Formation
+    {
+        $formation = new Formation();
+        $formation->setName('A formation');
+        $formation->setDescription('What it is');
+
+        return static::persist($formation);
+    }
+
+    private function aSocialNetwork(): SocialNetwork
+    {
+        $socialNetwork = new SocialNetwork();
+        $socialNetwork->setName('A network');
+        $socialNetwork->setDescription('What it is');
+        $socialNetwork->setUrl('https://network.example.test');
+        $socialNetwork->setDisplayedFooter(false);
+
+        return static::persist($socialNetwork);
     }
 
     private function aSuperAdmin(): User

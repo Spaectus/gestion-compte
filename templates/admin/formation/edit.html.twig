@@ -15,11 +15,12 @@
     {% include "admin/formation/_form.html.twig" with { form: form } %}
 
     {% if is_granted("ROLE_SUPER_ADMIN") %}
-        {{ form_start(delete_form) }}
-        {{ form_widget(delete_form) }}
-        <div>
-            <button type="submit" class="btn waves-effect waves-light red">Supprimer</button>
-        </div>
-        {{ form_end(delete_form) }}
+        <form method="post" action="{{ path('formation_delete', {'id': formation.id}) }}">
+            <input type="hidden" name="_method" value="DELETE">
+            <input type="hidden" name="_token" value="{{ csrf_token('formation_delete') }}">
+            <div>
+                <button type="submit" class="btn waves-effect waves-light red">Supprimer</button>
+            </div>
+        </form>
     {% endif %}
 {% endblock %}
