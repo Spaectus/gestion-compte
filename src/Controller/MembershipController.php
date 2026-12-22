@@ -176,13 +176,6 @@ class MembershipController extends AbstractController
         $beneficiaryForm = $this->createNewBeneficiaryForm($member);
 
         $timeLogNewForm = $this->createNewTimeLogForm($member);
-        $timeLogDeleteForms = [];
-        if ($this->isGranted('ROLE_SUPER_ADMIN')) {
-            foreach ($member->getTimeLogs() as $mtl) {
-                $timeLogDeleteForms[$mtl->getId()] = $this->createTimeLogDeleteForm($member, $mtl)->createView();
-            }
-        }
-
         $period_positions = $membership_service->getPeriodPositions($member);
         $previous_cycle_start = $membership_service->getStartOfCycle($member, -1 * $this->getParameter('max_nb_of_past_cycles_to_display'));
         $next_cycle_end = $membership_service->getEndOfCycle($member, 1);
@@ -211,7 +204,6 @@ class MembershipController extends AbstractController
             'detach_beneficiary_forms' => $detachBeneficiaryForms,
             'delete_beneficiary_forms' => $deleteBeneficiaryForms,
             'time_log_new_form' => $timeLogNewForm->createView(),
-            'time_log_delete_forms' => $timeLogDeleteForms,
             'period_positions' => $period_positions,
             'in_progress_and_upcoming_shifts' => $in_progress_and_upcoming_shifts,
             'shifts_by_cycle' => $shifts_by_cycle,
@@ -1074,22 +1066,6 @@ class MembershipController extends AbstractController
         $newBeneficiaryAction = $this->generateUrl('member_new_beneficiary', ['member_number' => $member->getMemberNumber()]);
 
         return $this->createForm(BeneficiaryType::class, new Beneficiary(), ['action' => $newBeneficiaryAction]);
-    }
-
-    /**
-     * Creates a form to delete a time log.
-     *
-     * @param TimeLog $timeLog the time_log entity
-     *
-     * @return FormInterface The form
-     */
-    private function createTimeLogDeleteForm(Membership $member, TimeLog $timeLog)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('member_timelog_delete', ['id' => $member->getId(), 'timelog_id' => $timeLog->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 
     private function redirectToShow(Membership $member)

@@ -3,6 +3,7 @@
 namespace App\Tests\Functional\Controller;
 
 use App\Entity\Membership;
+use App\Entity\TimeLog;
 use App\Entity\User;
 use App\Tests\Functional\FunctionalTestCase;
 use App\Tests\Support\Builder\BeneficiaryBuilder;
@@ -168,6 +169,61 @@ class MembershipButtonsTest extends FunctionalTestCase
 
         $this->assertSame(403, $client->getResponse()->getStatusCode());
         $this->assertNotNull(static::entityManager()->getRepository(Membership::class)->find($id));
+    }
+
+    public function testDeletingATimeLogWithAValidToken(): void
+    {
+        $client = static::createClient();
+        $member = static::aMembership();
+        $id = $this->aTimeLog($member)->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+
+        $client->request('POST', '/time_log/' . $member->getId() . '/timelog_delete/' . $id, ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'member_timelog_delete')]);
+
+        $this->assertTrue($client->getResponse()->isRedirect('/member/' . $member->getMemberNumber() . '/show'));
+        $this->assertSame(['Time log supprimé'], static::flashes($client)['success'] ?? []);
+        $this->assertNull(static::entityManager()->getRepository(TimeLog::class)->find($id));
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testDeletingATimeLogWithoutAValidTokenIsForbiddenAndChangesNothing(?string $token): void
+    {
+        $client = static::createClient();
+        $member = static::aMembership();
+        $id = $this->aTimeLog($member)->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+
+        $client->request('POST', '/time_log/' . $member->getId() . '/timelog_delete/' . $id, static::buttonParameters('DELETE', $token));
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertNotNull(static::entityManager()->getRepository(TimeLog::class)->find($id));
+    }
+
+    public function testTheMembershipPageOffersASuperAdminToDeleteATimeLogAsAFormWithItsToken(): void
+    {
+        $client = static::createClient();
+        $member = static::aMembership();
+        $id = $this->aTimeLog($member)->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+        static::entityManager()->clear();
+
+        $crawler = $client->request('GET', '/member/' . $member->getMemberNumber() . '/show');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertButtonForm($crawler, '/time_log/' . $member->getId() . '/timelog_delete/' . $id);
+    }
+
+    private function aTimeLog(Membership $member): TimeLog
+    {
+        $timeLog = new TimeLog();
+        $timeLog->setMembership($member);
+        $timeLog->setTime(60);
+        $timeLog->setType(TimeLog::TYPE_CUSTOM);
+        $timeLog->setDescription('A correction');
+
+        return static::persist($timeLog);
     }
 
     private function aUserManager(): User

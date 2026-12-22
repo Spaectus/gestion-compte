@@ -13,6 +13,7 @@ use App\Service\TimeLogService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
@@ -84,6 +85,7 @@ class TimeLogController extends AbstractController
      */
     #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}/timelog_delete/{timelog_id}', name: 'member_timelog_delete', methods: ['DELETE'])]
+    #[IsCsrfTokenValid('member_timelog_delete', tokenKey: '_token')]
     public function timelogDeleteAction(Membership $member, $timelog_id)
     {
         $em = $this->entityManager;

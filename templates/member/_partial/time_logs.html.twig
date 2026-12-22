@@ -1,10 +1,9 @@
 {% set from_admin = from_admin ?? false %}
-{% set time_log_delete_forms = time_log_delete_forms ?? [] %}
 
 {% include "timelog/_partial/recap_table.html.twig" with { member: member } %}
 
 <div style="max-height:500px;overflow:scroll;">
-    {% include "timelog/_partial/table.html.twig" with { timeLogs: member.timeLogs, from_admin: from_admin, time_log_delete_forms: time_log_delete_forms } %}
+    {% include "timelog/_partial/table.html.twig" with { timeLogs: member.timeLogs, from_admin: from_admin } %}
 </div>
 
 {% if from_admin and is_granted("ROLE_SHIFT_MANAGER") %}
