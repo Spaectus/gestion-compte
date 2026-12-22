@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\HelloassoPayment;
@@ -288,7 +290,7 @@ class HelloassoController extends AbstractController
      */
     #[IsGranted('ROLE_USER')]
     #[Route(path: '/payment/{id}/confirm_resolve_orphan/{code}', name: 'helloasso_confirm_resolve_orphan', methods: ['GET'])]
-    public function confirmOrphan(HelloassoPayment $payment, $code, EventDispatcherInterface $event_dispatcher, SwipeCardHelper $swipeCardHelper)
+    public function confirmOrphan(HelloassoPayment $payment, $code, EventDispatcherInterface $event_dispatcher, SwipeCardHelper $swipeCardHelper, #[CurrentUser] User $current_user)
     {
         $code = urldecode($code);
         $email = $swipeCardHelper->vigenereDecode($code);
@@ -297,7 +299,7 @@ class HelloassoController extends AbstractController
         } elseif ($email == $payment->getEmail()) {
             $this->addFlash('success', 'Merci !');
             $event_dispatcher->dispatch(
-                new HelloassoEvent($payment, $this->getUser()),
+                new HelloassoEvent($payment, $current_user),
                 HelloassoEvent::ORPHAN_SOLVE
             );
         } else {
