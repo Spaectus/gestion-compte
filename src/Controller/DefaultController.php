@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Membership;
 use App\Providers\Helloasso\HelloassoClient;
@@ -45,14 +47,13 @@ class DefaultController extends AbstractController
         . 'Tu peux ré-adhérer en ligne par carte bancaire ou bien au bureau des membres par chèque, espèce ou {{ local_currency_name }}.';
 
     #[Route(path: '/', name: 'homepage')]
-    public function indexAction(Request $request, MembershipService $membership_service, ShiftService $shift_service, EditableText $editableText)
+    public function indexAction(Request $request, MembershipService $membership_service, ShiftService $shift_service, EditableText $editableText, #[CurrentUser] ?User $current_app_user)
     {
         $first = null;
         $reregistrationMessage = '';
         $em = $this->entityManager;
 
         if ($this->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
-            $current_app_user = $this->getUser();
 
             if ($current_app_user->getBeneficiary() != null) { // member only
 
