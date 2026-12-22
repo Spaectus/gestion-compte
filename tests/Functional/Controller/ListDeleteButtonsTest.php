@@ -5,8 +5,10 @@ namespace App\Tests\Functional\Controller;
 use App\Entity\HelloassoPayment;
 use App\Entity\Membership;
 use App\Entity\ProcessUpdate;
+use App\Entity\Registration;
 use App\Entity\User;
 use App\Tests\Functional\FunctionalTestCase;
+use App\Tests\Support\Builder\MembershipBuilder;
 use App\Tests\Support\ButtonFormAssertions;
 use App\Tests\Support\ShiftScenarios;
 
@@ -119,6 +121,63 @@ class ListDeleteButtonsTest extends FunctionalTestCase
         $this->assertCount(0, $crawler->filterXPath('//form[@action="/helloasso/payments/' . $linked . '"]'));
     }
 
+    public function testDeletingARegistrationWithAValidToken(): void
+    {
+        $client = static::createClient();
+        [$kept, $removed] = $this->aMembershipRegisteredTwice();
+        $id = $removed->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+
+        $client->request('POST', '/registrations/' . $id . '/remove', ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'registration_remove')]);
+
+        $this->assertTrue($client->getResponse()->isRedirect('/registrations/'));
+        $this->assertSame(['L\'adhésion a bien été supprimée !'], static::flashes($client)['success'] ?? []);
+        $this->assertNull(static::entityManager()->getRepository(Registration::class)->find($id));
+        $this->assertNotNull(static::entityManager()->getRepository(Registration::class)->find($kept->getId()));
+    }
+
+    public function testTheOnlyRegistrationOfAMemberIsKeptEvenWithAValidToken(): void
+    {
+        $client = static::createClient();
+        $id = static::aMembership()->getLastRegistration()->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+
+        $client->request('POST', '/registrations/' . $id . '/remove', ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'registration_remove')]);
+
+        $this->assertSame(['C\'est la seule adhésion de cette adhérent, corrigez là plutôt que de la supprimer'], static::flashes($client)['error'] ?? []);
+        $this->assertNotNull(static::entityManager()->getRepository(Registration::class)->find($id));
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testDeletingARegistrationWithoutAValidTokenIsForbidden(?string $token): void
+    {
+        $client = static::createClient();
+        [, $removed] = $this->aMembershipRegisteredTwice();
+        $id = $removed->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+
+        $client->request('POST', '/registrations/' . $id . '/remove', static::buttonParameters('DELETE', $token));
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertNotNull(static::entityManager()->getRepository(Registration::class)->find($id));
+    }
+
+    public function testTheRegistrationsListOffersTheDeletionAsAFormWithItsToken(): void
+    {
+        $client = static::createClient();
+        [$kept, $removed] = $this->aMembershipRegisteredTwice();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+        static::entityManager()->clear();
+
+        $crawler = $client->request('GET', '/registrations/?from=' . date('Y-m-d'));
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertButtonForm($crawler, '/registrations/' . $removed->getId() . '/remove');
+        $this->assertButtonForm($crawler, '/registrations/' . $kept->getId() . '/remove');
+    }
+
     private function aHelloassoPayment(?Membership $membership = null): HelloassoPayment
     {
         $payment = new HelloassoPayment();
@@ -135,6 +194,17 @@ class ListDeleteButtonsTest extends FunctionalTestCase
         }
 
         return static::persist($payment);
+    }
+
+    /**
+     * @return array{Registration, Registration}
+     */
+    private function aMembershipRegisteredTwice(): array
+    {
+        $membership = static::persist(MembershipBuilder::aMembership()->registeredOn(new \DateTime(), new \DateTime())->build());
+        $registrations = $membership->getRegistrations()->toArray();
+
+        return [$registrations[0], $registrations[1]];
     }
 
     private function aProcessUpdate(User $author): ProcessUpdate

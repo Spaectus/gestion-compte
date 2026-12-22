@@ -9,8 +9,8 @@ use App\Form\RegistrationType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\Form\FormInterface;
 
 /**
  * Registrations controller.
@@ -99,7 +99,6 @@ class RegistrationsController extends AbstractController
         ;
 
         $registrations = $queryb->getQuery()->getResult();
-        $delete_forms = [];
 
         $table_name = $em->getClassMetadata(AbstractRegistration::class)->getTableName();
         $connection = $em->getConnection();
@@ -144,16 +143,6 @@ WHERE date >= :from ' . (($to) ? 'AND date <= :to' : '') . ';');
         $grand_total = $statement->executeQuery()->fetchAssociative();
 
 
-        $re = '/1_([0-9]+)$/m';
-        foreach ($registrations as $registration) {
-            if ($registration->getType() == AbstractRegistration::TYPE_MEMBER) {
-                $matches = [];
-                if (preg_match($re, $registration->getId(), $matches)) {
-                    $delete_forms[$registration->getId()] = $this->getRegistrationDeleteForm($matches[1])->createView();
-                }
-            }
-        }
-
         return $this->render(
             'admin/registrations/list.html.twig',
             [
@@ -161,7 +150,6 @@ WHERE date >= :from ' . (($to) ? 'AND date <= :to' : '') . ';');
                 'registrations' => $registrations,
                 'grand_total' => $grand_total,
                 'totaux' => $totaux,
-                'delete_forms' => $delete_forms,
                 'from' => $from,
                 'to' => $to,
                 'current_page' => $currentPage,
@@ -195,41 +183,26 @@ WHERE date >= :from ' . (($to) ? 'AND date <= :to' : '') . ';');
      */
     #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}/remove', name: 'registration_remove', methods: ['DELETE'])]
-    public function removeRegistrationAction(Request $request, Registration $registration)
+    #[IsCsrfTokenValid('registration_remove', tokenKey: '_token')]
+    public function removeRegistrationAction(Registration $registration)
     {
-        $form = $this->getRegistrationDeleteForm($registration->getId());
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            if ($registration->getMembership() && count($registration->getMembership()->getRegistrations()) === 1 && $registration === $registration->getMembership()->getLastRegistration()) {
-                $this->addFlash('error', 'C\'est la seule adhésion de cette adhérent, corrigez là plutôt que de la supprimer');
-            } else {
-                $em = $this->entityManager;
-                if ($registration->getMembership()) {
-                    $registration->getMembership()->removeRegistration($registration);
-                    $em->persist($registration->getMembership());
-                }
-                if ($registration->getRegistrar()) {
-                    $registration->getRegistrar()->removeRecordedRegistration($registration);
-                    $em->persist($registration->getRegistrar());
-                }
-                $em->remove($registration);
-                $em->flush();
-                $this->addFlash('success', 'L\'adhésion a bien été supprimée !');
+        if ($registration->getMembership() && count($registration->getMembership()->getRegistrations()) === 1 && $registration === $registration->getMembership()->getLastRegistration()) {
+            $this->addFlash('error', 'C\'est la seule adhésion de cette adhérent, corrigez là plutôt que de la supprimer');
+        } else {
+            $em = $this->entityManager;
+            if ($registration->getMembership()) {
+                $registration->getMembership()->removeRegistration($registration);
+                $em->persist($registration->getMembership());
             }
+            if ($registration->getRegistrar()) {
+                $registration->getRegistrar()->removeRecordedRegistration($registration);
+                $em->persist($registration->getRegistrar());
+            }
+            $em->remove($registration);
+            $em->flush();
+            $this->addFlash('success', 'L\'adhésion a bien été supprimée !');
         }
 
         return $this->redirectToRoute('registrations');
-    }
-
-    /**
-     * @return FormInterface
-     */
-    protected function getRegistrationDeleteForm(int $registration_id)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('registration_remove', ['id' => $registration_id]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 }
