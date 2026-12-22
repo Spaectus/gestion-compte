@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Form\FormFactoryInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Beneficiary;
@@ -103,10 +105,9 @@ class AdminPeriodController extends AbstractController
      */
     #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/new', name: 'admin_period_new', methods: ['GET', 'POST'])]
-    public function newPeriodAction(Request $request)
+    public function newPeriodAction(Request $request, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $period = new Period();
         $job = $em->getRepository(Job::class)->findOneBy([]);
@@ -145,10 +146,9 @@ class AdminPeriodController extends AbstractController
      */
     #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/{id}/edit', name: 'admin_period_edit', methods: ['GET', 'POST'])]
-    public function editPeriodAction(Request $request, Period $period)
+    public function editPeriodAction(Request $request, Period $period, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $form = $this->createForm(PeriodType::class, $period);
         $form->handleRequest($request);
@@ -212,10 +212,9 @@ class AdminPeriodController extends AbstractController
      */
     #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/{id}/position/add', name: 'admin_periodposition_new', methods: ['POST'])]
-    public function newPeriodPositionAction(Request $request, Period $period)
+    public function newPeriodPositionAction(Request $request, Period $period, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $position = new PeriodPosition();
         $form = $this->createForm(PeriodPositionType::class, $position);
@@ -281,10 +280,9 @@ class AdminPeriodController extends AbstractController
      */
     #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/{id}/position/{position}/book', name: 'admin_periodposition_book', methods: ['POST'])]
-    public function bookPeriodPositionAction(Request $request, Period $period, PeriodPosition $position, BeneficiaryService $beneficiary_service): Response
+    public function bookPeriodPositionAction(Request $request, Period $period, PeriodPosition $position, BeneficiaryService $beneficiary_service, #[CurrentUser] User $current_user): Response
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $form = $this->createPeriodPositionBookForm($period, $position);
         $form->handleRequest($request);
@@ -329,10 +327,9 @@ class AdminPeriodController extends AbstractController
      */
     #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/{id}/position/{position}/free', name: 'admin_periodposition_free', methods: ['POST'])]
-    public function freePeriodPositionAction(Request $request, Period $period, PeriodPosition $position, EventDispatcherInterface $event_dispatcher)
+    public function freePeriodPositionAction(Request $request, Period $period, PeriodPosition $position, EventDispatcherInterface $event_dispatcher, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $form = $this->createPeriodPositionFreeForm($period, $position);
         $form->handleRequest($request);
@@ -384,10 +381,9 @@ class AdminPeriodController extends AbstractController
      */
     #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/copy', name: 'admin_period_copy', methods: ['GET', 'POST'])]
-    public function copyPeriodAction(Request $request)
+    public function copyPeriodAction(Request $request, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $now = new \DateTime('now');
 
