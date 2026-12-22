@@ -5689,12 +5689,6 @@ parameters:
 			path: src/EventListener/PeriodPositionFreeLogEventListener.php
 
 		-
-			message: '#^Property App\\EventListener\\PeriodPositionFreeLogEventListener\:\:\$container has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/EventListener/PeriodPositionFreeLogEventListener.php
-
-		-
 			message: '#^Property App\\EventListener\\PeriodPositionFreeLogEventListener\:\:\$em has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -5733,12 +5727,6 @@ parameters:
 		-
 			message: '#^Method App\\EventListener\\ShiftFreeLogEventListener\:\:onShiftFreed\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/EventListener/ShiftFreeLogEventListener.php
-
-		-
-			message: '#^Property App\\EventListener\\ShiftFreeLogEventListener\:\:\$container has no type specified\.$#'
-			identifier: missingType.property
 			count: 1
 			path: src/EventListener/ShiftFreeLogEventListener.php
 
@@ -7208,12 +7196,6 @@ parameters:
 
 		-
 			message: '#^Method App\\Security\\CodeVoter\:\:canView\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Security/CodeVoter.php
-
-		-
-			message: '#^Method App\\Security\\CodeVoter\:\:isLocationOk\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/Security/CodeVoter.php
@@ -8701,18 +8683,6 @@ parameters:
 			path: src/Twig/Extension/AppExtension.php
 
 		-
-			message: '#^Property App\\Twig\\Extension\\BeneficiaryExtension\:\:\$beneficiaryService has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Twig/Extension/BeneficiaryExtension.php
-
-		-
-			message: '#^Property App\\Twig\\Extension\\BeneficiaryExtension\:\:\$container has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Twig/Extension/BeneficiaryExtension.php
-
-		-
 			message: '#^Method App\\Twig\\Extension\\EventExtension\:\:receivedProxies\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -8723,12 +8693,6 @@ parameters:
 			identifier: booleanNot.alwaysFalse
 			count: 2
 			path: src/Twig/Extension/EventExtension.php
-
-		-
-			message: '#^Property App\\Twig\\Extension\\MembershipExtension\:\:\$container has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Twig/Extension/MembershipExtension.php
 
 		-
 			message: '#^Method App\\Twig\\Extension\\ProcessUpdateExtension\:\:count_updates_list_from_date\(\) has no return type specified\.$#'
@@ -8761,12 +8725,6 @@ parameters:
 			path: src/Twig/Extension/ProcessUpdateExtension.php
 
 		-
-			message: '#^Property App\\Twig\\Extension\\ProcessUpdateExtension\:\:\$container has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Twig/Extension/ProcessUpdateExtension.php
-
-		-
 			message: '#^Property App\\Validator\\Constraints\\BeneficiaryCanHost\:\:\$message has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -8786,12 +8744,6 @@ parameters:
 
 		-
 			message: '#^Property App\\Validator\\Constraints\\BeneficiaryCanHostValidator\:\:\$maximum_nb_of_beneficiaries_in_membership has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Validator/Constraints/BeneficiaryCanHostValidator.php
-
-		-
-			message: '#^Property App\\Validator\\Constraints\\BeneficiaryCanHostValidator\:\:\$memberService has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: src/Validator/Constraints/BeneficiaryCanHostValidator.php

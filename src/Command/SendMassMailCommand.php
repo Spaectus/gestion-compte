@@ -89,8 +89,7 @@ class SendMassMailCommand extends Command
             $output->writeln('<fg=red;> file content not found ! </>');
 
             return 2;
-        }/*$template = $this->getContainer()->get('twig')->createTemplate($body);
-            $body = $template->render(array());*/
+        }
 
         $qb = $this->em->getRepository(Membership::class)->createQueryBuilder('m');
         $qb = $qb->andWhere('m.withdrawn = 0'); // do not include withdrawn
