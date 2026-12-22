@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Beneficiary;
 use App\Entity\Commission;
@@ -80,9 +82,8 @@ class CommissionController extends AbstractController
      */
     #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}/edit', name: 'commission_edit', methods: ['GET', 'POST'])]
-    public function editAction(Request $request, Commission $commission)
+    public function editAction(Request $request, Commission $commission, #[CurrentUser] User $current_app_user)
     {
-        $current_app_user = $this->getUser();
         $beneficiary = $current_app_user->getBeneficiary();
 
         // only super admin, admin, or commission owner can edit commission
@@ -127,7 +128,6 @@ class CommissionController extends AbstractController
             'remove_beneficiary_form' => $this->getRemoveBeneficiaryForm($commission)->createView(),
             'delete_form' => $this->getDeleteForm($commission)->createView(),
         ]);
-
     }
 
     private function getAddBeneficiaryForm(Commission $commission)
