@@ -173,7 +173,7 @@ class PeriodPosition
     /**
      * Get formation.
      *
-     * @return Formation
+     * @return null|Formation
      */
     public function getFormation()
     {
@@ -234,7 +234,7 @@ class PeriodPosition
     /**
      * Get shifter.
      *
-     * @return Beneficiary
+     * @return null|Beneficiary
      */
     public function getShifter()
     {
@@ -256,7 +256,7 @@ class PeriodPosition
     /**
      * Get booker.
      *
-     * @return User
+     * @return null|User
      */
     public function getBooker()
     {

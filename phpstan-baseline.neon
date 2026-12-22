@@ -715,12 +715,6 @@ parameters:
 			path: src/Controller/AdminOpeningHourKindController.php
 
 		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: src/Controller/AdminPeriodController.php
-
-		-
 			message: '#^Method App\\Controller\\AdminPeriodController\:\:__construct\(\) has parameter \$cycle_type with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -801,12 +795,6 @@ parameters:
 		-
 			message: '#^Property App\\Controller\\AdminPeriodController\:\:\$cycle_type has no type specified\.$#'
 			identifier: missingType.property
-			count: 1
-			path: src/Controller/AdminPeriodController.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: src/Controller/AdminPeriodController.php
 
@@ -3549,12 +3537,6 @@ parameters:
 		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
-			count: 2
-			path: src/Entity/Period.php
-
-		-
-			message: '#^Parameter \#1 \$p of method Doctrine\\Common\\Collections\\Collection\<\(int\|string\),mixed\>\:\:filter\(\) expects Closure\(mixed, int\|string\)\: bool, Closure\(App\\Entity\\PeriodPosition\)\: App\\Entity\\Beneficiary given\.$#'
-			identifier: argument.type
 			count: 1
 			path: src/Entity/Period.php
 
@@ -3581,12 +3563,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Entity/Period.php
-
-		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: src/Entity/PeriodPosition.php
 
 		-
 			message: '#^Method App\\Entity\\PeriodPosition\:\:getShifts\(\) return type with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'

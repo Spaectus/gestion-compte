@@ -359,11 +359,11 @@ class Period
 
         if ($booked === true) {
             $positions = $positions->filter(function (PeriodPosition $position) {
-                return $position->getShifter();
+                return null !== $position->getShifter();
             });
         } elseif ($booked === false) {
             $positions = $positions->filter(function (PeriodPosition $position) {
-                return !$position->getShifter();
+                return null === $position->getShifter();
             });
         }
 
