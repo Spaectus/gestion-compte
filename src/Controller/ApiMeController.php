@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use App\Entity\Beneficiary;
 use App\Entity\Membership;
 use App\Entity\User;
@@ -23,10 +24,9 @@ class ApiMeController extends AbstractApiController
     #[IsGranted('ROLE_USER')]
     #[IsGranted('ROLE_API_ME_READ')]
     #[Route(path: '/me', name: 'api_v1_me', methods: ['GET'])]
-    public function meAction(): JsonResponse
+    public function meAction(#[CurrentUser] User $user): JsonResponse
     {
         /** @var User $user */
-        $user = $this->getUser();
 
         /** @var null|Beneficiary $beneficiary a technical account has none */
         $beneficiary = $user->getBeneficiary();
