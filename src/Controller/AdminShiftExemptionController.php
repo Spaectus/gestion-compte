@@ -7,8 +7,8 @@ use App\Entity\ShiftExemption;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\Form\Form;
 
 /**
  * Admin Shiftexemption controller.
@@ -93,7 +93,6 @@ class AdminShiftExemptionController extends AbstractController
         return $this->render('admin/shiftexemption/edit.html.twig', [
             'shiftExemption' => $shiftExemption,
             'form' => $form->createView(),
-            'delete_form' => $this->getDeleteForm($shiftExemption)->createView(),
         ]);
     }
 
@@ -102,36 +101,16 @@ class AdminShiftExemptionController extends AbstractController
      */
     #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}', name: 'admin_shiftexemption_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, ShiftExemption $shiftExemption)
+    #[IsCsrfTokenValid('admin_shiftexemption_delete', tokenKey: '_token')]
+    public function deleteAction(ShiftExemption $shiftExemption)
     {
         $em = $this->entityManager;
 
-        $form = $this->getDeleteForm($shiftExemption);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            // TODO: error 500 if shiftExemption is used in membershipShiftExemption
-            $em->remove($shiftExemption);
-            $em->flush();
-            $this->addFlash('success', 'Le motif d\'exemption bien été supprimé !');
-        }
+        // TODO: error 500 if shiftExemption is used in membershipShiftExemption
+        $em->remove($shiftExemption);
+        $em->flush();
+        $this->addFlash('success', 'Le motif d\'exemption bien été supprimé !');
 
         return $this->redirectToRoute('admin_shiftexemption_index');
-    }
-
-    /**
-     * Creates a form to delete a shiftExemption entity.
-     *
-     * @param ShiftExemption $shiftExemption The shiftExemption entity
-     *
-     * @return Form The form
-     */
-    private function getDeleteForm(ShiftExemption $shiftExemption)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('admin_shiftexemption_delete', ['id' => $shiftExemption->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 }

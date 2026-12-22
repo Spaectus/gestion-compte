@@ -13,8 +13,8 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\Form\FormInterface;
 
 /**
  * Admin ClosingException controller ("fermetures exceptionnelles" coté admin).
@@ -47,16 +47,10 @@ class AdminClosingExceptionController extends AbstractController
         $closingExceptionsOngoing = $repository->findOngoing();
         $closingExceptionsPast = $repository->findPast(null, 10);  // only the 10 last
 
-        $delete_forms = [];
-        foreach ($closingExceptionsFuture as $closingException) {
-            $delete_forms[$closingException->getId()] = $this->getDeleteForm($closingException)->createView();
-        }
-
         return $this->render('admin/closingexception/index.html.twig', [
             'closingExceptionsFuture' => $closingExceptionsFuture,
             'closingExceptionsOngoing' => $closingExceptionsOngoing,
             'closingExceptionsPast' => $closingExceptionsPast,
-            'delete_forms' => $delete_forms,
         ]);
     }
 
@@ -71,16 +65,8 @@ class AdminClosingExceptionController extends AbstractController
 
         $closingExceptions = $em->getRepository(ClosingException::class)->findAll();
 
-        $delete_forms = [];
-        foreach ($closingExceptions as $closingException) {
-            if (!$closingException->getIsPast()) {
-                $delete_forms[$closingException->getId()] = $this->getDeleteForm($closingException)->createView();
-            }
-        }
-
         return $this->render('admin/closingexception/list.html.twig', [
             'closingExceptions' => $closingExceptions,
-            'delete_forms' => $delete_forms,
         ]);
     }
 
@@ -119,19 +105,15 @@ class AdminClosingExceptionController extends AbstractController
      */
     #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}', name: 'admin_closingexception_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, ClosingException $closingException)
+    #[IsCsrfTokenValid('admin_closingexception_delete', tokenKey: '_token')]
+    public function deleteAction(ClosingException $closingException)
     {
         $em = $this->entityManager;
 
-        $form = $this->getDeleteForm($closingException);
-        $form->handleRequest($request);
+        $em->remove($closingException);
+        $em->flush();
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->remove($closingException);
-            $em->flush();
-
-            $this->addFlash('success', 'La fermeture exceptionnelle a bien été supprimée !');
-        }
+        $this->addFlash('success', 'La fermeture exceptionnelle a bien été supprimée !');
 
         return $this->redirectToRoute('admin_closingexception_index');
     }
@@ -169,17 +151,5 @@ class AdminClosingExceptionController extends AbstractController
         return $this->render('admin/closingexception/widget_generator.html.twig', [
             'form' => $form->createView(),
         ]);
-    }
-
-    /**
-     * @return FormInterface
-     */
-    protected function getDeleteForm(ClosingException $closingException)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('admin_closingexception_delete', ['id' => $closingException->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 }

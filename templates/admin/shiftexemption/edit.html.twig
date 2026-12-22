@@ -15,10 +15,12 @@
     {% include "/admin/shiftexemption/_form.html.twig" with { form: form } %}
 
     {% if is_granted("ROLE_SUPER_ADMIN") %}
-        {{ form_start(delete_form) }}
-        <button type="submit" class="btn waves-effect waves-light red" onclick="var r = confirm('Etes-vous sûr de vouloir supprimer ce motif d\'exemption ?!'); if (r == true) {$(this).closest('form').submit();}; event.stopPropagation();">
-            <i class="material-icons left">delete</i>Supprimer
-        </button>
-        {{ form_end(delete_form) }}
+        <form method="post" action="{{ path('admin_shiftexemption_delete', {'id': shiftExemption.id}) }}">
+            <input type="hidden" name="_method" value="DELETE">
+            <input type="hidden" name="_token" value="{{ csrf_token('admin_shiftexemption_delete') }}">
+            <button type="submit" class="btn waves-effect waves-light red" onclick="var r = confirm('Etes-vous sûr de vouloir supprimer ce motif d\'exemption ?!'); if (r == true) {$(this).closest('form').submit();}; event.stopPropagation();">
+                <i class="material-icons left">delete</i>Supprimer
+            </button>
+        </form>
     {% endif %}
 {% endblock %}

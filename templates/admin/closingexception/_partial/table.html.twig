@@ -1,4 +1,5 @@
-{% set delete_forms = delete_forms ?? [] %}
+{# with_delete: offer the deletion of the closing exceptions that are not over. #}
+{% set with_delete = with_delete ?? false %}
 
 <table class="responsive-table">
     <thead>
@@ -22,12 +23,14 @@
                     {{ closingException.createdAt | date_short }}
                 </td>
                 <td>
-                    {% if delete_forms and delete_forms[closingException.id] is defined %}
-                        {{ form_start(delete_forms[closingException.id]) }}
-                        <a href="#" class="btn-floating waves-effect waves-light red" onclick="var r = confirm('Etes-vous sûr de vouloir supprimer cette fermeture exceptionnelle ?!'); if (r == true) {$(this).closest('form').submit();}; event.stopPropagation();" title="⚠️ Supprimer la fermeture exceptionnelle ⚠️">
-                            <i class="material-icons left">delete</i>
-                        </a>
-                        {{ form_end(delete_forms[closingException.id]) }}
+                    {% if with_delete and not closingException.isPast %}
+                        <form method="post" action="{{ path('admin_closingexception_delete', {'id': closingException.id}) }}">
+                            <input type="hidden" name="_method" value="DELETE">
+                            <input type="hidden" name="_token" value="{{ csrf_token('admin_closingexception_delete') }}">
+                            <button type="submit" class="btn-floating waves-effect waves-light red" onclick="return confirm('Etes-vous sûr de vouloir supprimer cette fermeture exceptionnelle ?!');" title="⚠️ Supprimer la fermeture exceptionnelle ⚠️">
+                                <i class="material-icons left">delete</i>
+                            </button>
+                        </form>
                     {% endif %}
                 </td>
             </tr>

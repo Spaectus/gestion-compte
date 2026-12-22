@@ -8,8 +8,8 @@ use App\Form\EventKindType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\Form\FormInterface;
 
 /**
  * AdminEventKind controller.
@@ -94,7 +94,6 @@ class AdminEventKindController extends AbstractController
         return $this->render('admin/event/kind/edit.html.twig', [
             'form' => $form->createView(),
             'eventKind' => $eventKind,
-            'delete_form' => $this->getDeleteForm($eventKind)->createView(),
         ]);
     }
 
@@ -103,32 +102,16 @@ class AdminEventKindController extends AbstractController
      */
     #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}', name: 'admin_event_kind_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, EventKind $eventKind)
+    #[IsCsrfTokenValid('admin_event_kind_delete', tokenKey: '_token')]
+    public function deleteAction(EventKind $eventKind)
     {
         $em = $this->entityManager;
 
-        $form = $this->getDeleteForm($eventKind);
-        $form->handleRequest($request);
+        $em->remove($eventKind);
+        $em->flush();
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->remove($eventKind);
-            $em->flush();
-
-            $this->addFlash('success', 'Le type d\'événement a bien été supprimé !');
-        }
+        $this->addFlash('success', 'Le type d\'événement a bien été supprimé !');
 
         return $this->redirectToRoute('admin_event_kind_list');
-    }
-
-    /**
-     * @return FormInterface
-     */
-    protected function getDeleteForm(EventKind $eventKind)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('admin_event_kind_delete', ['id' => $eventKind->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 }

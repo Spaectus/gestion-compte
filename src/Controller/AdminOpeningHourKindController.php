@@ -10,8 +10,8 @@ use App\Form\OpeningHourKindType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\Form\FormInterface;
 
 /**
  * AdminOpeningHourKind controller.
@@ -98,7 +98,6 @@ class AdminOpeningHourKindController extends AbstractController
         return $this->render('admin/openinghour/kind/edit.html.twig', [
             'form' => $form->createView(),
             'openingHourKind' => $openingHourKind,
-            'delete_form' => $this->getDeleteForm($openingHourKind)->createView(),
         ]);
     }
 
@@ -107,32 +106,16 @@ class AdminOpeningHourKindController extends AbstractController
      */
     #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}', name: 'admin_openinghour_kind_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, OpeningHourKind $openingHourKind)
+    #[IsCsrfTokenValid('admin_openinghour_kind_delete', tokenKey: '_token')]
+    public function deleteAction(OpeningHourKind $openingHourKind)
     {
         $em = $this->entityManager;
 
-        $form = $this->getDeleteForm($openingHourKind);
-        $form->handleRequest($request);
+        $em->remove($openingHourKind);
+        $em->flush();
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->remove($openingHourKind);
-            $em->flush();
-
-            $this->addFlash('success', 'Le type d\'horaire d\'ouverture a bien été supprimé !');
-        }
+        $this->addFlash('success', 'Le type d\'horaire d\'ouverture a bien été supprimé !');
 
         return $this->redirectToRoute('admin_openinghour_kind_list');
-    }
-
-    /**
-     * @return FormInterface
-     */
-    protected function getDeleteForm(OpeningHourKind $openingHourKind)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('admin_openinghour_kind_delete', ['id' => $openingHourKind->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 }
