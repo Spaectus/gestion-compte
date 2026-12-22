@@ -90,6 +90,14 @@ class PreUserActionsTest extends FunctionalTestCase
         $this->assertNotNull(static::entityManager()->getRepository(AnonymousBeneficiary::class)->find($preUser->getId()));
     }
 
+    /**
+     * @return array<string, array{null|string}>
+     */
+    public static function missingOrForgedTokens(): array
+    {
+        return ['no token' => [null], 'forged token' => ['not-a-valid-token']];
+    }
+
     public function testDeleteByGetIsNotAllowed(): void
     {
         $client = static::createClient();
@@ -100,14 +108,6 @@ class PreUserActionsTest extends FunctionalTestCase
 
         $this->assertSame(405, $client->getResponse()->getStatusCode());
         $this->assertNotNull(static::entityManager()->getRepository(AnonymousBeneficiary::class)->find($preUser->getId()));
-    }
-
-    /**
-     * @return array<string, array{null|string}>
-     */
-    public static function missingOrForgedTokens(): array
-    {
-        return ['no token' => [null], 'forged token' => ['not-a-valid-token']];
     }
 
     /**
@@ -130,7 +130,7 @@ class PreUserActionsTest extends FunctionalTestCase
         return static::persist($preUser);
     }
 
-    private function aUserWithRole(string $role): \App\Entity\User
+    private function aUserWithRole(string $role): User
     {
         return static::persist(UserBuilder::aUser()->withRoles($role)->build());
     }

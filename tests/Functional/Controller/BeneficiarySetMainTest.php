@@ -52,6 +52,14 @@ class BeneficiarySetMainTest extends FunctionalTestCase
         $this->assertSame($mainId, static::reloaded($membership)->getMainBeneficiary()->getId());
     }
 
+    /**
+     * @return array<string, array{null|string}>
+     */
+    public static function missingOrForgedTokens(): array
+    {
+        return ['no token' => [null], 'forged token' => ['not-a-valid-token']];
+    }
+
     public function testAGetRequestIsNotAllowed(): void
     {
         $client = static::createClient();
@@ -80,14 +88,6 @@ class BeneficiarySetMainTest extends FunctionalTestCase
         $this->assertCount(1, $form);
         $this->assertNotEmpty($form->filterXPath('.//input[@name="_token"]')->attr('value'));
         $this->assertCount(1, $form->filterXPath('.//button[@type="submit"]'));
-    }
-
-    /**
-     * @return array<string, array{null|string}>
-     */
-    public static function missingOrForgedTokens(): array
-    {
-        return ['no token' => [null], 'forged token' => ['not-a-valid-token']];
     }
 
     private function aMembershipOfTwo(): Membership

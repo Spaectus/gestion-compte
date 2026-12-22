@@ -182,6 +182,14 @@ class AdminDeleteButtonsTest extends FunctionalTestCase
         $this->assertNotNull(static::entityManager()->getRepository(SocialNetwork::class)->find($id));
     }
 
+    /**
+     * @return array<string, array{null|string}>
+     */
+    public static function missingOrForgedTokens(): array
+    {
+        return ['no token' => [null], 'forged token' => ['not-a-valid-token']];
+    }
+
     public function testTheASocialNetworkEditPageOffersTheDeletionAsAFormWithItsToken(): void
     {
         $client = static::createClient();
@@ -193,14 +201,6 @@ class AdminDeleteButtonsTest extends FunctionalTestCase
         $crawler = $client->request('GET', '/admin/socialnetworks/edit/' . $id);
 
         $this->assertDeleteForm($crawler, '/admin/socialnetworks/' . $id);
-    }
-
-    /**
-     * @return array<string, array{null|string}>
-     */
-    public static function missingOrForgedTokens(): array
-    {
-        return ['no token' => [null], 'forged token' => ['not-a-valid-token']];
     }
 
     private function assertDeleteForm(Crawler $crawler, string $action): void

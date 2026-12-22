@@ -23,9 +23,9 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 trait ChecksRoleAccess
 {
     /**
-     * @param int|string                $expected   RoleMatrix::DENIED, RoleMatrix::GRANTED, or an exact status code
+     * @param int|string                $expected    RoleMatrix::DENIED, RoleMatrix::GRANTED, or an exact status code
      * @param array<string, int|string> $parameters  route parameters, placeholders otherwise
-     * @param null|string                $csrfTokenId id of the CSRF token the route expects in "_token" (a valid one is sent), when it has one
+     * @param null|string               $csrfTokenId id of the CSRF token the route expects in "_token" (a valid one is sent), when it has one
      */
     protected function assertRouteAccessForRole(string $route, string $role, $expected, array $parameters = [], ?string $csrfTokenId = null): KernelBrowser
     {

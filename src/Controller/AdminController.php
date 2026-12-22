@@ -199,6 +199,7 @@ class AdminController extends AbstractController
         $em = $this->entityManager;
 
         $admins = $em->getRepository(User::class)->findByRole('ROLE_ADMIN');
+
         return $this->render('admin/user/admin_list.html.twig', [
             'admins' => $admins,
         ]);

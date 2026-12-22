@@ -116,6 +116,14 @@ class HelloassoOrphanTest extends FunctionalTestCase
         $this->assertSame(200, $client->getResponse()->getStatusCode(), 'The visitor is still logged in.');
     }
 
+    /**
+     * @return array<string, array{null|string}>
+     */
+    public static function missingOrForgedTokens(): array
+    {
+        return ['no token' => [null], 'forged token' => ['not-a-valid-token']];
+    }
+
     public function testDenyingByGetIsNotAllowed(): void
     {
         $client = static::createClient();
@@ -144,14 +152,6 @@ class HelloassoOrphanTest extends FunctionalTestCase
             $this->assertNotEmpty($form->filterXPath('.//input[@name="_token"]')->attr('value'));
             $this->assertCount(1, $form->filterXPath('.//button[@type="submit"]'));
         }
-    }
-
-    /**
-     * @return array<string, array{null|string}>
-     */
-    public static function missingOrForgedTokens(): array
-    {
-        return ['no token' => [null], 'forged token' => ['not-a-valid-token']];
     }
 
     private function code(string $email): string

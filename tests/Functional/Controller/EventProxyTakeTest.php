@@ -96,6 +96,14 @@ class EventProxyTakeTest extends FunctionalTestCase
         $this->assertSame(1, static::entityManager()->getRepository(Proxy::class)->count(['event' => $event]));
     }
 
+    /**
+     * @return array<string, array{null|string}>
+     */
+    public static function missingOrForgedTokens(): array
+    {
+        return ['no token' => [null], 'forged token' => ['not-a-valid-token']];
+    }
+
     public function testRemovingAProxyByGetIsNotAllowed(): void
     {
         static::createClient();
@@ -130,14 +138,6 @@ class EventProxyTakeTest extends FunctionalTestCase
         $this->assertCount(1, $form);
         $this->assertNotEmpty($form->filterXPath('.//input[@name="_token"]')->attr('value'));
         $this->assertCount(1, $form->filterXPath('.//button[@type="submit"]'));
-    }
-
-    /**
-     * @return array<string, array{null|string}>
-     */
-    public static function missingOrForgedTokens(): array
-    {
-        return ['no token' => [null], 'forged token' => ['not-a-valid-token']];
     }
 
     private function anEvent(): Event

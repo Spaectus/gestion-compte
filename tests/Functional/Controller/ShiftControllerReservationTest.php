@@ -128,6 +128,14 @@ class ShiftControllerReservationTest extends FunctionalTestCase
     }
 
     /**
+     * @return array<string, array{string}>
+     */
+    public static function decisions(): array
+    {
+        return ['accept' => ['accept'], 'reject' => ['reject']];
+    }
+
+    /**
      * @dataProvider decisionsWithoutAValidToken
      */
     public function testADecisionWithoutAValidTokenIsForbiddenAndChangesNothing(string $decision, ?string $token): void
@@ -142,14 +150,6 @@ class ShiftControllerReservationTest extends FunctionalTestCase
         $shift = static::reloaded($shift);
         $this->assertNull($shift->getShifter());
         $this->assertSame($previous->getId(), $shift->getLastShifter()->getId());
-    }
-
-    /**
-     * @return array<string, array{string}>
-     */
-    public static function decisions(): array
-    {
-        return ['accept' => ['accept'], 'reject' => ['reject']];
     }
 
     /**
