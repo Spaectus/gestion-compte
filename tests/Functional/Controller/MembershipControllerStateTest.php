@@ -25,6 +25,15 @@ class MembershipControllerStateTest extends FunctionalTestCase
     use KnownOpenVulnerability;
     use ShiftScenarios;
 
+    /**
+     * The routes of the buttons that send a CSRF token of their own, by the end of their URL.
+     */
+    private const BUTTON_ROUTES = [
+        '/freeze' => 'member_freeze',
+        '/unfreeze' => 'member_unfreeze',
+        '/freeze_change' => 'member_freeze_change',
+    ];
+
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -45,7 +54,7 @@ class MembershipControllerStateTest extends FunctionalTestCase
             ? ['member_number' => $target->getMemberNumber()]
             : ['id' => $target->getId()];
 
-        $this->assertRouteAccessForRole($route, $role, $expected, $parameters);
+        $this->assertRouteAccessForRole($route, $role, $expected, $parameters, in_array($route, self::BUTTON_ROUTES, true) ? $route : null);
     }
 
     /**
@@ -99,7 +108,7 @@ class MembershipControllerStateTest extends FunctionalTestCase
         $member = static::aMembership();
         static::logIn($client, $this->aUserWithRoles('ROLE_USER_MANAGER'));
 
-        $client->request('POST', sprintf('/member/%d/freeze', $member->getId()), ['form' => ['_token' => 'forged']]);
+        $client->request('POST', sprintf('/member/%d/freeze', $member->getId()), ['_token' => 'forged']);
 
         $this->assertFalse(static::reloaded($member)->getFrozen());
         $this->assertArrayNotHasKey('success', static::flashes($client));
@@ -367,8 +376,26 @@ class MembershipControllerStateTest extends FunctionalTestCase
      * @param array<string, int|string> $fields
      * @param mixed                     $client
      */
+    /**
+     * Sends what the buttons of the membership page send: a small form with a
+     * CSRF token whose id is the name of the route (and a _method field for DELETE).
+     *
+     * @param array<string, mixed> $fields
+     */
     private function postForm($client, string $url, array $fields = [], string $method = 'POST'): void
     {
+        foreach (self::BUTTON_ROUTES as $suffix => $tokenId) {
+            if (1 === preg_match('#^/member/\d+' . $suffix . '$#', $url)) {
+                $parameters = $fields + ['_token' => static::csrfToken($client, $tokenId)];
+                if ('POST' !== $method) {
+                    $parameters['_method'] = $method;
+                }
+                $client->request('POST', $url, $parameters);
+
+                return;
+            }
+        }
+
         $client->request($method, $url, ['form' => $fields + ['_token' => static::csrfToken($client, 'form')]]);
     }
 

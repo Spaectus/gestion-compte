@@ -24,9 +24,10 @@ trait ChecksRoleAccess
 {
     /**
      * @param int|string                $expected   RoleMatrix::DENIED, RoleMatrix::GRANTED, or an exact status code
-     * @param array<string, int|string> $parameters route parameters, placeholders otherwise
+     * @param array<string, int|string> $parameters  route parameters, placeholders otherwise
+     * @param null|string                $csrfTokenId id of the CSRF token the route expects in "_token" (a valid one is sent), when it has one
      */
-    protected function assertRouteAccessForRole(string $route, string $role, $expected, array $parameters = []): KernelBrowser
+    protected function assertRouteAccessForRole(string $route, string $role, $expected, array $parameters = [], ?string $csrfTokenId = null): KernelBrowser
     {
         static::createClient();
         $user = static::aMemberWithRole($role);
@@ -39,7 +40,7 @@ trait ChecksRoleAccess
         }
 
         $path = RouteRequests::path($router, $route, $parameters);
-        $client->request(RouteRequests::method($routeObject), $path);
+        $client->request(RouteRequests::method($routeObject), $path, null === $csrfTokenId ? [] : ['_token' => static::issueCsrfToken($client, $csrfTokenId)]);
 
         $response = $client->getResponse();
         $status = $response->getStatusCode();

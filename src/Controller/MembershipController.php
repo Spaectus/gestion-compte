@@ -41,6 +41,7 @@ use Symfony\Component\Form\Form;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\HttpFoundation\Response;
@@ -104,9 +105,6 @@ class MembershipController extends AbstractController
         $em = $this->entityManager;
 
         $flyingForm = $this->createFlyingForm($member);
-        $freezeForm = $this->createFreezeForm($member);
-        $unfreezeForm = $this->createUnfreezeForm($member);
-        $freezeChangeForm = $this->createFreezeChangeForm($member);
         $withdrawnForm = $this->createWithdrawnForm($member);
         $deleteForm = $this->createDeleteForm($member);
 
@@ -215,9 +213,6 @@ class MembershipController extends AbstractController
             'detach_beneficiary_forms' => $detachBeneficiaryForms,
             'delete_beneficiary_forms' => $deleteBeneficiaryForms,
             'flying_form' => $flyingForm->createView(),
-            'freeze_form' => $freezeForm->createView(),
-            'unfreeze_form' => $unfreezeForm->createView(),
-            'freeze_change_form' => $freezeChangeForm->createView(),
             'withdrawn_form' => $withdrawnForm->createView(),
             'delete_form' => $deleteForm->createView(),
             'time_log_new_form' => $timeLogNewForm->createView(),
@@ -557,23 +552,19 @@ class MembershipController extends AbstractController
      * @return RedirectResponse
      */
     #[Route(path: '/{id}/freeze', name: 'member_freeze', methods: ['POST'])]
-    public function freezeAction(Request $request, Membership $member)
+    #[IsCsrfTokenValid('member_freeze', tokenKey: '_token')]
+    public function freezeAction(Membership $member)
     {
         $this->denyAccessUnlessGranted('freeze', $member);
 
-        $form = $this->createFreezeForm($member);
-        $form->handleRequest($request);
+        $em = $this->entityManager;
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->entityManager;
+        $member->setFrozen(true);
+        $member->setFrozenChange(false);
+        $em->persist($member);
+        $em->flush();
 
-            $member->setFrozen(true);
-            $member->setFrozenChange(false);
-            $em->persist($member);
-            $em->flush();
-
-            $this->addFlash('success', 'Compte gelé !');
-        }
+        $this->addFlash('success', 'Compte gelé !');
 
         return $this->redirectToShow($member);
     }
@@ -584,23 +575,19 @@ class MembershipController extends AbstractController
      * @return RedirectResponse
      */
     #[Route(path: '/{id}/unfreeze', name: 'member_unfreeze', methods: ['POST'])]
-    public function unfreezeAction(Request $request, Membership $member)
+    #[IsCsrfTokenValid('member_unfreeze', tokenKey: '_token')]
+    public function unfreezeAction(Membership $member)
     {
         $this->denyAccessUnlessGranted('freeze', $member);
 
-        $form = $this->createUnfreezeForm($member);
-        $form->handleRequest($request);
+        $em = $this->entityManager;
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->entityManager;
+        $member->setFrozen(false);
+        $member->setFrozenChange(false);
+        $em->persist($member);
+        $em->flush();
 
-            $member->setFrozen(false);
-            $member->setFrozenChange(false);
-            $em->persist($member);
-            $em->flush();
-
-            $this->addFlash('success', 'Compte dégelé !');
-        }
+        $this->addFlash('success', 'Compte dégelé !');
 
         return $this->redirectToShow($member);
     }
@@ -611,32 +598,28 @@ class MembershipController extends AbstractController
      * @return RedirectResponse
      */
     #[Route(path: '/{id}/freeze_change', name: 'member_freeze_change', methods: ['POST'])]
-    public function freezeChangeAction(Request $request, Membership $member, #[CurrentUser] User $current_user)
+    #[IsCsrfTokenValid('member_freeze_change', tokenKey: '_token')]
+    public function freezeChangeAction(Membership $member, #[CurrentUser] User $current_user)
     {
         $this->denyAccessUnlessGranted('freeze_change', $member);
 
-        $form = $this->createFreezeChangeForm($member);
-        $form->handleRequest($request);
+        $em = $this->entityManager;
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->entityManager;
+        $member->setFrozenChange(!$member->getFrozenChange());
+        $em->persist($member);
+        $em->flush();
 
-            $member->setFrozenChange(!$member->getFrozenChange());
-            $em->persist($member);
-            $em->flush();
-
-            if ($member->isFrozen()) {
-                if ($member->getFrozenChange()) {
-                    $this->addFlash('success', 'Le compte sera dégelé à la fin du cycle !');
-                } else {
-                    $this->addFlash('success', 'La demande de dégel a été annulée !');
-                }
+        if ($member->isFrozen()) {
+            if ($member->getFrozenChange()) {
+                $this->addFlash('success', 'Le compte sera dégelé à la fin du cycle !');
             } else {
-                if ($member->getFrozenChange()) {
-                    $this->addFlash('success', 'Le compte sera gelé à la fin du cycle !');
-                } else {
-                    $this->addFlash('success', 'La demande de gel a été annulée !');
-                }
+                $this->addFlash('success', 'La demande de dégel a été annulée !');
+            }
+        } else {
+            if ($member->getFrozenChange()) {
+                $this->addFlash('success', 'Le compte sera gelé à la fin du cycle !');
+            } else {
+                $this->addFlash('success', 'La demande de gel a été annulée !');
             }
         }
 
@@ -1093,11 +1076,8 @@ class MembershipController extends AbstractController
     {
         $member = $this->getUser()->getBeneficiary()->getMembership();
 
-        $freezeChangeForm = $this->createFreezeChangeForm($member);
-
         return $this->render('member/_partial/frozen.html.twig', [
             'member' => $member,
-            'freeze_change_form' => $freezeChangeForm->createView(),
         ]);
     }
 
@@ -1118,48 +1098,6 @@ class MembershipController extends AbstractController
         return $this->createFormBuilder()
             ->setAction($this->generateUrl('member_flying', ['id' => $member->getId()]))
             ->add('flying', HiddenType::class, ['data' => $member->isFlying() ? 0 : 1])
-            ->setMethod('POST')
-            ->getForm()
-        ;
-    }
-
-    /**
-     * Creates a form to freeze a member entity.
-     *
-     * @return FormInterface
-     */
-    private function createFreezeForm(Membership $member)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('member_freeze', ['id' => $member->getId()]))
-            ->setMethod('POST')
-            ->getForm()
-        ;
-    }
-
-    /**
-     * Creates a form to unfreeze a member entity.
-     *
-     * @return FormInterface
-     */
-    private function createUnfreezeForm(Membership $member)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('member_unfreeze', ['id' => $member->getId()]))
-            ->setMethod('POST')
-            ->getForm()
-        ;
-    }
-
-    /**
-     * Creates a form to edit member frozen_change.
-     *
-     * @return FormInterface
-     */
-    private function createFreezeChangeForm(Membership $member)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('member_freeze_change', ['id' => $member->getId()]))
             ->setMethod('POST')
             ->getForm()
         ;

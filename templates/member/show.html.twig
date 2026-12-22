@@ -185,7 +185,8 @@
                 </div>
                 <div class="collapsible-body white">
                     {% if is_granted("freeze_change", member) %}
-                        {{ form_start(freeze_change_form) }}
+                        <form method="post" action="{{ path('member_freeze_change', {'id': member.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('member_freeze_change') }}">
                         {% if not member.frozen %}
                             {% if member.frozenChange %}
                                 <button type="submit" class="btn waves-effect waves-light orange">
@@ -207,14 +208,15 @@
                                 </button>
                             {% endif %}
                         {% endif %}
-                        {{ form_end(freeze_change_form) }}
+                        </form>
                     {% endif %}
                     {% if is_granted("freeze", member) %}
                         {% if not member.frozen %}
                             <a href="#freeze-member-confirmation-modal" class="waves-effect waves-light btn modal-trigger deep-purple lighten-2" data-cy="open_freeze_member_confirmation_modal">
                                 <i class="material-icons left">paused</i><i class="material-icons left">timer_off</i>Geler le compte immédiatement
                             </a>
-                            {{ form_start(freeze_form) }}
+                            <form method="post" action="{{ path('member_freeze', {'id': member.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('member_freeze') }}">
                             <div id="freeze-member-confirmation-modal" class="modal">
                                 <div class="modal-content">
                                     <h5>
@@ -236,12 +238,13 @@
                                     </button>
                                 </div>
                             </div>
-                            {{ form_end(freeze_form) }}
+                            </form>
                         {% else %}
                             <a href="#unfreeze-member-confirmation-modal" class="waves-effect waves-light btn modal-trigger purple lighten-3" data-cy="open_unfreeze_member_confirmation_modal">
                                 <i class="material-icons left">play_arrow</i><i class="material-icons left">timer_off</i> Dégeler le compte immédiatement
                             </a>
-                            {{ form_start(unfreeze_form) }}
+                            <form method="post" action="{{ path('member_unfreeze', {'id': member.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('member_unfreeze') }}">
                             <div id="unfreeze-member-confirmation-modal" class="modal">
                                 <div class="modal-content">
                                     <h5>
@@ -257,7 +260,7 @@
                                     </button>
                                 </div>
                             </div>
-                            {{ form_end(unfreeze_form) }}
+                            </form>
                         {% endif %}
                     {% endif %}
                 </div>
