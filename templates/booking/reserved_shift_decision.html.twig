@@ -1,0 +1,37 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Créneau réservé - {{ site_name }}{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{{ path('homepage') }}"><i class="material-icons">home</i></a><i class="material-icons">chevron_right</i>
+<i class="material-icons">event</i>&nbsp;Créneau réservé
+{% endblock %}
+
+{% block content %}
+    <h4>Confirmation</h4>
+
+    <div class="row">
+        <div class="col s12 m6">
+            <div class="card center cyan lighten-5">
+                <div class="card-content">
+                    <span class="card-title">{{ shift.start | date_fr_full_with_time }}</span>
+                    <p><b class="{{ shift.job.color }}-text">{{ shift.job.name }}</b></p>
+                </div>
+                <div class="card-action">
+                    <a href="{{ path('homepage') }}" class="waves-effect waves-green btn-flat red-text">Retour</a>
+                    {% if decision == 'accept' %}
+                        <form method="post" action="{{ path('shift_accept_reserved', { 'id': shift.id }) }}" style="display: inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('shift_accept_reserved') }}">
+                            <button type="submit" class="waves-effect waves-green btn teal">Oui, je reprends mon créneau</button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="{{ path('shift_reject_reserved', { 'id': shift.id }) }}" style="display: inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('shift_reject_reserved') }}">
+                            <button type="submit" class="waves-effect waves-green btn teal">Oui, je ne reprends pas ce créneau</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

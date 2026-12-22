@@ -93,8 +93,8 @@ class AdminPagesSmokeTest extends FunctionalTestCase
         // only show a page that asks for a confirmation, but need data the test does not build.
         'helloasso_resolve_orphan' => 'needs an orphan payment and the encoded email of its payer',
         'code_change_done' => 'GET that closes every code',
-        'shift_accept_reserved' => 'GET that books a reserved shift',
-        'shift_reject_reserved' => 'GET that rejects a reserved shift',
+        'shift_accept_reserved' => 'needs a shift reserved for the logged-in member',
+        'shift_reject_reserved' => 'needs a shift reserved for the logged-in member',
     ];
 
     /**

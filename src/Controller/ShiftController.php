@@ -35,6 +35,7 @@ use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\Beneficiary;
 use Symfony\Component\Form\Form;
@@ -467,26 +468,20 @@ class ShiftController extends AbstractController
 
     /**
      * Accept a reserved shift.
+     *
+     * The link of the mail opens a page that asks for a confirmation (GET, no
+     * effect): the answer is a POST request with a CSRF token.
      */
-    #[Route(path: '/{id}/accept', name: 'shift_accept_reserved', methods: ['GET'])]
+    #[Route(path: '/{id}/accept', name: 'shift_accept_reserved', methods: ['GET', 'POST'])]
+    #[IsCsrfTokenValid('shift_accept_reserved', tokenKey: '_token', methods: ['POST'])]
     public function acceptReservedShiftAction(Request $request, Shift $shift, EventDispatcherInterface $event_dispatcher, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-
-        if (!$shift->getId()) {
-            $this->addFlash('error', 'Créneau pas trouvé');
-
-            return $this->redirectToRoute('homepage');
+        if ($response = $this->refuseReservedShiftDecision($shift, 'accept', "Impossible d'accepter la réservation")) {
+            return $response;
         }
-        if (!$shift->getLastShifter()) {
-            $this->addFlash('error', 'Oups, ce créneau a déjà été confirmé / refusé, ou le délai de reservation est écoulé.');
-
-            return $this->redirectToRoute('homepage');
-        }
-        if (!$this->isGranted('accept', $shift)) {
-            $this->addFlash('error', "Impossible d'accepter la réservation");
-
-            return $this->redirectToRoute('homepage');
+        if ($request->isMethod('GET')) {
+            return $this->render('booking/reserved_shift_decision.html.twig', ['shift' => $shift, 'decision' => 'accept']);
         }
 
         $beneficiary = $shift->getLastShifter();
@@ -507,27 +502,18 @@ class ShiftController extends AbstractController
     }
 
     /**
-     * Reject a reserved shift.
+     * Reject a reserved shift (same confirmation page as accept_reserved).
      */
-    #[Route(path: '/{id}/reject', name: 'shift_reject_reserved', methods: ['GET'])]
+    #[Route(path: '/{id}/reject', name: 'shift_reject_reserved', methods: ['GET', 'POST'])]
+    #[IsCsrfTokenValid('shift_reject_reserved', tokenKey: '_token', methods: ['POST'])]
     public function rejectReservedShiftAction(Request $request, Shift $shift, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-
-        if (!$shift->getId()) {
-            $this->addFlash('error', 'Créneau pas trouvé');
-
-            return $this->redirectToRoute('homepage');
+        if ($response = $this->refuseReservedShiftDecision($shift, 'reject', 'Impossible de rejeter la réservation')) {
+            return $response;
         }
-        if (!$shift->getLastShifter()) {
-            $this->addFlash('error', 'Oups, ce créneau a déjà été confirmé / refusé, ou le délai de reservation est écoulé.');
-
-            return $this->redirectToRoute('homepage');
-        }
-        if (!$this->isGranted('reject', $shift)) {
-            $this->addFlash('error', 'Impossible de rejeter la réservation');
-
-            return $this->redirectToRoute('homepage');
+        if ($request->isMethod('GET')) {
+            return $this->render('booking/reserved_shift_decision.html.twig', ['shift' => $shift, 'decision' => 'reject']);
         }
 
         $shift->setLastShifter(null);
@@ -540,6 +526,31 @@ class ShiftController extends AbstractController
         $this->addFlash('warning', 'Pense à revenir dans quelques jours choisir un autre créneau pour ton bénévolat :)');
 
         return $this->redirectToRoute('homepage');
+    }
+
+    /**
+     * The redirection (with its message) when the decision on a reserved shift
+     * cannot be taken, null when it can.
+     */
+    private function refuseReservedShiftDecision(Shift $shift, string $decision, string $notAllowedMessage): ?RedirectResponse
+    {
+        if (!$shift->getId()) {
+            $this->addFlash('error', 'Créneau pas trouvé');
+
+            return $this->redirectToRoute('homepage');
+        }
+        if (!$shift->getLastShifter()) {
+            $this->addFlash('error', 'Oups, ce créneau a déjà été confirmé / refusé, ou le délai de reservation est écoulé.');
+
+            return $this->redirectToRoute('homepage');
+        }
+        if (!$this->isGranted($decision, $shift)) {
+            $this->addFlash('error', $notAllowedMessage);
+
+            return $this->redirectToRoute('homepage');
+        }
+
+        return null;
     }
 
     /**

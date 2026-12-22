@@ -7,7 +7,7 @@ use App\Entity\Shift;
 use App\Tests\Functional\FunctionalTestCase;
 use App\Tests\Support\Builder\MembershipBuilder;
 use App\Tests\Support\Builder\ShiftBuilder;
-use App\Tests\Support\Security\KnownOpenVulnerability;
+use App\Tests\Support\ShiftScenarios;
 
 /**
  * ShiftController routes without a @Security annotation: the co-shifters
@@ -18,7 +18,7 @@ use App\Tests\Support\Security\KnownOpenVulnerability;
  */
 class ShiftSecurityTest extends FunctionalTestCase
 {
-    use KnownOpenVulnerability;
+    use ShiftScenarios;
 
     /**
      * I-SEC-2 (SEC.1-3): the form mailed the co-shifters on behalf of anyone.
@@ -72,8 +72,9 @@ class ShiftSecurityTest extends FunctionalTestCase
     }
 
     /**
-     * I-SEC-3, second half: accepting is a GET without a CSRF token, so any
-     * page the shifter opens can book the shift in their name.
+     * Accepting needs a POST request with a CSRF token: the GET link only
+     * shows a confirmation page, so a page the shifter opens cannot book the
+     * shift in their name.
      */
     public function testAGetLinkCannotAcceptAReservedShift(): void
     {
@@ -83,13 +84,11 @@ class ShiftSecurityTest extends FunctionalTestCase
         $client = static::createAuthenticatedClient($shifter->getUser());
         $client->request('GET', sprintf('/shift/%d/accept', $shift->getId()));
 
-        $this->assertSecureOrKnownOpen('I-SEC-3', 'a GET link (no CSRF token) books a reserved shift for the logged-in shifter', function () use ($shift) {
-            $this->assertFalse(null !== $this->reloaded($shift)->getShifter(), 'The shift was booked by a GET request.');
-        });
+        $this->assertNull($this->reloaded($shift)->getShifter(), 'The shift was booked by a GET request.');
     }
 
     /**
-     * I-SEC-3, same for the refusal, which frees the reservation.
+     * Same for the refusal, which frees the reservation.
      */
     public function testAGetLinkCannotRejectAReservedShift(): void
     {
@@ -99,9 +98,7 @@ class ShiftSecurityTest extends FunctionalTestCase
         $client = static::createAuthenticatedClient($shifter->getUser());
         $client->request('GET', sprintf('/shift/%d/reject', $shift->getId()));
 
-        $this->assertSecureOrKnownOpen('I-SEC-3', 'a GET link (no CSRF token) gives up a reserved shift for the logged-in shifter', function () use ($shift) {
-            $this->assertNotNull($this->reloaded($shift)->getLastShifter(), 'The reservation was given up by a GET request.');
-        });
+        $this->assertNotNull($this->reloaded($shift)->getLastShifter(), 'The reservation was given up by a GET request.');
     }
 
     /**
@@ -114,7 +111,7 @@ class ShiftSecurityTest extends FunctionalTestCase
         $other = static::persist(MembershipBuilder::aMembership()->build())->getMainBeneficiary()->getUser();
 
         $client = static::createAuthenticatedClient($other);
-        $client->request('GET', sprintf('/shift/%d/accept', $shift->getId()));
+        $client->request('POST', sprintf('/shift/%d/accept', $shift->getId()), ['_token' => static::csrfToken($client, 'shift_accept_reserved')]);
 
         $this->assertFalse(null !== $this->reloaded($shift)->getShifter());
     }
@@ -140,13 +137,5 @@ class ShiftSecurityTest extends FunctionalTestCase
         static::persist($shift->getJob(), $shift);
 
         return [$shift, $shifter];
-    }
-
-    private function reloaded(Shift $shift): Shift
-    {
-        $em = static::entityManager();
-        $em->clear();
-
-        return $em->find(Shift::class, $shift->getId());
     }
 }

@@ -12,8 +12,10 @@
         </div>
         <div class="modal-footer">
             <a href="#!" class="modal-action modal-close waves-effect waves-green btn-flat red-text">Retour</a>
-            <a href="{{ path("shift_accept_reserved", { 'id': shift.id }) }}"
-               class="modal-action modal-close waves-effect waves-green btn teal">Oui, je reprends mon créneau</a>
+            <form method="post" action="{{ path("shift_accept_reserved", { 'id': shift.id }) }}" style="display: inline">
+                <input type="hidden" name="_token" value="{{ csrf_token('shift_accept_reserved') }}">
+                <button type="submit" class="modal-action waves-effect waves-green btn teal">Oui, je reprends mon créneau</button>
+            </form>
         </div>
     </div>
     <div id="reject{{ shift.id }}" class="modal">
@@ -22,8 +24,10 @@
         </div>
         <div class="modal-footer">
             <a href="#!" class="modal-action modal-close waves-effect waves-green btn-flat red-text">Retour</a>
-            <a href="{{ path("shift_reject_reserved", { 'id': shift.id }) }}"
-               class="modal-action modal-close waves-effect waves-green btn teal">Oui, Je ne reprends pas ce créneau</a>
+            <form method="post" action="{{ path("shift_reject_reserved", { 'id': shift.id }) }}" style="display: inline">
+                <input type="hidden" name="_token" value="{{ csrf_token('shift_reject_reserved') }}">
+                <button type="submit" class="modal-action waves-effect waves-green btn teal">Oui, Je ne reprends pas ce créneau</button>
+            </form>
         </div>
     </div>
 </div>
