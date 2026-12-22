@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\AnonymousBeneficiary;
 use App\Entity\Client;
@@ -106,7 +107,7 @@ class UserController extends AbstractController
      * @return Response
      */
     #[Route(path: '/change_password', name: 'user_change_password', methods: ['GET', 'POST'])]
-    public function changePasswordAction(Request $request, EventDispatcherInterface $event_dispatcher)
+    public function changePasswordAction(Request $request, EventDispatcherInterface $event_dispatcher, #[CurrentUser] User $current_user)
     {
         if (!$this->isGranted('IS_AUTHENTICATED_FULLY')) {
             throw $this->createAccessDeniedException();
@@ -120,13 +121,13 @@ class UserController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
 
             if ($form->getData()['password'] === $form->getData()['password_repeat']) {
-                $this->getUser()->setPlainPassword($form->getData()['password']);
+                $current_user->setPlainPassword($form->getData()['password']);
 
                 $em = $this->entityManager;
-                $em->persist($this->getUser());
+                $em->persist($current_user);
                 $em->flush();
 
-                $event = new UserEvent($this->getUser(), $request);
+                $event = new UserEvent($current_user, $request);
                 $event_dispatcher->dispatch($event, FOSUserEvents::USER_PASSWORD_CHANGED);
 
                 $this->addFlash('success', 'Mot de passe enregistré, merci !');
@@ -146,7 +147,7 @@ class UserController extends AbstractController
      */
     #[IsGranted('ROLE_USER_VIEWER')]
     #[Route(path: '/quick_new', name: 'user_quick_new', methods: ['GET', 'POST'])]
-    public function quickNewAction(Request $request, MailerInterface $mailer, EventDispatcherInterface $event_dispatcher)
+    public function quickNewAction(Request $request, MailerInterface $mailer, EventDispatcherInterface $event_dispatcher, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
 
@@ -156,7 +157,7 @@ class UserController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $ab->setRegistrar($this->getCurrentAppUser());
+            $ab->setRegistrar($current_user);
             $em->persist($ab);
             $em->flush();
 
@@ -182,10 +183,9 @@ class UserController extends AbstractController
      */
     #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}/removeRole/{role}', name: 'user_remove_role', methods: ['POST'])]
-    public function removeRoleAction(Request $request, User $user, $role)
+    public function removeRoleAction(Request $request, User $user, $role, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getCurrentAppUser();
 
         if (!$this->isCsrfTokenValid('user_role_' . $user->getId() . '_' . $role, $request->request->get('_token'))) {
             $this->addFlash('error', 'Jeton de sécurité invalide, merci de réessayer depuis la fiche du membre.');
@@ -224,10 +224,9 @@ class UserController extends AbstractController
      */
     #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}/addRole/{role}', name: 'user_add_role', methods: ['POST'])]
-    public function addRoleAction(Request $request, User $user, $role)
+    public function addRoleAction(Request $request, User $user, $role, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getCurrentAppUser();
 
         if (!$this->isCsrfTokenValid('user_role_' . $user->getId() . '_' . $role, $request->request->get('_token'))) {
             $this->addFlash('error', 'Jeton de sécurité invalide, merci de réessayer depuis la fiche du membre.');
@@ -262,15 +261,15 @@ class UserController extends AbstractController
      */
     #[IsGranted('ROLE_USER')]
     #[Route(path: '/self_register', name: 'user_self_register', methods: ['GET'])]
-    public function selfRegistrationAction(MembershipService $membership_service)
+    public function selfRegistrationAction(MembershipService $membership_service, #[CurrentUser] User $current_user)
     {
-        if (!$this->getCurrentAppUser()->getBeneficiary()) {
+        if (!$current_user->getBeneficiary()) {
             $this->addFlash('warning', 'Ce compte n\'est rattaché à aucun membre : il n\'y a pas d\'adhésion à renouveler.');
 
             return $this->redirectToRoute('homepage');
         }
 
-        $membership = $this->getCurrentAppUser()->getBeneficiary()->getMembership();
+        $membership = $current_user->getBeneficiary()->getMembership();
         if (!$membership_service->canRegister($membership)) {
             $this->addFlash('warning', 'Pas besoin de ré-adhérer pour le moment :)');
 
@@ -286,12 +285,12 @@ class UserController extends AbstractController
      * @param mixed $client_id
      */
     #[Route(path: '/{username}/remove_client/{client_id}', name: 'user_client_remove', methods: ['GET', 'POST'])]
-    public function removeClientUserAction(User $user, $client_id)
+    public function removeClientUserAction(User $user, $client_id, #[CurrentUser] User $current_user)
     {
         if (!$this->isGranted('IS_AUTHENTICATED_FULLY')) {
             throw $this->createAccessDeniedException();
         }
-        if (!$this->isGranted('ROLE_ADMIN') && ($this->getCurrentAppUser() != $user)) {
+        if (!$this->isGranted('ROLE_ADMIN') && ($current_user != $user)) {
             throw $this->createAccessDeniedException();
         }
         if ($client_id) {
