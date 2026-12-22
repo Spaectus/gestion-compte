@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Task;
 use App\Form\TaskType;
@@ -49,10 +51,8 @@ class TaskController extends AbstractController
      * add new task.
      */
     #[Route(path: '/new', name: 'task_new', methods: ['GET', 'POST'])]
-    public function newAction(Request $request)
+    public function newAction(Request $request, #[CurrentUser] User $current_app_user)
     {
-        $current_app_user = $this->getUser();
-
         $task = new Task();
 
         $this->denyAccessUnlessGranted('create', $task);
