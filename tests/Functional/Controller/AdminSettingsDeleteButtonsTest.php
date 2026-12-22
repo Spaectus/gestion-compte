@@ -3,6 +3,7 @@
 namespace App\Tests\Functional\Controller;
 
 use App\Entity\ClosingException;
+use App\Entity\Commission;
 use App\Entity\Event;
 use App\Entity\EventKind;
 use App\Entity\Job;
@@ -448,6 +449,46 @@ class AdminSettingsDeleteButtonsTest extends FunctionalTestCase
         $this->assertButtonForm($crawler, '/tasks/' . $id);
     }
 
+    public function testDeletingACommissionWithAValidToken(): void
+    {
+        $client = static::createClient();
+        $id = $this->aCommission()->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+
+        $client->request('POST', '/commissions/' . $id, ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'commission_delete')]);
+
+        $this->assertTrue($client->getResponse()->isRedirect('/commissions/'));
+        $this->assertSame(['La commission a bien été supprimée !'], static::flashes($client)['success'] ?? []);
+        $this->assertNull(static::entityManager()->getRepository(Commission::class)->find($id));
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testDeletingACommissionWithoutAValidTokenIsForbidden(?string $token): void
+    {
+        $client = static::createClient();
+        $id = $this->aCommission()->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+
+        $client->request('POST', '/commissions/' . $id, static::buttonParameters('DELETE', $token));
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertNotNull(static::entityManager()->getRepository(Commission::class)->find($id));
+    }
+
+    public function testTheCommissionEditPageOffersTheDeletionAsAFormWithItsToken(): void
+    {
+        $client = static::createClient();
+        $id = $this->aCommission()->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+        static::entityManager()->clear();
+
+        $crawler = $client->request('GET', '/commissions/' . $id . '/edit');
+
+        $this->assertButtonForm($crawler, '/commissions/' . $id);
+    }
+
     private function anEventKind(): EventKind
     {
         $kind = new EventKind();
@@ -543,6 +584,16 @@ class AdminSettingsDeleteButtonsTest extends FunctionalTestCase
         $task->setDueDate(new \DateTime('+10 days'));
 
         return static::persist($task);
+    }
+
+    private function aCommission(): Commission
+    {
+        $commission = new Commission();
+        $commission->setName('A commission ' . uniqid());
+        $commission->setDescription('What it does');
+        $commission->setEmail('commission@example.test');
+
+        return static::persist($commission);
     }
 
     private function aClosingException(string $date): ClosingException

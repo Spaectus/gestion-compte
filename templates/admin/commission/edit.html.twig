@@ -96,12 +96,13 @@
     {{ form_end(form) }}
 
     {% if is_granted('ROLE_SUPER_ADMIN') %}
-    {{ form_start(delete_form) }}
-    {{ form_widget(delete_form) }}
+    <form method="post" action="{{ path('commission_delete', {'id': commission.id}) }}">
+        <input type="hidden" name="_method" value="DELETE">
+        <input type="hidden" name="_token" value="{{ csrf_token('commission_delete') }}">
     <div>
         <button type="submit" class="btn waves-effect waves-light red"><i class="material-icons left">delete</i>Supprimer</button>
     </div>
-    {{ form_end(delete_form) }}
+    </form>
     {% endif %}
 
     <a href="#users" class="btn waves-effect waves-light modal-trigger blue"><i class="material-icons left">people</i>gérer les membres de la commission</a>

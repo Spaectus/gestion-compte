@@ -15,6 +15,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Form\FormInterface;
 use Twig\Environment;
@@ -126,7 +127,6 @@ class CommissionController extends AbstractController
             'form' => $form->createView(),
             'add_form' => $add_form->createView(),
             'remove_beneficiary_form' => $this->getRemoveBeneficiaryForm($commission)->createView(),
-            'delete_form' => $this->getDeleteForm($commission)->createView(),
         ]);
     }
 
@@ -227,24 +227,21 @@ class CommissionController extends AbstractController
      */
     #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}', name: 'commission_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, Commission $commission)
+    #[IsCsrfTokenValid('commission_delete', tokenKey: '_token')]
+    public function deleteAction(Commission $commission)
     {
-        $form = $this->getDeleteForm($commission);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->entityManager;
-            foreach ($commission->getBeneficiaries() as $beneficiary) {
-                $beneficiary->removeCommission($commission);
-                $em->persist($beneficiary);
-            }
-            foreach ($commission->getOwners() as $owner) {
-                $owner->setOwn();
-                $em->persist($owner);
-            }
-            $em->remove($commission);
-            $em->flush();
-            $this->addFlash('success', 'La commission a bien été supprimée !');
+        $em = $this->entityManager;
+        foreach ($commission->getBeneficiaries() as $beneficiary) {
+            $beneficiary->removeCommission($commission);
+            $em->persist($beneficiary);
         }
+        foreach ($commission->getOwners() as $owner) {
+            $owner->setOwn();
+            $em->persist($owner);
+        }
+        $em->remove($commission);
+        $em->flush();
+        $this->addFlash('success', 'La commission a bien été supprimée !');
 
         return $this->redirectToRoute('admin_commissions');
     }
@@ -260,18 +257,6 @@ class CommissionController extends AbstractController
         $beneficiary = $this->getUser()->getBeneficiary();
 
         return $beneficiary && $beneficiary->getOwnedCommissions()->contains($commission);
-    }
-
-    /**
-     * @return FormInterface
-     */
-    protected function getDeleteForm(Commission $commission)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('commission_delete', ['id' => $commission->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 
     /**
