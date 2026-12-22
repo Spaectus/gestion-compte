@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\SwipeCard;
 use App\Event\SwipeCardEvent;
@@ -40,9 +42,9 @@ class CardReaderController extends AbstractController
     }
 
     #[Route(path: '/', name: 'card_reader_index')]
-    public function indexAction(Request $request, ShiftService $shift_service)
+    public function indexAction(Request $request, ShiftService $shift_service, #[CurrentUser] ?User $current_user)
     {
-        $this->denyAccessUnlessGranted('card_reader', $this->getUser());
+        $this->denyAccessUnlessGranted('card_reader', $current_user);
         $em = $this->entityManager;
 
         // in progress shifts
