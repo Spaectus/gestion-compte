@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Membership;
 use App\Entity\TimeLog;
@@ -42,10 +44,8 @@ class TimeLogController extends AbstractController
      */
     #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/{id}/new', name: 'timelog_new', methods: ['GET', 'POST'])]
-    public function newAction(Request $request, Membership $member, TimeLogService $time_log_service)
+    public function newAction(Request $request, Membership $member, TimeLogService $time_log_service, #[CurrentUser] User $current_user)
     {
-        $current_user = $this->getUser();
-
         $timeLog = $time_log_service->initCustomTimeLog($member);
 
         $form = $this->createForm(TimeLogType::class, $timeLog);
