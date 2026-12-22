@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Formation;
 use App\Form\FormationType;
@@ -47,10 +49,9 @@ class FormationController extends AbstractController
      */
     #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/new', name: 'formation_new', methods: ['GET', 'POST'])]
-    public function newAction(Request $request)
+    public function newAction(Request $request, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $formation = new Formation();
 
