@@ -42,9 +42,12 @@
                 {% endif %}
                 {% if not beneficiary.isMain %}{# implies that maximum_nb_of_beneficiaries_in_membership > 1 #}
                     <div class="card-btn">
-                        <a href="{{ path('beneficiary_set_main', { 'id': beneficiary.id }) }}" class="modal-trigger btn btn-floating waves-effect waves-light purple" title="mettre en bénéficiaire principal">
-                            <i class="material-icons">flag</i>
-                        </a>
+                        <form method="post" action="{{ path('beneficiary_set_main', { 'id': beneficiary.id }) }}" style="display: inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('beneficiary_set_main') }}">
+                            <button type="submit" class="btn btn-floating waves-effect waves-light purple" title="mettre en bénéficiaire principal">
+                                <i class="material-icons">flag</i>
+                            </button>
+                        </form>
                     </div>
                 {% endif %}
             {% endif %}

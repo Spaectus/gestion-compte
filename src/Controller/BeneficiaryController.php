@@ -15,6 +15,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -93,7 +94,8 @@ class BeneficiaryController extends AbstractController
     /**
      * Set as main beneficiary.
      */
-    #[Route(path: '/{id}/set_main', name: 'beneficiary_set_main', methods: ['GET'])]
+    #[Route(path: '/{id}/set_main', name: 'beneficiary_set_main', methods: ['POST'])]
+    #[IsCsrfTokenValid('beneficiary_set_main', tokenKey: '_token')]
     public function setAsMainBeneficiaryAction(Beneficiary $beneficiary): RedirectResponse
     {
         $member = $beneficiary->getMembership();

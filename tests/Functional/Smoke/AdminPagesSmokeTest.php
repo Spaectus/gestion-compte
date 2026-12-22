@@ -91,7 +91,6 @@ class AdminPagesSmokeTest extends FunctionalTestCase
 
         // A GET that changes data or sends mail (the route should be POST: see the follow-up in the report).
         'code_change_done' => 'GET that closes every code',
-        'beneficiary_set_main' => 'GET that changes the main beneficiary',
         'event_proxy_lite_delete' => 'GET that deletes a proxy',
         'shift_accept_reserved' => 'GET that books a reserved shift',
         'shift_reject_reserved' => 'GET that rejects a reserved shift',
