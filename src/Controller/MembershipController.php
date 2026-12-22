@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Form\FormFactoryInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\AnonymousBeneficiary;
@@ -93,7 +94,7 @@ class MembershipController extends AbstractController
      * @return RedirectResponse|Response
      */
     #[Route(path: '/{member_number}/show', name: 'member_show', methods: ['GET'])]
-    public function showAction(Request $request, Membership $member, MembershipService $membership_service)
+    public function showAction(Request $request, Membership $member, MembershipService $membership_service, #[CurrentUser] User $current_user)
     {
         if ($member->getMemberNumber() <= 0) {
             return $this->redirectToRoute('homepage');
@@ -141,11 +142,11 @@ class MembershipController extends AbstractController
         } else { // register now !
             $newReg->setDate(new \DateTime('now'));
         }
-        $newReg->setRegistrar($this->getUser());
+        $newReg->setRegistrar($current_user);
         if ($this->isGranted('ROLE_ADMIN')) {
             $action = $this->generateUrl('member_new_registration', ['member_number' => $member->getMemberNumber()]);
         } else {
-            $action = $this->generateUrl('member_new_registration', ['member_number' => $member->getMemberNumber(), 'token' => $this->editToken->generate($member, $this->getCurrentAppUser())]);
+            $action = $this->generateUrl('member_new_registration', ['member_number' => $member->getMemberNumber(), 'token' => $this->editToken->generate($member, $current_user)]);
         }
 
         $registrationForm = $this->createForm(RegistrationType::class, $newReg, ['action' => $action]);
@@ -172,7 +173,7 @@ class MembershipController extends AbstractController
                 $deleteBeneficiaryForms[$beneficiary->getId()] = $this->createFormBuilder()
                     ->setAction($this->generateUrl('beneficiary_delete', [
                         'id' => $beneficiary->getId(),
-                        'token' => $user->getTmpToken($request->getSession()->get('token_key') . $this->getCurrentAppUser()->getUsername()),
+                        'token' => $user->getTmpToken($request->getSession()->get('token_key') . $current_user->getUsername()),
                     ]))
                     ->setMethod('DELETE')->getForm()->createView()
                 ;
@@ -245,7 +246,7 @@ class MembershipController extends AbstractController
      * @return RedirectResponse|Response
      */
     #[Route(path: '/{member_number}/newRegistration', name: 'member_new_registration', methods: ['GET', 'POST'])]
-    public function newRegistration(Request $request, Membership $member, MembershipService $membership_service)
+    public function newRegistration(Request $request, Membership $member, MembershipService $membership_service, #[CurrentUser] User $current_user)
     {
         $this->denyAccessUnlessGranted('edit', $member);
         $newReg = new Registration();
@@ -257,7 +258,7 @@ class MembershipController extends AbstractController
         } else { // register now !
             $newReg->setDate(new \DateTime('now'));
         }
-        $newReg->setRegistrar($this->getCurrentAppUser());
+        $newReg->setRegistrar($current_user);
         $registrationForm = $this->createForm(RegistrationType::class, $newReg);
         $registrationForm->add('is_new', HiddenType::class, ['attr' => ['value' => '1']]);
         $registrationForm->handleRequest($request);
@@ -269,12 +270,12 @@ class MembershipController extends AbstractController
                 return $this->redirectToShow($member);
             }
 
-            if ($this->getCurrentAppUser()->getBeneficiary() && $this->getCurrentAppUser()->getBeneficiary()->getMembership()->getId() == $member->getId()) {
+            if ($current_user->getBeneficiary() && $current_user->getBeneficiary()->getMembership()->getId() == $member->getId()) {
                 $this->addFlash('error', 'Tu ne peux pas enregistrer ta propre ré-adhésion, demande à un autre adhérent :)');
 
                 return $this->redirectToShow($member);
             }
-            $newReg->setRegistrar($this->getCurrentAppUser());
+            $newReg->setRegistrar($current_user);
 
             $date = $registrationForm->get('date')->getData();
             if ($membership_service->getExpire($member) >= $date) {
@@ -302,7 +303,7 @@ class MembershipController extends AbstractController
                 $form = $this->createForm(RegistrationType::class, $registration);
                 $form->handleRequest($request);
                 if ($form->isSubmitted() && $form->isValid()) {
-                    if ($this->getCurrentAppUser()->getBeneficiary() && $this->getCurrentAppUser()->getBeneficiary()->getMembership()->getId() == $member->getId()) {
+                    if ($current_user->getBeneficiary() && $current_user->getBeneficiary()->getMembership()->getId() == $member->getId()) {
                         $this->addFlash('error', 'Tu ne peux pas modifier tes propres adhésions :)');
 
                         return $this->redirectToShow($member);
@@ -514,12 +515,11 @@ class MembershipController extends AbstractController
      */
     #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/{id}/flying', name: 'member_flying', methods: ['POST'])]
-    public function flyingAction(Request $request, Membership $member)
+    public function flyingAction(Request $request, Membership $member, #[CurrentUser] User $current_user)
     {
         $this->denyAccessUnlessGranted('flying', $member);
 
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $form = $this->createFlyingForm($member);
         $form->handleRequest($request);
@@ -614,7 +614,7 @@ class MembershipController extends AbstractController
      * @return RedirectResponse
      */
     #[Route(path: '/{id}/freeze_change', name: 'member_freeze_change', methods: ['POST'])]
-    public function freezeChangeAction(Request $request, Membership $member)
+    public function freezeChangeAction(Request $request, Membership $member, #[CurrentUser] User $current_user)
     {
         $this->denyAccessUnlessGranted('freeze_change', $member);
 
@@ -643,12 +643,11 @@ class MembershipController extends AbstractController
             }
         }
 
-        if ($this->getCurrentAppUser()->getBeneficiary() && $member === $this->getCurrentAppUser()->getBeneficiary()->getMembership()) {
+        if ($current_user->getBeneficiary() && $member === $current_user->getBeneficiary()->getMembership()) {
             return $this->redirectToRoute('fos_user_profile_show');
         }
 
         return $this->redirectToShow($member);
-
     }
 
     /**
@@ -658,10 +657,9 @@ class MembershipController extends AbstractController
      */
     #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/{id}/withdrawn', name: 'member_withdrawn', methods: ['POST'])]
-    public function withdrawnAction(Request $request, Membership $member)
+    public function withdrawnAction(Request $request, Membership $member, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $form = $this->createWithdrawnForm($member);
         $form->handleRequest($request);
@@ -739,10 +737,9 @@ class MembershipController extends AbstractController
      * Creates a new membership entity.
      */
     #[Route(path: '/new', name: 'member_new', methods: ['GET', 'POST'])]
-    public function newAction(Request $request, EventDispatcherInterface $event_dispatcher, SwipeCardHelper $swipeCardHelper)
+    public function newAction(Request $request, EventDispatcherInterface $event_dispatcher, SwipeCardHelper $swipeCardHelper, #[CurrentUser] ?User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $a_beneficiary = null;
         $code = $request->query->get('code');
@@ -765,7 +762,7 @@ class MembershipController extends AbstractController
         }
 
         if (!$a_beneficiary) {
-            $this->denyAccessUnlessGranted('create', $this->getCurrentAppUser());
+            $this->denyAccessUnlessGranted('create', $current_user);
         }
 
         $member = new Membership();
@@ -1016,10 +1013,10 @@ class MembershipController extends AbstractController
      */
     #[IsGranted('ROLE_USER_VIEWER')]
     #[Route(path: '/office_tools', name: 'user_office_tools', methods: ['GET', 'POST'])]
-    public function officeToolsAction(Request $request)
+    public function officeToolsAction(Request $request, #[CurrentUser] User $current_user)
     {
         $note = new Note();
-        $note->setAuthor($this->getCurrentAppUser());
+        $note->setAuthor($current_user);
         $note_form = $this->createForm(NoteType::class, $note);
         $note_form->handleRequest($request);
 
@@ -1028,7 +1025,7 @@ class MembershipController extends AbstractController
 
         if ($note_form->isSubmitted()) {
             if ($note_form->isValid()) {
-                $existing_note = $em->getRepository(Note::class)->findOneBy(['subject' => null, 'author' => $this->getCurrentAppUser(), 'text' => $note->getText()]);
+                $existing_note = $em->getRepository(Note::class)->findOneBy(['subject' => null, 'author' => $current_user, 'text' => $note->getText()]);
                 if ($existing_note) {
                     $this->addFlash('error', 'Ce post-it existe déjà');
                 } else {
