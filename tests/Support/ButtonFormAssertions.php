@@ -60,4 +60,48 @@ trait ButtonFormAssertions
     {
         return static::persist(UserBuilder::aUser()->withRoles($role)->build());
     }
+
+    /**
+     * Runs $test with the application in "fly and fixed" mode, which is off in
+     * the test environment: the pages built inside $test see it on, for the
+     * given entity ("Beneficiary" or "Membership") being the one that flies.
+     */
+    protected function withFlyAndFixed(callable $test, string $flyingEntity = 'Beneficiary'): void
+    {
+        $this->withEnvironment(['USE_FLY_AND_FIXED' => 'true', 'FLY_AND_FIXED_ENTITY_FLYING' => $flyingEntity], $test);
+    }
+
+    /**
+     * Runs $test with the given environment variables, put back as they were after.
+     *
+     * @param array<string, string> $variables
+     */
+    private function withEnvironment(array $variables, callable $test): void
+    {
+        $previous = [];
+        foreach ($variables as $name => $value) {
+            $previous[$name] = [$_SERVER[$name] ?? null, $_ENV[$name] ?? null, getenv($name)];
+            $_SERVER[$name] = $_ENV[$name] = $value;
+            putenv($name . '=' . $value);
+        }
+
+        try {
+            $test();
+        } finally {
+            foreach ($previous as $name => [$server, $env, $process]) {
+                $this->restore($_SERVER, $name, $server);
+                $this->restore($_ENV, $name, $env);
+                putenv(false === $process ? $name : $name . '=' . $process);
+            }
+        }
+    }
+
+    private function restore(array &$variables, string $name, ?string $value): void
+    {
+        if (null === $value) {
+            unset($variables[$name]);
+        } else {
+            $variables[$name] = $value;
+        }
+    }
 }

@@ -41,6 +41,7 @@ use Symfony\Component\Form\Form;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -104,8 +105,6 @@ class MembershipController extends AbstractController
 
         $em = $this->entityManager;
 
-        $flyingForm = $this->createFlyingForm($member);
-        $withdrawnForm = $this->createWithdrawnForm($member);
         $deleteForm = $this->createDeleteForm($member);
 
         $note = new Note();
@@ -212,8 +211,6 @@ class MembershipController extends AbstractController
             'new_beneficiary_form' => $beneficiaryForm->createView(),
             'detach_beneficiary_forms' => $detachBeneficiaryForms,
             'delete_beneficiary_forms' => $deleteBeneficiaryForms,
-            'flying_form' => $flyingForm->createView(),
-            'withdrawn_form' => $withdrawnForm->createView(),
             'delete_form' => $deleteForm->createView(),
             'time_log_new_form' => $timeLogNewForm->createView(),
             'time_log_delete_forms' => $timeLogDeleteForms,
@@ -507,40 +504,39 @@ class MembershipController extends AbstractController
      */
     #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/{id}/flying', name: 'member_flying', methods: ['POST'])]
-    public function flyingAction(Request $request, Membership $member, #[CurrentUser] User $current_user)
+    #[IsCsrfTokenValid('member_flying', tokenKey: '_token')]
+    public function flyingAction(Request $request, Membership $member)
     {
         $this->denyAccessUnlessGranted('flying', $member);
 
         $em = $this->entityManager;
 
-        $form = $this->createFlyingForm($member);
-        $form->handleRequest($request);
+        if (!$request->request->has('flying')) {
+            throw new BadRequestHttpException('Missing "flying" field.');
+        }
+        $flying = $request->request->getBoolean('flying');
+        if ($flying) {
+            if ($member->isFlying()) {
+                $this->addFlash('error', 'Ce compte est déjà volant');
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $flying = $form->get('flying')->getData();
-            if ($flying) {
-                if ($member->isFlying()) {
-                    $this->addFlash('error', 'Ce compte est déjà volant');
-
-                    return $this->redirectToShow($member);
-                }
-            } else {
-                if (!$member->isFlying()) {
-                    $this->addFlash('error', 'Ce compte est déjà fixe');
-
-                    return $this->redirectToShow($member);
-                }
+                return $this->redirectToShow($member);
             }
-            $member->setFlying($flying);
+        } else {
+            if (!$member->isFlying()) {
+                $this->addFlash('error', 'Ce compte est déjà fixe');
 
-            $em->persist($member);
-            $em->flush();
-
-            if ($flying) {
-                $this->addFlash('success', 'Le compte est maintenant volant !');
-            } else {
-                $this->addFlash('success', 'Le compte est maintenant fixe !');
+                return $this->redirectToShow($member);
             }
+        }
+        $member->setFlying($flying);
+
+        $em->persist($member);
+        $em->flush();
+
+        if ($flying) {
+            $this->addFlash('success', 'Le compte est maintenant volant !');
+        } else {
+            $this->addFlash('success', 'Le compte est maintenant fixe !');
         }
 
         return $this->redirectToShow($member);
@@ -637,41 +633,40 @@ class MembershipController extends AbstractController
      */
     #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/{id}/withdrawn', name: 'member_withdrawn', methods: ['POST'])]
+    #[IsCsrfTokenValid('member_withdrawn', tokenKey: '_token')]
     public function withdrawnAction(Request $request, Membership $member, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
 
-        $form = $this->createWithdrawnForm($member);
-        $form->handleRequest($request);
+        if (!$request->request->has('withdrawn')) {
+            throw new BadRequestHttpException('Missing "withdrawn" field.');
+        }
+        $withdrawn = $request->request->getBoolean('withdrawn');
+        if ($withdrawn) {
+            $this->denyAccessUnlessGranted('close', $member);
+            if ($member->isWithdrawn()) {
+                $this->addFlash('error', 'Ce compte est déjà fermé');
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $withdrawn = $form->get('withdrawn')->getData();
-            if ($withdrawn) {
-                $this->denyAccessUnlessGranted('close', $member);
-                if ($member->isWithdrawn()) {
-                    $this->addFlash('error', 'Ce compte est déjà fermé');
-
-                    return $this->redirectToShow($member);
-                }
-                $member->setWithdrawnDate(new \DateTime('now'));
-                $member->setWithdrawnBy($current_user);
-            } else {
-                $this->denyAccessUnlessGranted('open', $member);
-                if (!$member->isWithdrawn()) {
-                    $this->addFlash('error', 'Ce compte est déjà ouvert');
-
-                    return $this->redirectToShow($member);
-                }
+                return $this->redirectToShow($member);
             }
-            $member->setWithdrawn($withdrawn);
-            $em->persist($member);
-            $em->flush();
+            $member->setWithdrawnDate(new \DateTime('now'));
+            $member->setWithdrawnBy($current_user);
+        } else {
+            $this->denyAccessUnlessGranted('open', $member);
+            if (!$member->isWithdrawn()) {
+                $this->addFlash('error', 'Ce compte est déjà ouvert');
 
-            if ($withdrawn) {
-                $this->addFlash('success', 'Compte fermé !');
-            } else {
-                $this->addFlash('success', 'Compte ré-ouvert !');
+                return $this->redirectToShow($member);
             }
+        }
+        $member->setWithdrawn($withdrawn);
+        $em->persist($member);
+        $em->flush();
+
+        if ($withdrawn) {
+            $this->addFlash('success', 'Compte fermé !');
+        } else {
+            $this->addFlash('success', 'Compte ré-ouvert !');
         }
 
         return $this->redirectToShow($member);
@@ -1086,36 +1081,6 @@ class MembershipController extends AbstractController
         $newBeneficiaryAction = $this->generateUrl('member_new_beneficiary', ['member_number' => $member->getMemberNumber()]);
 
         return $this->createForm(BeneficiaryType::class, new Beneficiary(), ['action' => $newBeneficiaryAction]);
-    }
-
-    /**
-     * Creates a form to set flying for a member entity.
-     *
-     * @return FormInterface
-     */
-    private function createFlyingForm(Membership $member)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('member_flying', ['id' => $member->getId()]))
-            ->add('flying', HiddenType::class, ['data' => $member->isFlying() ? 0 : 1])
-            ->setMethod('POST')
-            ->getForm()
-        ;
-    }
-
-    /**
-     * Creates a form to close or re-open a member entity.
-     *
-     * @return FormInterface
-     */
-    private function createWithdrawnForm(Membership $member)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('member_withdrawn', ['id' => $member->getId()]))
-            ->add('withdrawn', HiddenType::class, ['data' => $member->isWithdrawn() ? 0 : 1])
-            ->setMethod('POST')
-            ->getForm()
-        ;
     }
 
     /**

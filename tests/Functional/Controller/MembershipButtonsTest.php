@@ -71,6 +71,74 @@ class MembershipButtonsTest extends FunctionalTestCase
         $this->assertCount(1, $form->filterXPath('.//button[@type="submit"]'));
     }
 
+    public function testTheMembershipPageOffersChangingTheFlyingStatusAndClosingTheAccountAsFormsWithTheirTokens(): void
+    {
+        $this->withFlyAndFixed(function (): void {
+            $client = static::createClient();
+            $member = static::aMembership();
+            $id = $member->getId();
+            static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+            static::entityManager()->clear();
+
+            $crawler = $client->request('GET', '/member/' . $member->getMemberNumber() . '/show');
+
+            $this->assertSame(200, $client->getResponse()->getStatusCode());
+            $flying = $this->assertButtonForm($crawler, '/member/' . $id . '/flying', 'POST');
+            $this->assertSame('1', $flying->filterXPath('.//input[@name="flying"]')->attr('value'));
+            $withdrawn = $this->assertButtonForm($crawler, '/member/' . $id . '/withdrawn', 'POST');
+            $this->assertSame('1', $withdrawn->filterXPath('.//input[@name="withdrawn"]')->attr('value'));
+        }, 'Membership');
+    }
+
+    public function testTheFlyingAndWithdrawnFormsOfAnAlreadyFlyingClosedMemberAskForTheOppositeChange(): void
+    {
+        $this->withFlyAndFixed(function (): void {
+            $client = static::createClient();
+            $member = static::persist(MembershipBuilder::aMembership()->flying()->withdrawn()->build());
+            $id = $member->getId();
+            static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+            static::entityManager()->clear();
+
+            $crawler = $client->request('GET', '/member/' . $member->getMemberNumber() . '/show');
+
+            $this->assertSame('0', $this->assertButtonForm($crawler, '/member/' . $id . '/flying', 'POST')->filterXPath('.//input[@name="flying"]')->attr('value'));
+            $this->assertSame('0', $this->assertButtonForm($crawler, '/member/' . $id . '/withdrawn', 'POST')->filterXPath('.//input[@name="withdrawn"]')->attr('value'));
+        }, 'Membership');
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testChangingTheFlyingStatusOrClosingWithoutAValidTokenIsForbiddenAndChangesNothing(?string $token): void
+    {
+        $client = static::createClient();
+        $member = static::aMembership();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+
+        $client->request('POST', '/member/' . $member->getId() . '/flying', static::buttonParameters('POST', $token) + ['flying' => 1]);
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $client->request('POST', '/member/' . $member->getId() . '/withdrawn', static::buttonParameters('POST', $token) + ['withdrawn' => 1]);
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+
+        $reloaded = static::reloaded($member);
+        $this->assertFalse($reloaded->isFlying());
+        $this->assertFalse($reloaded->isWithdrawn());
+    }
+
+    public function testTheValueToSetIsRequired(): void
+    {
+        $client = static::createClient();
+        $member = static::aMembership();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+
+        $client->request('POST', '/member/' . $member->getId() . '/flying', ['_token' => static::csrfToken($client, 'member_flying')]);
+        $this->assertSame(400, $client->getResponse()->getStatusCode());
+        $client->request('POST', '/member/' . $member->getId() . '/withdrawn', ['_token' => static::csrfToken($client, 'member_withdrawn')]);
+        $this->assertSame(400, $client->getResponse()->getStatusCode());
+
+        $this->assertFalse(static::reloaded($member)->isWithdrawn());
+    }
+
     private function aUserManager(): User
     {
         return static::persist(

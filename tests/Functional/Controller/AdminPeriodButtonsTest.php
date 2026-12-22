@@ -129,26 +129,6 @@ class AdminPeriodButtonsTest extends FunctionalTestCase
         });
     }
 
-    private function withFlyAndFixed(callable $test): void
-    {
-        $previous = [$_SERVER['USE_FLY_AND_FIXED'] ?? null, $_ENV['USE_FLY_AND_FIXED'] ?? null];
-        $_SERVER['USE_FLY_AND_FIXED'] = $_ENV['USE_FLY_AND_FIXED'] = 'true';
-        putenv('USE_FLY_AND_FIXED=true');
-
-        try {
-            $test();
-        } finally {
-            foreach (['_SERVER' => $previous[0], '_ENV' => $previous[1]] as $name => $value) {
-                if (null === $value) {
-                    unset($GLOBALS[$name]['USE_FLY_AND_FIXED']);
-                } else {
-                    $GLOBALS[$name]['USE_FLY_AND_FIXED'] = $value;
-                }
-            }
-            putenv('USE_FLY_AND_FIXED=false');
-        }
-    }
-
     private function aPeriod(): Period
     {
         $job = new Job();

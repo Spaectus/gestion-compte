@@ -32,6 +32,8 @@ class MembershipControllerStateTest extends FunctionalTestCase
         '/freeze' => 'member_freeze',
         '/unfreeze' => 'member_unfreeze',
         '/freeze_change' => 'member_freeze_change',
+        '/flying' => 'member_flying',
+        '/withdrawn' => 'member_withdrawn',
     ];
 
     public static function setUpBeforeClass(): void

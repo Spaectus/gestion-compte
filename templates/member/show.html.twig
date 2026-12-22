@@ -165,12 +165,14 @@
                             </ul>
                         </div>
                         <div class="modal-footer">
-                            {{ form_start(flying_form) }}
+                            <form method="post" action="{{ path('member_flying', {'id': member.id}) }}">
+                                <input type="hidden" name="flying" value="{{ member.flying ? 0 : 1 }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('member_flying') }}">
                             <a href="#!" class="modal-action modal-close waves-effect waves-green btn-flat green-text">Retour à la raison</a>
                             <button type="submit" class="btn waves-effect waves-light orange">
                                 <i class="material-icons left">check</i>OK
                             </button>
-                            {{ form_end(flying_form) }}
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -297,12 +299,14 @@
                             {% endif %}
                         </div>
                         <div class="modal-footer">
-                            {{ form_start(withdrawn_form) }}
+                            <form method="post" action="{{ path('member_withdrawn', {'id': member.id}) }}">
+                                <input type="hidden" name="withdrawn" value="{{ member.withdrawn ? 0 : 1 }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('member_withdrawn') }}">
                             <a href="#!" class="modal-action modal-close waves-effect waves-green btn-flat green-text">Retour à la raison</a>
                             <button type="submit" class="btn waves-effect waves-light orange">
                                 <i class="material-icons left">check</i>Je sais ce que je fais !
                             </button>
-                            {{ form_end(withdrawn_form) }}
+                            </form>
                         </div>
                     </div>
                     {% if member.withdrawnDate %}
