@@ -96,6 +96,9 @@ trait ButtonFormAssertions
         }
     }
 
+    /**
+     * @param array<string, mixed> $variables
+     */
     private function restore(array &$variables, string $name, ?string $value): void
     {
         if (null === $value) {

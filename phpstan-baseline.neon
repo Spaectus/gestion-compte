@@ -493,12 +493,6 @@ parameters:
 			path: src/Controller/AdminClosingExceptionController.php
 
 		-
-			message: '#^Method App\\Controller\\AdminClosingExceptionController\:\:getDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/AdminClosingExceptionController.php
-
-		-
 			message: '#^Method App\\Controller\\AdminClosingExceptionController\:\:indexAction\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -577,18 +571,6 @@ parameters:
 			path: src/Controller/AdminEventController.php
 
 		-
-			message: '#^Method App\\Controller\\AdminEventController\:\:getDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/AdminEventController.php
-
-		-
-			message: '#^Method App\\Controller\\AdminEventController\:\:getProxyDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/AdminEventController.php
-
-		-
 			message: '#^Method App\\Controller\\AdminEventController\:\:indexAction\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -637,12 +619,6 @@ parameters:
 			path: src/Controller/AdminEventKindController.php
 
 		-
-			message: '#^Method App\\Controller\\AdminEventKindController\:\:getDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/AdminEventKindController.php
-
-		-
 			message: '#^Method App\\Controller\\AdminEventKindController\:\:listAction\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -673,12 +649,6 @@ parameters:
 			path: src/Controller/AdminMembershipShiftExemptionController.php
 
 		-
-			message: '#^Method App\\Controller\\AdminMembershipShiftExemptionController\:\:getDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/AdminMembershipShiftExemptionController.php
-
-		-
 			message: '#^Method App\\Controller\\AdminMembershipShiftExemptionController\:\:indexAction\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -699,12 +669,6 @@ parameters:
 		-
 			message: '#^Method App\\Controller\\AdminOpeningHourController\:\:editAction\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/Controller/AdminOpeningHourController.php
-
-		-
-			message: '#^Method App\\Controller\\AdminOpeningHourController\:\:getDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
 			count: 1
 			path: src/Controller/AdminOpeningHourController.php
 
@@ -739,12 +703,6 @@ parameters:
 			path: src/Controller/AdminOpeningHourKindController.php
 
 		-
-			message: '#^Method App\\Controller\\AdminOpeningHourKindController\:\:getDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/AdminOpeningHourKindController.php
-
-		-
 			message: '#^Method App\\Controller\\AdminOpeningHourKindController\:\:listAction\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -775,12 +733,6 @@ parameters:
 			path: src/Controller/AdminPeriodController.php
 
 		-
-			message: '#^Method App\\Controller\\AdminPeriodController\:\:createPeriodDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/AdminPeriodController.php
-
-		-
 			message: '#^Method App\\Controller\\AdminPeriodController\:\:createPeriodPositionAddForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -788,18 +740,6 @@ parameters:
 
 		-
 			message: '#^Method App\\Controller\\AdminPeriodController\:\:createPeriodPositionBookForm\(\) should return Symfony\\Component\\Form\\Form but returns Symfony\\Component\\Form\\FormInterface\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Controller/AdminPeriodController.php
-
-		-
-			message: '#^Method App\\Controller\\AdminPeriodController\:\:createPeriodPositionDeleteForm\(\) should return Symfony\\Component\\Form\\Form but returns Symfony\\Component\\Form\\FormInterface\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Controller/AdminPeriodController.php
-
-		-
-			message: '#^Method App\\Controller\\AdminPeriodController\:\:createPeriodPositionFreeForm\(\) should return Symfony\\Component\\Form\\Form but returns Symfony\\Component\\Form\\FormInterface\<mixed\>\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Controller/AdminPeriodController.php
@@ -895,12 +835,6 @@ parameters:
 			path: src/Controller/AdminShiftExemptionController.php
 
 		-
-			message: '#^Method App\\Controller\\AdminShiftExemptionController\:\:getDeleteForm\(\) should return Symfony\\Component\\Form\\Form but returns Symfony\\Component\\Form\\FormInterface\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Controller/AdminShiftExemptionController.php
-
-		-
 			message: '#^Method App\\Controller\\AdminShiftExemptionController\:\:indexAction\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -933,18 +867,6 @@ parameters:
 		-
 			message: '#^Method App\\Controller\\AmbassadorController\:\:__construct\(\) has parameter \$timeAfterWhichMembersAreLateWithShifts with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: src/Controller/AmbassadorController.php
-
-		-
-			message: '#^Method App\\Controller\\AmbassadorController\:\:createNoteDeleteForm\(\) is unused\.$#'
-			identifier: method.unused
-			count: 1
-			path: src/Controller/AmbassadorController.php
-
-		-
-			message: '#^Method App\\Controller\\AmbassadorController\:\:createNoteDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
 			count: 1
 			path: src/Controller/AmbassadorController.php
 
@@ -1189,12 +1111,6 @@ parameters:
 			path: src/Controller/CodeController.php
 
 		-
-			message: '#^Method App\\Controller\\CodeController\:\:getDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/CodeController.php
-
-		-
 			message: '#^Method App\\Controller\\CodeController\:\:getErrorMessages\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -1263,12 +1179,6 @@ parameters:
 		-
 			message: '#^Method App\\Controller\\CommissionController\:\:getAddBeneficiaryForm\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/Controller/CommissionController.php
-
-		-
-			message: '#^Method App\\Controller\\CommissionController\:\:getDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
 			count: 1
 			path: src/Controller/CommissionController.php
 
@@ -1447,12 +1357,6 @@ parameters:
 			path: src/Controller/HelloassoController.php
 
 		-
-			message: '#^Method App\\Controller\\HelloassoController\:\:getPaymentDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/HelloassoController.php
-
-		-
 			message: '#^Method App\\Controller\\HelloassoController\:\:helloassoBrowserAction\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -1503,12 +1407,6 @@ parameters:
 		-
 			message: '#^Method App\\Controller\\JobController\:\:filterFormFactory\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Controller/JobController.php
-
-		-
-			message: '#^Method App\\Controller\\JobController\:\:getDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
 			count: 1
 			path: src/Controller/JobController.php
 
@@ -1585,30 +1483,6 @@ parameters:
 			path: src/Controller/MailController.php
 
 		-
-			message: '#^Method App\\Controller\\MembershipController\:\:createDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/MembershipController.php
-
-		-
-			message: '#^Method App\\Controller\\MembershipController\:\:createFlyingForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/MembershipController.php
-
-		-
-			message: '#^Method App\\Controller\\MembershipController\:\:createFreezeChangeForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/MembershipController.php
-
-		-
-			message: '#^Method App\\Controller\\MembershipController\:\:createFreezeForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/MembershipController.php
-
-		-
 			message: '#^Method App\\Controller\\MembershipController\:\:createNewBeneficiaryForm\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -1621,12 +1495,6 @@ parameters:
 			path: src/Controller/MembershipController.php
 
 		-
-			message: '#^Method App\\Controller\\MembershipController\:\:createNoteDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/MembershipController.php
-
-		-
 			message: '#^Method App\\Controller\\MembershipController\:\:createShiftFreeAdminForm\(\) should return Symfony\\Component\\Form\\Form but returns Symfony\\Component\\Form\\FormInterface\<mixed\>\.$#'
 			identifier: return.type
 			count: 1
@@ -1635,24 +1503,6 @@ parameters:
 		-
 			message: '#^Method App\\Controller\\MembershipController\:\:createShiftValidateInvalidateAdminForm\(\) should return Symfony\\Component\\Form\\Form but returns Symfony\\Component\\Form\\FormInterface\<mixed\>\.$#'
 			identifier: return.type
-			count: 1
-			path: src/Controller/MembershipController.php
-
-		-
-			message: '#^Method App\\Controller\\MembershipController\:\:createTimeLogDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/MembershipController.php
-
-		-
-			message: '#^Method App\\Controller\\MembershipController\:\:createUnfreezeForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/MembershipController.php
-
-		-
-			message: '#^Method App\\Controller\\MembershipController\:\:createWithdrawnForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
 			count: 1
 			path: src/Controller/MembershipController.php
 
@@ -1702,12 +1552,6 @@ parameters:
 			message: '#^If condition is always true\.$#'
 			identifier: if.alwaysTrue
 			count: 3
-			path: src/Controller/NoteController.php
-
-		-
-			message: '#^Method App\\Controller\\NoteController\:\:createNoteDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
 			path: src/Controller/NoteController.php
 
 		-
@@ -1771,12 +1615,6 @@ parameters:
 			path: src/Controller/PeriodController.php
 
 		-
-			message: '#^Method App\\Controller\\ProcessUpdateController\:\:createDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/ProcessUpdateController.php
-
-		-
 			message: '#^Method App\\Controller\\ProcessUpdateController\:\:deleteAction\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -1813,12 +1651,6 @@ parameters:
 			path: src/Controller/RegistrationsController.php
 
 		-
-			message: '#^Method App\\Controller\\RegistrationsController\:\:getRegistrationDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/RegistrationsController.php
-
-		-
 			message: '#^Method App\\Controller\\RegistrationsController\:\:registrationsAction\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -1837,21 +1669,9 @@ parameters:
 			path: src/Controller/RegistrationsController.php
 
 		-
-			message: '#^Parameter \#1 \$registration_id of method App\\Controller\\RegistrationsController\:\:getRegistrationDeleteForm\(\) expects int, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/RegistrationsController.php
-
-		-
 			message: '#^Parameter \#2 \$minute of method DateTime\:\:setTime\(\) expects int, string given\.$#'
 			identifier: argument.type
 			count: 2
-			path: src/Controller/RegistrationsController.php
-
-		-
-			message: '#^Parameter \#2 \$subject of function preg_match expects string, int given\.$#'
-			identifier: argument.type
-			count: 1
 			path: src/Controller/RegistrationsController.php
 
 		-
@@ -2131,12 +1951,6 @@ parameters:
 			path: src/Controller/TaskController.php
 
 		-
-			message: '#^Method App\\Controller\\TaskController\:\:getDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/TaskController.php
-
-		-
 			message: '#^Method App\\Controller\\TaskController\:\:getErrorMessages\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -2183,12 +1997,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Controller/TimeLogController.php
-
-		-
-			message: '#^Method App\\Controller\\UserController\:\:createDeleteForm\(\) should return Symfony\\Component\\Form\\Form but returns Symfony\\Component\\Form\\FormInterface\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Controller/UserController.php
 
 		-
 			message: '#^Method App\\Controller\\UserController\:\:getCurrentAppUser\(\) has no return type specified\.$#'

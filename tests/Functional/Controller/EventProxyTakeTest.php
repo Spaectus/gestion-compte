@@ -185,7 +185,8 @@ class EventProxyTakeTest extends FunctionalTestCase
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
         $form = $crawler->filterXPath(sprintf('//form[@method="post" and @action="/events/%d/proxy/give"]', $event->getId()))
-            ->reduce(fn ($node) => $node->filterXPath('.//input[@name="_token"]')->count() > 0);
+            ->reduce(fn($node) => $node->filterXPath('.//input[@name="_token"]')->count() > 0)
+        ;
         $this->assertCount(1, $form);
         $this->assertNotEmpty($form->filterXPath('.//input[@name="_token"]')->attr('value'));
     }

@@ -89,7 +89,7 @@ class AdminPeriodButtonsTest extends FunctionalTestCase
         $client->request('POST', $url, ['_token' => static::csrfToken($client, 'admin_periodposition_free')]);
 
         $this->assertTrue($client->getResponse()->isRedirect('/admin/period/' . $position->getPeriod()->getId() . '/edit'));
-        $this->assertNull(static::reloaded($position)->getShifter());
+        $this->assertNull($this->shifterIdOf($position));
     }
 
     /**
@@ -105,7 +105,7 @@ class AdminPeriodButtonsTest extends FunctionalTestCase
         $client->request('POST', $url, static::buttonParameters('POST', $token));
 
         $this->assertSame(403, $client->getResponse()->getStatusCode());
-        $this->assertNotNull(static::reloaded($position)->getShifter());
+        $this->assertNotNull($this->shifterIdOf($position));
     }
 
     public function testThePeriodPageOffersTheDeletionsAndTheFreeingAsFormsWithTheirTokens(): void
@@ -144,6 +144,13 @@ class AdminPeriodButtonsTest extends FunctionalTestCase
         $period->setJob($job);
 
         return static::persist($period, $job);
+    }
+
+    private function shifterIdOf(PeriodPosition $position): mixed
+    {
+        $id = static::entityManager()->getConnection()->fetchOne('SELECT shifter_id FROM period_position WHERE id = ?', [$position->getId()]);
+
+        return false === $id ? null : $id;
     }
 
     private function aPosition(bool $booked = false, ?Period $period = null): PeriodPosition

@@ -12,6 +12,7 @@ use App\Tests\Support\Security\ChecksRoleAccess;
 use App\Tests\Support\Security\KnownOpenVulnerability;
 use App\Tests\Support\Security\RoleMatrix;
 use App\Tests\Support\ShiftScenarios;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
  * The state changes of a membership: freeze, freeze change, withdrawal,
@@ -385,7 +386,7 @@ class MembershipControllerStateTest extends FunctionalTestCase
      *
      * @param array<string, mixed> $fields
      */
-    private function postForm($client, string $url, array $fields = [], string $method = 'POST'): void
+    private function postForm(KernelBrowser $client, string $url, array $fields = [], string $method = 'POST'): void
     {
         foreach (self::BUTTON_ROUTES as $suffix => $tokenId) {
             if (1 === preg_match('#^/member/\d+' . $suffix . '$#', $url)) {
