@@ -5,11 +5,13 @@ namespace App\Tests\Functional\Controller;
 use App\Entity\ClosingException;
 use App\Entity\Event;
 use App\Entity\EventKind;
+use App\Entity\Job;
 use App\Entity\MembershipShiftExemption;
 use App\Entity\OpeningHour;
 use App\Entity\OpeningHourKind;
 use App\Entity\Proxy;
 use App\Entity\ShiftExemption;
+use App\Entity\Task;
 use App\Tests\Functional\FunctionalTestCase;
 use App\Tests\Support\ButtonFormAssertions;
 use App\Tests\Support\ShiftScenarios;
@@ -366,6 +368,86 @@ class AdminSettingsDeleteButtonsTest extends FunctionalTestCase
         $this->assertButtonForm($crawler, $url);
     }
 
+    public function testDeletingAJobWithAValidToken(): void
+    {
+        $client = static::createClient();
+        $id = $this->aJob()->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+
+        $client->request('POST', '/admin/job/' . $id, ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'job_delete')]);
+
+        $this->assertTrue($client->getResponse()->isRedirect('/admin/job/'));
+        $this->assertSame(['Le poste a bien été supprimée !'], static::flashes($client)['success'] ?? []);
+        $this->assertNull(static::entityManager()->getRepository(Job::class)->find($id));
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testDeletingAJobWithoutAValidTokenIsForbidden(?string $token): void
+    {
+        $client = static::createClient();
+        $id = $this->aJob()->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+
+        $client->request('POST', '/admin/job/' . $id, static::buttonParameters('DELETE', $token));
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertNotNull(static::entityManager()->getRepository(Job::class)->find($id));
+    }
+
+    public function testTheJobEditPageOffersTheDeletionAsAFormWithItsToken(): void
+    {
+        $client = static::createClient();
+        $id = $this->aJob()->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+        static::entityManager()->clear();
+
+        $crawler = $client->request('GET', '/admin/job/' . $id . '/edit');
+
+        $this->assertButtonForm($crawler, '/admin/job/' . $id);
+    }
+
+    public function testDeletingATaskWithAValidToken(): void
+    {
+        $client = static::createClient();
+        $id = $this->aTask()->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_ADMIN'));
+
+        $client->request('POST', '/tasks/' . $id, ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'task_delete')]);
+
+        $this->assertTrue($client->getResponse()->isRedirect('/tasks/'));
+        $this->assertSame(['La tache a bien été supprimée !'], static::flashes($client)['success'] ?? []);
+        $this->assertNull(static::entityManager()->getRepository(Task::class)->find($id));
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testDeletingATaskWithoutAValidTokenIsForbidden(?string $token): void
+    {
+        $client = static::createClient();
+        $id = $this->aTask()->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_ADMIN'));
+
+        $client->request('POST', '/tasks/' . $id, static::buttonParameters('DELETE', $token));
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertNotNull(static::entityManager()->getRepository(Task::class)->find($id));
+    }
+
+    public function testTheTaskEditPageOffersTheDeletionAsAFormWithItsToken(): void
+    {
+        $client = static::createClient();
+        $id = $this->aTask()->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_ADMIN'));
+        static::entityManager()->clear();
+
+        $crawler = $client->request('GET', '/tasks/edit/' . $id);
+
+        $this->assertButtonForm($crawler, '/tasks/' . $id);
+    }
+
     private function anEventKind(): EventKind
     {
         $kind = new EventKind();
@@ -439,6 +521,28 @@ class AdminSettingsDeleteButtonsTest extends FunctionalTestCase
         $proxy->setOwner(static::aMembership()->getMainBeneficiary());
 
         return static::persist($proxy);
+    }
+
+    private function aJob(): Job
+    {
+        $job = new Job();
+        $job->setName('A job ' . uniqid());
+        $job->setColor('blue');
+        $job->setMinShifterAlert(2);
+        $job->setEnabled(true);
+
+        return static::persist($job);
+    }
+
+    private function aTask(): Task
+    {
+        $task = new Task();
+        $task->setTitle('A task');
+        $task->setPriority(1);
+        $task->setClosed(false);
+        $task->setDueDate(new \DateTime('+10 days'));
+
+        return static::persist($task);
     }
 
     private function aClosingException(string $date): ClosingException

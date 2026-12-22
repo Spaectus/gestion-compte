@@ -15,8 +15,10 @@
     {% include "admin/job/_form.html.twig" with { form: form } %}
 
     {% if is_granted("ROLE_SUPER_ADMIN") %}
-        {{ form_start(delete_form) }}
-        <button type="submit" class="btn waves-effect waves-light red"><i class="material-icons left">delete</i>Supprimer</button>
-        {{ form_end(delete_form) }}
+        <form method="post" action="{{ path('job_delete', {'id': job.id}) }}">
+            <input type="hidden" name="_method" value="DELETE">
+            <input type="hidden" name="_token" value="{{ csrf_token('job_delete') }}">
+            <button type="submit" class="btn waves-effect waves-light red"><i class="material-icons left">delete</i>Supprimer</button>
+        </form>
     {% endif %}
 {% endblock %}

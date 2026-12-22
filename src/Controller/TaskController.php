@@ -12,7 +12,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Form\Form;
 use Symfony\Component\HttpFoundation\Request;
 use App\Entity\Commission;
-use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 
 /**
  * Task controller.
@@ -134,7 +134,6 @@ class TaskController extends AbstractController
         return $this->render('default/task/edit.html.twig', [
             'task' => $task,
             'form' => $form->createView(),
-            'delete_form' => $this->getDeleteForm($task)->createView(),
         ]);
     }
 
@@ -142,35 +141,18 @@ class TaskController extends AbstractController
      * task delete.
      */
     #[Route(path: '/{id}', name: 'task_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, Task $task)
+    #[IsCsrfTokenValid('task_delete', tokenKey: '_token')]
+    public function deleteAction(Task $task)
     {
         $this->denyAccessUnlessGranted('delete', $task);
 
+        $em = $this->entityManager;
+        $em->remove($task);
+        $em->flush();
 
-        $form = $this->getDeleteForm($task);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->entityManager;
-            $em->remove($task);
-            $em->flush();
-
-            $this->addFlash('success', 'La tache a bien été supprimée !');
-        }
+        $this->addFlash('success', 'La tache a bien été supprimée !');
 
         return $this->redirectToRoute('tasks_list');
-    }
-
-    /**
-     * @return FormInterface
-     */
-    protected function getDeleteForm(Task $task)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('task_delete', ['id' => $task->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 
     private function getErrorMessages(Form $form)

@@ -54,11 +54,12 @@
     {{ form_end(form) }}
 
     {% if is_granted('delete',task) %}
-        {{ form_start(delete_form) }}
-        {{ form_widget(delete_form) }}
+        <form method="post" action="{{ path('task_delete', {'id': task.id}) }}">
+            <input type="hidden" name="_method" value="DELETE">
+            <input type="hidden" name="_token" value="{{ csrf_token('task_delete') }}">
         <div>
             <button type="submit" class="btn waves-effect waves-light red">Supprimer</button>
         </div>
-        {{ form_end(delete_form) }}
+        </form>
     {% endif %}
 {% endblock %}

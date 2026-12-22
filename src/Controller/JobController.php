@@ -10,12 +10,12 @@ use App\Form\JobType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
-use Symfony\Component\Form\FormInterface;
 
 /**
  * Job controller.
@@ -149,11 +149,9 @@ class JobController extends AbstractController
             return $this->redirectToRoute('job_list');
         }
 
-        $delete_form = $this->getDeleteForm($job);
-
         return $this->render('admin/job/edit.html.twig', [
             'form' => $form->createView(),
-            'delete_form' => $delete_form->createView(),
+            'job' => $job,
         ]);
     }
 
@@ -162,18 +160,13 @@ class JobController extends AbstractController
      */
     #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}', name: 'job_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, Job $job)
+    #[IsCsrfTokenValid('job_delete', tokenKey: '_token')]
+    public function deleteAction(Job $job)
     {
-
-        $form = $this->getDeleteForm($job);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->entityManager;
-            $em->remove($job);
-            $em->flush();
-            $this->addFlash('success', 'Le poste a bien été supprimée !');
-        }
+        $em = $this->entityManager;
+        $em->remove($job);
+        $em->flush();
+        $this->addFlash('success', 'Le poste a bien été supprimée !');
 
         return $this->redirectToRoute('job_list');
     }
@@ -215,17 +208,5 @@ class JobController extends AbstractController
         return $this->render('admin/job/widget_generator.html.twig', [
             'form' => $form->createView(),
         ]);
-    }
-
-    /**
-     * @return FormInterface
-     */
-    protected function getDeleteForm(Job $job)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('job_delete', ['id' => $job->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 }
