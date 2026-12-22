@@ -20,7 +20,7 @@ framework:
     property_info:
         with_constructor_extractor: true
     rate_limiter:
-        # Attempts of the password grant of /oauth/v2/token (OAuthTokenThrottleListener):
+        # Counters of the attempts. The password grant of /oauth/v2/token (OAuthTokenThrottleListener):
         # one account from one address, and one address whatever the account.
         # The tools of the cooperative ask for the tokens of all the members from
         # their own address: the second limit must leave them room.
@@ -28,12 +28,24 @@ framework:
             policy: sliding_window
             limit: 5
             interval: '1 minute'
-            cache_pool: oauth_throttle
+            cache_pool: throttle
         oauth_password_address:
             policy: sliding_window
             limit: 60
             interval: '1 minute'
-            cache_pool: oauth_throttle
+            cache_pool: throttle
+        # The login form: a failed attempt counts for an account from one address,
+        # and for an address whatever the account (login_throttling of the main firewall).
+        login_account:
+            policy: sliding_window
+            limit: 5
+            interval: '1 minute'
+            cache_pool: throttle
+        login_address:
+            policy: sliding_window
+            limit: 25
+            interval: '1 minute'
+            cache_pool: throttle
 
 when@test:
     framework:
@@ -43,6 +55,10 @@ when@test:
             oauth_password_login:
                 storage_service: test.rate_limiter.storage
             oauth_password_address:
+                storage_service: test.rate_limiter.storage
+            login_account:
+                storage_service: test.rate_limiter.storage
+            login_address:
                 storage_service: test.rate_limiter.storage
     services:
         test.rate_limiter.storage:

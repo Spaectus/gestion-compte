@@ -16,5 +16,5 @@ framework:
 
         # Namespaced pools use the above "app" backend by default
         pools:
-            # the counters of the rate limiter of the token endpoint
-            oauth_throttle: ~
+            # the counters of the rate limiters (token endpoint, login form)
+            throttle: ~

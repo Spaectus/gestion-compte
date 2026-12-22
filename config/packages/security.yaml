@@ -42,6 +42,9 @@ security:
       entry_point: form_login
       form_login:
         enable_csrf: true
+      # Too many failed attempts: the form refuses even the right password for a while
+      login_throttling:
+        limiter: app.login_throttling.limiter
       logout:
         path:   /logout
       remember_me:

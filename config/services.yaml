@@ -627,3 +627,12 @@ services:
       $size: 80
       $rating: g
       $default: robohash
+
+  # The attempts of the login form of the main firewall (login_throttling in security.yaml):
+  # the limits are the rate limiters login_address and login_account of framework.yaml.
+  app.login_throttling.limiter:
+    class: Symfony\Component\Security\Http\RateLimiter\DefaultLoginRateLimiter
+    arguments:
+      $globalFactory: '@limiter.login_address'
+      $localFactory: '@limiter.login_account'
+      $secret: '%kernel.secret%'
