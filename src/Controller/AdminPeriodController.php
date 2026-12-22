@@ -27,6 +27,7 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Form\Form;
@@ -175,35 +176,22 @@ class AdminPeriodController extends AbstractController
 
         $beneficiaries = $em->getRepository(Beneficiary::class)->findAllActive();
 
-        $periodDeleteForm = $this->createPeriodDeleteForm($period);
-
         $positionAddForm = $this->createPeriodPositionAddForm($period);
 
         $positionsBookForms = [];
-        $positionsFreeForms = [];
-        $positionsDeleteForms = [];
         foreach ($period->getPositions() as $position) {
             // book forms
             if (!$position->getShifter()) {
                 $positionsBookForms[$position->getId()] = $this->createPeriodPositionBookForm($period, $position)->createView();
             }
-            // free forms
-            else {
-                $positionsFreeForms[$position->getId()] = $this->createPeriodPositionFreeForm($period, $position)->createView();
-            }
-            // delete forms
-            $positionsDeleteForms[$position->getId()] = $this->createPeriodPositionDeleteForm($period, $position)->createView();
         }
 
         return $this->render('admin/period/edit.html.twig', [
             'form' => $form->createView(),
             'beneficiaries' => $beneficiaries,
             'period' => $period,
-            'admin_period_delete_form' => $periodDeleteForm->createView(),
             'position_add_form' => $positionAddForm->createView(),
             'positions_book_forms' => $positionsBookForms,
-            'positions_free_forms' => $positionsFreeForms,
-            'positions_delete_forms' => $positionsDeleteForms,
         ]);
     }
 
@@ -258,19 +246,15 @@ class AdminPeriodController extends AbstractController
      */
     #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}/position/{position}', name: 'admin_periodposition_delete', methods: ['DELETE'])]
-    public function deletePeriodPositionAction(Request $request, Period $period, PeriodPosition $position)
+    #[IsCsrfTokenValid('admin_periodposition_delete', tokenKey: '_token')]
+    public function deletePeriodPositionAction(Period $period, PeriodPosition $position)
     {
         $em = $this->entityManager;
 
-        $form = $this->createPeriodPositionDeleteForm($period, $position);
-        $form->handleRequest($request);
+        $em->remove($position);
+        $em->flush();
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->remove($position);
-            $em->flush();
-
-            $this->addFlash('success', 'Le poste ' . $position . ' a bien été supprimé !');
-        }
+        $this->addFlash('success', 'Le poste ' . $position . ' a bien été supprimé !');
 
         return $this->redirectToRoute('admin_period_edit', ['id' => $period->getId()]);
     }
@@ -327,29 +311,25 @@ class AdminPeriodController extends AbstractController
      */
     #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/{id}/position/{position}/free', name: 'admin_periodposition_free', methods: ['POST'])]
-    public function freePeriodPositionAction(Request $request, Period $period, PeriodPosition $position, EventDispatcherInterface $event_dispatcher, #[CurrentUser] User $current_user)
+    #[IsCsrfTokenValid('admin_periodposition_free', tokenKey: '_token')]
+    public function freePeriodPositionAction(Period $period, PeriodPosition $position, EventDispatcherInterface $event_dispatcher, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
 
-        $form = $this->createPeriodPositionFreeForm($period, $position);
-        $form->handleRequest($request);
+        // store position beneficiary & bookedTime (before position free())
+        $beneficiary = $position->getShifter();
+        $bookedTime = $position->getBookedTime();
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            // store position beneficiary & bookedTime (before position free())
-            $beneficiary = $position->getShifter();
-            $bookedTime = $position->getBookedTime();
+        // free position
+        $position->free();
+        $position->setUpdatedBy($current_user);
 
-            // free position
-            $position->free();
-            $position->setUpdatedBy($current_user);
+        $em->persist($position);
+        $em->flush();
 
-            $em->persist($position);
-            $em->flush();
+        $event_dispatcher->dispatch(new PeriodPositionFreedEvent($position, $beneficiary, $bookedTime), PeriodPositionFreedEvent::NAME);
 
-            $event_dispatcher->dispatch(new PeriodPositionFreedEvent($position, $beneficiary, $bookedTime), PeriodPositionFreedEvent::NAME);
-
-            $this->addFlash('success', 'Le poste ' . $position . ' a bien été libéré !');
-        }
+        $this->addFlash('success', 'Le poste ' . $position . ' a bien été libéré !');
 
         return $this->redirectToRoute('admin_period_edit', ['id' => $position->getPeriod()->getId()]);
     }
@@ -359,19 +339,15 @@ class AdminPeriodController extends AbstractController
      */
     #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}', name: 'admin_period_delete', methods: ['DELETE'])]
-    public function deletePeriodAction(Request $request, Period $period)
+    #[IsCsrfTokenValid('admin_period_delete', tokenKey: '_token')]
+    public function deletePeriodAction(Period $period)
     {
         $em = $this->entityManager;
 
-        $form = $this->createPeriodDeleteForm($period);
-        $form->handleRequest($request);
+        $em->remove($period);
+        $em->flush();
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->remove($period);
-            $em->flush();
-
-            $this->addFlash('success', 'Le créneau type ' . $period . ' a bien été supprimé !');
-        }
+        $this->addFlash('success', 'Le créneau type ' . $period . ' a bien été supprimé !');
 
         return $this->redirectToRoute('admin_period_index');
     }
@@ -479,20 +455,6 @@ class AdminPeriodController extends AbstractController
     }
 
     /**
-     * Creates a form to delete a period entity.
-     *
-     * @param Period $period The period entity
-     */
-    private function createPeriodDeleteForm(Period $period): FormInterface
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('admin_period_delete', ['id' => $period->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
-    }
-
-    /**
      * Creates a form to add a period position entity.
      *
      * @param Period $period The period entity
@@ -525,40 +487,6 @@ class AdminPeriodController extends AbstractController
             ->setAction($this->generateUrl('admin_periodposition_book', ['id' => $period->getId(), 'position' => $position->getId()]))
             ->setMethod('POST')
             ->add('shifter', AutocompleteBeneficiaryType::class, ['label' => 'Numéro d\'adhérent ou nom du membre', 'required' => true])
-            ->getForm()
-        ;
-    }
-
-    /**
-     * Creates a form to free a period position entity.
-     *
-     * @param Period         $period   The period entity
-     * @param PeriodPosition $position The period position entity
-     *
-     * @return Form The form
-     */
-    private function createPeriodPositionFreeForm(Period $period, PeriodPosition $position)
-    {
-        return $this->formFactory->createNamedBuilder('positions_free_forms_' . $position->getId())
-            ->setAction($this->generateUrl('admin_periodposition_free', ['id' => $period->getId(), 'position' => $position->getId()]))
-            ->setMethod('POST')
-            ->getForm()
-        ;
-    }
-
-    /**
-     * Creates a form to delete a period position entity.
-     *
-     * @param Period         $period   The period entity
-     * @param PeriodPosition $position The period position entity
-     *
-     * @return Form The form
-     */
-    private function createPeriodPositionDeleteForm(Period $period, PeriodPosition $position)
-    {
-        return $this->formFactory->createNamedBuilder('positions_delete_forms_' . $position->getId())
-            ->setAction($this->generateUrl('admin_periodposition_delete', ['id' => $period->getId(), 'position' => $position->getId()]))
-            ->setMethod('DELETE')
             ->getForm()
         ;
     }

@@ -39,12 +39,12 @@
                     le <i>{{ position.bookedTime | date_fr_full_with_time }}</i>
                     par {% include "admin/member/_partial/member_or_user_link.html.twig" with { user: position.booker, target_blank: true } %}.
                 </p>
-                {{ form_start(position_free_form) }}
-                {{ form_widget(position_free_form) }}
-                <a href="#" class="btn waves-effect waves-light orange" onclick="var r = confirm('Etes-vous sûr de vouloir libérer ce poste ?!'); if (r == true) {$(this).closest('form').submit();}; event.stopPropagation();" title="Libérer ce poste">
-                    <i class="material-icons left">lock_open</i>Libérer
-                </a>
-                {{ form_end(position_free_form) }}
+                <form method="post" action="{{ path('admin_periodposition_free', {'id': period.id, 'position': position.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('admin_periodposition_free') }}">
+                    <button type="submit" class="btn waves-effect waves-light orange" onclick="return confirm('Etes-vous sûr de vouloir libérer ce poste ?!');" title="Libérer ce poste">
+                        <i class="material-icons left">lock_open</i>Libérer
+                    </button>
+                </form>
             {% else %}
                 {{ form_start(position_book_form) }}
                 <div class="row">
@@ -65,12 +65,13 @@
         {% if not position.shifter %}
             {% if is_granted("ROLE_ADMIN") %}
                 <div class="row">
-                    {{ form_start(position_delete_form) }}
-                    {{ form_widget(position_delete_form) }}
-                    <a href="#" class="btn waves-effect waves-light red" onclick="var r = confirm('Etes-vous sûr de vouloir supprimer ce poste ?!'); if (r == true) {$(this).closest('form').submit();}; event.stopPropagation();" title="Supprimer ce poste">
-                        <i class="material-icons left">delete</i>Supprimer
-                    </a>
-                    {{ form_end(position_delete_form) }}
+                    <form method="post" action="{{ path('admin_periodposition_delete', {'id': period.id, 'position': position.id}) }}">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <input type="hidden" name="_token" value="{{ csrf_token('admin_periodposition_delete') }}">
+                        <button type="submit" class="btn waves-effect waves-light red" onclick="return confirm('Etes-vous sûr de vouloir supprimer ce poste ?!');" title="Supprimer ce poste">
+                            <i class="material-icons left">delete</i>Supprimer
+                        </button>
+                    </form>
                 </div>
             {% endif %}
         {% endif %}

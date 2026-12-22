@@ -45,7 +45,7 @@
         {% endif %}
         <ul class="collapsible">
             {% for position in positions %}
-                {% include "admin/periodposition/_partial/edit_collapsible.html.twig" with { position: position, position_free_form: positions_free_forms[position.id] ?? null, position_book_form: positions_book_forms[position.id] ?? null, position_delete_form: positions_delete_forms[position.id] ?? null } %}
+                {% include "admin/periodposition/_partial/edit_collapsible.html.twig" with { position: position, position_book_form: positions_book_forms[position.id] ?? null } %}
             {% endfor %}
         </ul>
     {% endfor %}
@@ -115,7 +115,9 @@
                     {% if use_fly_and_fixed and not period.isEmpty %}
                         <i class="material-icons grey-text tooltipped" style="vertical-align:middle;" data-tooltip="Tous les postes doivent être libérés avant de pouvoir supprimer le créneau type">info</i>
                     {% endif %}
-                    {{ form_start(admin_period_delete_form) }}
+                    <form method="post" action="{{ path('admin_period_delete', {'id': period.id}) }}">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <input type="hidden" name="_token" value="{{ csrf_token('admin_period_delete') }}">
                     <div id="remove-period-confirmation-modal" class="modal">
                         <div class="modal-content">
                             <h5><i class="material-icons left small">remove_circle_outline</i>Supprimer le créneau type</h5>
@@ -130,7 +132,7 @@
                             </button>
                         </div>
                     </div>
-                    {{ form_end(admin_period_delete_form) }}
+                    </form>
                 {% endif %}
             </div>
         </li>
