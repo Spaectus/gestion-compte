@@ -7,12 +7,15 @@ use App\Entity\Event;
 use App\Entity\Proxy;
 use App\Tests\Functional\FunctionalTestCase;
 use App\Tests\Support\Builder\MembershipBuilder;
+use App\Tests\Support\ShiftScenarios;
 
 /**
  * @internal
  */
 class EventProxyTakeTest extends FunctionalTestCase
 {
+    use ShiftScenarios;
+
     /**
      * C-BUG-3 (SPEC.11, fixed in b0c7097): taking one proxy more than
      * MAX_EVENT_PROXY_PER_MEMBER (1 in .env.test) called getOwner() on the
@@ -54,10 +57,87 @@ class EventProxyTakeTest extends FunctionalTestCase
         static::persist($proxy);
 
         $client = static::createAuthenticatedClient($giver->getMainBeneficiary()->getUser());
-        $client->request('GET', sprintf('/events/%d/proxy/%d/remove', $event->getId(), $proxy->getId()));
+        $client->request('POST', sprintf('/events/%d/proxy/%d/remove', $event->getId(), $proxy->getId()), ['_token' => static::csrfToken($client, 'event_proxy_lite_delete')]);
 
         $this->assertTrue($client->getResponse()->isRedirect('/'));
         $this->assertSame(1, static::entityManager()->getRepository(Proxy::class)->count(['event' => $event]));
+    }
+
+    public function testAnOwnerRemovesTheProxyHeWasWaitingToUse(): void
+    {
+        static::createClient();
+        $event = $this->anEvent();
+        $owner = static::persist(MembershipBuilder::aMembership()->build())->getMainBeneficiary();
+        $proxy = $this->aProxyHeldBy($owner, $event);
+        $proxyId = $proxy->getId();
+
+        $client = static::createAuthenticatedClient($owner->getUser());
+        $client->request('POST', sprintf('/events/%d/proxy/%d/remove', $event->getId(), $proxyId), ['_token' => static::csrfToken($client, 'event_proxy_lite_delete')]);
+
+        $this->assertTrue($client->getResponse()->isRedirect('/'));
+        $this->assertSame(['Ok, bien reçu'], static::flashes($client)['success'] ?? []);
+        $this->assertNull(static::entityManager()->getRepository(Proxy::class)->find($proxyId));
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testRemovingAProxyWithoutAValidTokenIsForbiddenAndChangesNothing(?string $token): void
+    {
+        static::createClient();
+        $event = $this->anEvent();
+        $owner = static::persist(MembershipBuilder::aMembership()->build())->getMainBeneficiary();
+        $proxy = $this->aProxyHeldBy($owner, $event);
+
+        $client = static::createAuthenticatedClient($owner->getUser());
+        $client->request('POST', sprintf('/events/%d/proxy/%d/remove', $event->getId(), $proxy->getId()), null === $token ? [] : ['_token' => $token]);
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertSame(1, static::entityManager()->getRepository(Proxy::class)->count(['event' => $event]));
+    }
+
+    public function testRemovingAProxyByGetIsNotAllowed(): void
+    {
+        static::createClient();
+        $event = $this->anEvent();
+        $owner = static::persist(MembershipBuilder::aMembership()->build())->getMainBeneficiary();
+        $proxy = $this->aProxyHeldBy($owner, $event);
+
+        $client = static::createAuthenticatedClient($owner->getUser());
+        $client->request('GET', sprintf('/events/%d/proxy/%d/remove', $event->getId(), $proxy->getId()));
+
+        $this->assertSame(405, $client->getResponse()->getStatusCode());
+        $this->assertSame(1, static::entityManager()->getRepository(Proxy::class)->count(['event' => $event]));
+    }
+
+    public function testTheEventPageOffersTheRemovalAsAFormWithItsToken(): void
+    {
+        static::createClient();
+        $event = $this->anEvent();
+        $event->setNeedProxy(true);
+        static::persist($event);
+        $owner = static::persist(MembershipBuilder::aMembership()->build())->getMainBeneficiary();
+        $proxy = $this->aProxyHeldBy($owner, $event);
+        $proxyId = $proxy->getId();
+        $eventId = $event->getId();
+        $username = $owner->getUser()->getUsername();
+
+        static::entityManager()->clear();
+        $client = static::createAuthenticatedClient($username);
+        $crawler = $client->request('GET', '/events/');
+
+        $form = $crawler->filterXPath(sprintf('//form[@method="post" and contains(@action, "/events/%d/proxy/%d/remove")]', $eventId, $proxyId));
+        $this->assertCount(1, $form);
+        $this->assertNotEmpty($form->filterXPath('.//input[@name="_token"]')->attr('value'));
+        $this->assertCount(1, $form->filterXPath('.//button[@type="submit"]'));
+    }
+
+    /**
+     * @return array<string, array{null|string}>
+     */
+    public static function missingOrForgedTokens(): array
+    {
+        return ['no token' => [null], 'forged token' => ['not-a-valid-token']];
     }
 
     private function anEvent(): Event

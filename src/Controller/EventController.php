@@ -10,6 +10,7 @@ use App\Entity\Proxy;
 use App\Entity\User;
 use App\Event\EventProxyCreatedEvent;
 use App\Form\ProxyType;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -377,7 +378,8 @@ class EventController extends AbstractController
      * Proxy remove.
      */
     #[IsGranted('ROLE_USER')]
-    #[Route(path: '/{id}/proxy/{proxy}/remove', name: 'event_proxy_lite_delete', methods: ['GET'])]
+    #[Route(path: '/{id}/proxy/{proxy}/remove', name: 'event_proxy_lite_delete', methods: ['POST'])]
+    #[IsCsrfTokenValid('event_proxy_lite_delete', tokenKey: '_token')]
     public function deleteProxyLiteAction(Event $event, Proxy $proxy, Request $request, #[CurrentUser] User $current_app_user)
     {
         $em = $this->entityManager;

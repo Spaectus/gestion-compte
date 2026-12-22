@@ -65,7 +65,10 @@
                     {% else %}
                         <div>
                             <b>{{ proxy_received_item.owner.membership.memberNumberWithBeneficiaryListString }}</b> accepte une procuration.
-                            <a href="{{ path("event_proxy_lite_delete",{'id':event.id,'proxy':proxy_received_item.id}) }}" class="red-text" onclick="return confirm('Etes-vous sûr ?!');">X</a>
+                            <form method="post" action="{{ path("event_proxy_lite_delete",{'id':event.id,'proxy':proxy_received_item.id}) }}" style="display: inline" onsubmit="return confirm('Etes-vous sûr ?!');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('event_proxy_lite_delete') }}">
+                                <button type="submit" class="red-text" style="background: none; border: 0; padding: 0; font: inherit; cursor: pointer">X</button>
+                            </form>
                         </div>
                     {% endif %}
                 {% endfor %}
