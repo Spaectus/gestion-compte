@@ -69,9 +69,30 @@ tables:
     strategy: truncate
     reason: OAuth client secrets (hashed, but still what a client is checked against). Cascades to the three token tables.
 
-  users_clients:
+  users_oauth2_clients:
     strategy: truncate
     reason: Join table on `oauth2_client`, which is truncated.
+
+  # Tables of the former OAuth bundle, kept next to the new ones until a migration drops them.
+  client:
+    strategy: truncate
+    reason: Former OAuth client secrets, in clear text.
+
+  access_token:
+    strategy: truncate
+    reason: Live OAuth bearer tokens of the former server.
+
+  refresh_token:
+    strategy: truncate
+    reason: Live OAuth refresh tokens of the former server.
+
+  auth_code:
+    strategy: truncate
+    reason: Live OAuth authorization codes of the former server.
+
+  users_clients:
+    strategy: truncate
+    reason: Join table on `client`, which is truncated.
 
   note:
     strategy: truncate

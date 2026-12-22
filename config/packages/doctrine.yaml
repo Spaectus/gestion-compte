@@ -7,7 +7,9 @@ doctrine:
             charset: utf8mb4
             collate: utf8mb4_unicode_ci
             row_format: DYNAMIC
-        schema_filter: ~^(?!view_)~
+        # The views are not mapped, nor are the tables of the former OAuth bundle: they stay
+        # for the former version of the application until a migration drops them.
+        schema_filter: ~^(?!view_|client$|access_token$|refresh_token$|auth_code$|users_clients$)~
 
     orm:
         auto_generate_proxy_classes: true

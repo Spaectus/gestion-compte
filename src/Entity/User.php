@@ -39,7 +39,7 @@ class User extends BaseUser
      * Many Users have Many clients.
      */
     #[ORM\ManyToMany(targetEntity: Client::class, inversedBy: 'users')]
-    #[ORM\JoinTable(name: 'users_clients', joinColumns: [new ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', onDelete: 'CASCADE')], inverseJoinColumns: [new ORM\JoinColumn(name: 'client_identifier', referencedColumnName: 'identifier', onDelete: 'CASCADE')])]
+    #[ORM\JoinTable(name: 'users_oauth2_clients', joinColumns: [new ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', onDelete: 'CASCADE')], inverseJoinColumns: [new ORM\JoinColumn(name: 'client_identifier', referencedColumnName: 'identifier', onDelete: 'CASCADE')])]
     private $clients;
 
     #[ORM\OneToMany(targetEntity: Note::class, mappedBy: 'author', cascade: ['persist', 'remove'])]
