@@ -7,12 +7,15 @@ use App\Entity\Registration;
 use App\Entity\User;
 use App\Event\HelloassoEvent;
 use App\Helper\SwipeCard;
+use App\Service\MembershipService;
 use Doctrine\ORM\EntityManager;
 use Symfony\Component\DependencyInjection\Container;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Twig\Environment;
 
 class HelloassoEventListener
 {
@@ -22,8 +25,16 @@ class HelloassoEventListener
     protected $member_email;
     private SwipeCard $swipeCardHelper;
 
-    public function __construct(EntityManager $entityManager, Container $container, MailerInterface $mailer, SwipeCard $swipeCardHelper)
-    {
+    public function __construct(
+        EntityManager $entityManager,
+        Container $container,
+        MailerInterface $mailer,
+        SwipeCard $swipeCardHelper,
+        private readonly Environment $twig,
+        private readonly UrlGeneratorInterface $router,
+        private readonly MembershipService $membershipService,
+        private readonly EventDispatcherInterface $eventDispatcher
+    ) {
         $this->swipeCardHelper = $swipeCardHelper;
         $this->em = $entityManager;
         $this->container = $container;
@@ -38,7 +49,7 @@ class HelloassoEventListener
         if ($user) {
             $this->linkPaymentToUser($user, $payment);
         } else {
-            $url = $this->container->get('router')->generate('helloasso_resolve_orphan', [
+            $url = $this->router->generate('helloasso_resolve_orphan', [
                 'id' => $payment->getId(),
                 'code' => urlencode($this->swipeCardHelper->vigenereEncode($payment->getEmail())),
             ], UrlGeneratorInterface::ABSOLUTE_URL);
@@ -85,11 +96,7 @@ class HelloassoEventListener
      */
     protected function renderView($view, array $parameters = [])
     {
-        if (!$this->container->has('twig')) {
-            throw new \LogicException('You can not use the "renderView" method if the Templating Component or the Twig Bundle are not available.');
-        }
-
-        return $this->container->get('twig')->render($view, $parameters);
+        return $this->twig->render($view, $parameters);
     }
 
     protected function linkPaymentToUser(User $user, HelloassoPayment $payment)
@@ -97,16 +104,16 @@ class HelloassoEventListener
         $beneficiary = $user->getBeneficiary();
         if ($beneficiary) {
             $membership = $beneficiary->getMembership();
-            if (!$this->container->get('membership_service')->canRegister($membership)) {
+            if (!$this->membershipService->canRegister($membership)) {
                 // throw new \LogicException('user cannot register yet');
-                $this->container->get('event_dispatcher')->dispatch(new HelloassoEvent($payment, $user), HelloassoEvent::TOO_EARLY);
+                $this->eventDispatcher->dispatch(new HelloassoEvent($payment, $user), HelloassoEvent::TOO_EARLY);
             } else {
                 $registration = new Registration();
                 $registration->setAmount($payment->getAmount());
                 $registration->setCreatedAt($payment->getDate()); // created at payment date
 
                 if ($membership->getLastRegistration()) {
-                    $expire = clone $this->container->get('membership_service')->getExpire($membership);
+                    $expire = clone $this->membershipService->getExpire($membership);
                     if ($expire >= $payment->getDate()) { // not yet expired
                         $expire->modify('+1 day');
                         $registration->setDate($expire);
@@ -133,7 +140,7 @@ class HelloassoEventListener
 
                 $this->em->flush();
 
-                $this->container->get('event_dispatcher')->dispatch(new HelloassoEvent($payment, $beneficiary->getUser()), HelloassoEvent::RE_REGISTRATION_SUCCESS);
+                $this->eventDispatcher->dispatch(new HelloassoEvent($payment, $beneficiary->getUser()), HelloassoEvent::RE_REGISTRATION_SUCCESS);
             }
         } else {
             throw new \LogicException('user without beneficiary');

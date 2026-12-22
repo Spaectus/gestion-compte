@@ -20,6 +20,7 @@ use App\Event\ShiftReminderEvent;
 use App\Event\ShiftDeletedEvent;
 use App\Helper\SwipeCard;
 use App\Twig\EditableText;
+use App\Service\MembershipService;
 use Doctrine\ORM\EntityManagerInterface;
 use Monolog\Logger;
 use Symfony\Component\DependencyInjection\Container;
@@ -27,6 +28,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Twig\Environment;
 use App\Entity\DynamicContent;
 
 class EmailingEventListener
@@ -45,8 +47,17 @@ class EmailingEventListener
     /** @var bool */
     protected $sendEmailCopyToAdminForBookedShift;
 
-    public function __construct(EntityManagerInterface $entityManager, Logger $logger, Container $container, MailerInterface $mailer, bool $sendEmailCopyToAdminForBookedShift, SwipeCard $swipeCardHelper)
-    {
+    public function __construct(
+        EntityManagerInterface $entityManager,
+        Logger $logger,
+        Container $container,
+        MailerInterface $mailer,
+        bool $sendEmailCopyToAdminForBookedShift,
+        SwipeCard $swipeCardHelper,
+        private readonly Environment $twig,
+        private readonly UrlGeneratorInterface $router,
+        private readonly MembershipService $membershipService
+    ) {
         $this->swipeCardHelper = $swipeCardHelper;
         $this->em = $entityManager;
         $this->logger = $logger;
@@ -75,7 +86,7 @@ class EmailingEventListener
         $dynamicContent = $this->em->getRepository(DynamicContent::class)->findOneByCode('PRE_MEMBERSHIP_EMAIL');
         $dynamicContent = $dynamicContent ? $dynamicContent->getContent() : ''; // the coop may have deleted it
 
-        $router = $this->container->get('router');
+        $router = $this->router;
         if (!$event->getAnonymousBeneficiary()->getJoinTo()) {
             $url = $router->generate('member_new', ['code' => $this->swipeCardHelper->vigenereEncode($emailTo)], UrlGeneratorInterface::ABSOLUTE_URL);
         } else {
@@ -113,7 +124,7 @@ class EmailingEventListener
         $dynamicContent = $this->em->getRepository(DynamicContent::class)->findOneByCode('PRE_MEMBERSHIP_EMAIL');
         $dynamicContent = $dynamicContent ? $dynamicContent->getContent() : ''; // the coop may have deleted it
 
-        $router = $this->container->get('router');
+        $router = $this->router;
         if (!$event->getAnonymousBeneficiary()->getJoinTo()) {
             $url = $router->generate('member_new', ['code' => $this->swipeCardHelper->vigenereEncode($emailTo)], UrlGeneratorInterface::ABSOLUTE_URL);
         } else {
@@ -233,9 +244,8 @@ class EmailingEventListener
         $user = $event->getUser();
         $payment = $event->getPayment();
 
-        $membershipService = $this->container->get('membership_service');
         $membership = $user->getBeneficiary()->getMembership();
-        $membershipExpiration = $membershipService->getExpire($membership);
+        $membershipExpiration = $this->membershipService->getExpire($membership);
 
         $emailObject = '[ESPACE MEMBRES] Oups ! il et trop tôt pour ré-adhérer !';
         $emailTo = $user->getEmail();
@@ -279,7 +289,7 @@ class EmailingEventListener
         $emailObject = '[ESPACE MEMBRES] Reprends ton créneau du ' . FrenchDate::format($formerShift->getStart(), 'd MMMM') . ' dans ' . $d . ' jours';
         $emailTo = $beneficiary->getEmail();
 
-        $router = $this->container->get('router');
+        $router = $this->router;
         $accept_url = $router->generate('shift_accept_reserved', ['id' => $shift->getId()], UrlGeneratorInterface::ABSOLUTE_URL);
         $reject_url = $router->generate('shift_reject_reserved', ['id' => $shift->getId()], UrlGeneratorInterface::ABSOLUTE_URL);
 
@@ -315,7 +325,7 @@ class EmailingEventListener
         $shift = $event->getShift();
         $beneficiary = $shift->getShifter();
 
-        $router = $this->container->get('router');
+        $router = $this->router;
         $home_url = $router->generate('homepage', [], UrlGeneratorInterface::ABSOLUTE_URL);
 
         // send a "confirmation" e-mail to the beneficiary
@@ -406,7 +416,7 @@ class EmailingEventListener
         $shift = $event->getShift();
         $beneficiary = $shift->getShifter();
 
-        $router = $this->container->get('router');
+        $router = $this->router;
         $home_url = $router->generate('homepage', [], UrlGeneratorInterface::ABSOLUTE_URL);
 
         $dynamicContent = $this->em->getRepository(DynamicContent::class)->findOneByCode('SHIFT_REMINDER_EMAIL');
@@ -520,7 +530,7 @@ class EmailingEventListener
         $emailObject = '[ESPACE MEMBRES] Début de ton cycle, réserve tes créneaux';
         // $emailTo: see for loop
 
-        $router = $this->container->get('router');
+        $router = $this->router;
         $home_url = $router->generate('homepage', [], UrlGeneratorInterface::ABSOLUTE_URL);
 
         // Compute cycleShiftsDuration
@@ -536,7 +546,7 @@ class EmailingEventListener
                     ->from(new Address($this->shift_email['address'], $this->shift_email['from_name']))
                     ->to($beneficiary->getEmail())
                     ->html(
-                        $this->container->get('twig')->render(
+                        $this->twig->render(
                             'emails/cycle_start.html.twig',
                             [
                                 'beneficiary' => $beneficiary,
@@ -565,7 +575,7 @@ class EmailingEventListener
         $emailObject = '[ESPACE MEMBRES] déjà la moitié de ton cycle, un tour sur ton espace membre ?';
         $emailTo = $membership->getMainBeneficiary()->getEmail();
 
-        $router = $this->container->get('router');
+        $router = $this->router;
         $home_url = $router->generate('homepage', [], UrlGeneratorInterface::ABSOLUTE_URL);
 
         // Compute cycleShiftsDuration
@@ -667,7 +677,7 @@ class EmailingEventListener
         $emailObject = '[ESPACE MEMBRES] Nouveau code boîtier clefs';
         $emailTo = $code->getRegistrar()->getEmail();
 
-        $router = $this->container->get('router');
+        $router = $this->router;
         $code_change_done_url = $router->generate('code_change_done', ['token' => $this->swipeCardHelper->vigenereEncode($code->getRegistrar()->getUsername() . ',code:' . $code->getId() . ',ts:' . time())], UrlGeneratorInterface::ABSOLUTE_URL);
 
         $email = (new Email())
@@ -702,10 +712,6 @@ class EmailingEventListener
      */
     protected function renderView($view, array $parameters = [])
     {
-        if (!$this->container->has('twig')) {
-            throw new \LogicException('You can not use the "renderView" method if the Templating Component or the Twig Bundle are not available.');
-        }
-
-        return $this->container->get('twig')->render($view, $parameters);
+        return $this->twig->render($view, $parameters);
     }
 }

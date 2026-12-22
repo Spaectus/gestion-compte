@@ -135,9 +135,6 @@ class EmailingEventListenerTest extends TestCase
             'reserve_new_shift_to_prior_shifter_delay' => 7,
             'locale' => 'fr_FR.UTF8',
         ]));
-        foreach ($services as $id => $service) {
-            $container->set($id, $service);
-        }
 
         return new EmailingEventListener(
             $this->createMock(EntityManagerInterface::class),
@@ -145,7 +142,10 @@ class EmailingEventListenerTest extends TestCase
             $container,
             $mailer,
             false,
-            new SwipeCard('secret')
+            new SwipeCard('secret'),
+            $services['twig'] ?? $this->createMock(Environment::class),
+            $services['router'] ?? $this->createMock(UrlGeneratorInterface::class),
+            $services['membership_service'] ?? $this->createMock(MembershipService::class)
         );
     }
 

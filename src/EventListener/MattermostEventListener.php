@@ -10,6 +10,7 @@ use Monolog\Logger;
 use Symfony\Component\DependencyInjection\Container;
 use App\Entity\DynamicContent;
 use App\Twig\EditableText;
+use Twig\Environment;
 
 class MattermostEventListener
 {
@@ -17,7 +18,7 @@ class MattermostEventListener
     protected $logger;
     protected $container;
 
-    public function __construct(EntityManagerInterface $entityManager, Logger $logger, Container $container)
+    public function __construct(EntityManagerInterface $entityManager, Logger $logger, Container $container, private readonly Environment $twig)
     {
         $this->em = $entityManager;
         $this->logger = $logger;

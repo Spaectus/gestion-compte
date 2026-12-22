@@ -12,9 +12,12 @@ use App\Event\ShiftDeletedEvent;
 use App\Event\ShiftFreedEvent;
 use App\Event\ShiftValidatedEvent;
 use App\Event\ShiftInvalidatedEvent;
+use App\Service\MembershipService;
+use App\Service\TimeLogService;
 use Doctrine\ORM\EntityManager;
 use Monolog\Logger;
 use Symfony\Component\DependencyInjection\Container;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Doctrine\ORM\ORMException;
 use Doctrine\ORM\OptimisticLockException;
 
@@ -50,8 +53,14 @@ class TimeLogEventListener
     protected $use_time_log_saving;
     protected $time_log_saving_shift_free_min_time_in_advance_days;
 
-    public function __construct(EntityManager $entityManager, Logger $logger, Container $container)
-    {
+    public function __construct(
+        EntityManager $entityManager,
+        Logger $logger,
+        Container $container,
+        private readonly TimeLogService $timeLogService,
+        private readonly MembershipService $membershipService,
+        private readonly EventDispatcherInterface $eventDispatcher
+    ) {
         $this->em = $entityManager;
         $this->logger = $logger;
         $this->container = $container;
@@ -112,11 +121,11 @@ class TimeLogEventListener
 
                 if ($member_counter_extra_time > 0) {
                     // first decrement the shiftTimeCount
-                    $log = $this->container->get('time_log_service')->initRegulateOptionalShiftsTimeLog($member, -1 * $member_counter_extra_time, $now_plus_one_second);
+                    $log = $this->timeLogService->initRegulateOptionalShiftsTimeLog($member, -1 * $member_counter_extra_time, $now_plus_one_second);
                     $this->em->persist($log);
                     // then increment the savingTimeCount
                     // we don't pass de $shift info because the extra time may not correspond to the shift time
-                    $log = $this->container->get('time_log_service')->initSavingTimeLog($member, $member_counter_extra_time, $now_plus_one_second);  // $shift
+                    $log = $this->timeLogService->initSavingTimeLog($member, $member_counter_extra_time, $now_plus_one_second);  // $shift
                     $this->em->persist($log);
                     $this->em->flush();
                 }
@@ -184,10 +193,10 @@ class TimeLogEventListener
                     // the member's savingTime does not have enough time
                 } else {
                     // decrement the savingTimeCount
-                    $log = $this->container->get('time_log_service')->initSavingTimeLog($member, -1 * $shift->getDuration(), null, $shift);
+                    $log = $this->timeLogService->initSavingTimeLog($member, -1 * $shift->getDuration(), null, $shift);
                     $this->em->persist($log);
                     // increment the shiftTimeCount
-                    $log = $this->container->get('time_log_service')->initShiftFreedSavingTimeLog($member, $shift->getDuration(), null, $shift);
+                    $log = $this->timeLogService->initShiftFreedSavingTimeLog($member, $shift->getDuration(), null, $shift);
                     $this->em->persist($log);
                     $this->em->flush();
                 }
@@ -249,12 +258,11 @@ class TimeLogEventListener
         }
 
         if (!$member->getFrozen()) {
-            $current_cycle_start = $this->container->get('membership_service')->getStartOfCycle($member, 0);
-            $current_cycle_end = $this->container->get('membership_service')->getEndOfCycle($member, 0);
+            $current_cycle_start = $this->membershipService->getStartOfCycle($member, 0);
+            $current_cycle_end = $this->membershipService->getEndOfCycle($member, 0);
             $currentCycleShifts = $this->em->getRepository(Shift::class)->findShiftsForMembership($member, $current_cycle_start, $current_cycle_end);
 
-            $dispatcher = $this->container->get('event_dispatcher');
-            $dispatcher->dispatch(new MemberCycleStartEvent($member, $date, $currentCycleShifts), MemberCycleStartEvent::NAME);
+            $this->eventDispatcher->dispatch(new MemberCycleStartEvent($member, $date, $currentCycleShifts), MemberCycleStartEvent::NAME);
         }
     }
 
@@ -266,7 +274,7 @@ class TimeLogEventListener
      */
     private function createShiftValidatedTimeLog(Shift $shift, ?\DateTime $date = null, $description = null)
     {
-        $log = $this->container->get('time_log_service')->initShiftValidatedTimeLog($shift, $date, $description);
+        $log = $this->timeLogService->initShiftValidatedTimeLog($shift, $date, $description);
         $this->em->persist($log);
         $this->em->flush();
     }
@@ -279,7 +287,7 @@ class TimeLogEventListener
      */
     private function createShiftInvalidatedTimeLog(Shift $shift, Membership $member, ?\DateTime $date = null, $description = null)
     {
-        $log = $this->container->get('time_log_service')->initShiftInvalidatedTimeLog($shift, $member, $date, $description);
+        $log = $this->timeLogService->initShiftInvalidatedTimeLog($shift, $member, $date, $description);
         $this->em->persist($log);
         $this->em->flush();
     }
@@ -305,7 +313,7 @@ class TimeLogEventListener
     private function createCycleBeginningLog(Membership $member, \DateTime $date)
     {
         // decrease member shiftTime by due_duration_by_cycle
-        $log = $this->container->get('time_log_service')->initCycleBeginningTimeLog($member, $date);
+        $log = $this->timeLogService->initCycleBeginningTimeLog($member, $date);
         $this->em->persist($log);
         $this->em->flush();
 
@@ -318,11 +326,11 @@ class TimeLogEventListener
         // member did extra work
         if ($member_counter_time > 0 && $member_counter_extra_time > 0) {
             // remove the extra_time from the shiftTime
-            $log = $this->container->get('time_log_service')->initRegulateOptionalShiftsTimeLog($member, -1 * $member_counter_extra_time, $date_plus_one_second);
+            $log = $this->timeLogService->initRegulateOptionalShiftsTimeLog($member, -1 * $member_counter_extra_time, $date_plus_one_second);
             $this->em->persist($log);
             if ($this->use_time_log_saving) {
                 // add the extra_time to the savingTime
-                $log = $this->container->get('time_log_service')->initSavingTimeLog($member, 1 * $member_counter_extra_time, $date_plus_one_second);
+                $log = $this->timeLogService->initSavingTimeLog($member, 1 * $member_counter_extra_time, $date_plus_one_second);
                 $this->em->persist($log);
             }
             // member has a negative shiftTimeCount...
@@ -333,9 +341,9 @@ class TimeLogEventListener
                 if ($member_saving_time > 0) {
                     $date_minus_one_day = (clone $date)->modify('-1 days');
                     // count missed shifts in the previous cycle
-                    $previous_cycle_missed_shifts_count = $this->container->get('membership_service')->getCycleShiftMissedCount($member, $date_minus_one_day);
+                    $previous_cycle_missed_shifts_count = $this->membershipService->getCycleShiftMissedCount($member, $date_minus_one_day);
                     // count freed shifts within the min_time_in_advance in the previous cycle
-                    $previous_cycle_freed_shifts_less_than_min_time_in_advance_count = $this->container->get('membership_service')->getCycleShiftFreedCount($member, $date_minus_one_day, $this->time_log_saving_shift_free_min_time_in_advance_days);
+                    $previous_cycle_freed_shifts_less_than_min_time_in_advance_count = $this->membershipService->getCycleShiftFreedCount($member, $date_minus_one_day, $this->time_log_saving_shift_free_min_time_in_advance_days);
                     // we can use the member's savings only if:
                     // - the member has no missed shifts in the previous cycle
                     // - the member has no freed shifts within the min_time_in_advance
@@ -343,10 +351,10 @@ class TimeLogEventListener
                         $missing_due_time = -1 * $member_counter_time;
                         $withdraw_from_saving = min($member_saving_time, $missing_due_time);
                         // first decrement the savingTime
-                        $log = $this->container->get('time_log_service')->initSavingTimeLog($member, -1 * $withdraw_from_saving, $date_plus_one_second);
+                        $log = $this->timeLogService->initSavingTimeLog($member, -1 * $withdraw_from_saving, $date_plus_one_second);
                         $this->em->persist($log);
                         // then increment the shiftTime
-                        $log = $this->container->get('time_log_service')->initCycleEndSavingTimeLog($member, 1 * $withdraw_from_saving, $date_plus_one_second);
+                        $log = $this->timeLogService->initCycleEndSavingTimeLog($member, 1 * $withdraw_from_saving, $date_plus_one_second);
                         $this->em->persist($log);
                     } else {
                         // not allowed to use member's saving
@@ -358,7 +366,7 @@ class TimeLogEventListener
                         if ($previous_cycle_freed_shifts_less_than_min_time_in_advance_count) {
                             $description = $description . (($previous_cycle_missed_shifts_count > 0) ? ' & ' : '') . $previous_cycle_freed_shifts_less_than_min_time_in_advance_count . ' créneau' . (($previous_cycle_freed_shifts_less_than_min_time_in_advance_count > 1) ? 'x' : '') . ' annulé' . (($previous_cycle_freed_shifts_less_than_min_time_in_advance_count > 1) ? 's' : '') . ' sous les ' . $this->time_log_saving_shift_free_min_time_in_advance_days . ' jours)';
                         }
-                        $log = $this->container->get('time_log_service')->initCycleEndSavingTimeLog($member, 0, $date_plus_one_second, $description);
+                        $log = $this->timeLogService->initCycleEndSavingTimeLog($member, 0, $date_plus_one_second, $description);
                         $this->em->persist($log);
                     }
                 }

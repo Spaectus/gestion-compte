@@ -27,6 +27,7 @@ use App\Event\ShiftReminderEvent;
 use App\Event\ShiftReservedEvent;
 use App\EventListener\EmailingEventListener;
 use App\Helper\SwipeCard;
+use App\Service\MembershipService;
 use App\Tests\Support\Builder\BeneficiaryBuilder;
 use App\Tests\Support\Builder\MembershipBuilder;
 use App\Tests\Support\Builder\ShiftBuilder;
@@ -591,7 +592,10 @@ class EmailingEventListenerTest extends KernelTestCase
             static::$kernel->getContainer(),
             static::getContainer()->get('mailer.mailer'),
             $copyToAdmin,
-            static::getContainer()->get(SwipeCard::class)
+            static::getContainer()->get(SwipeCard::class),
+            static::getContainer()->get('twig'),
+            static::getContainer()->get('router'),
+            static::getContainer()->get(MembershipService::class)
         );
     }
 

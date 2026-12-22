@@ -94,11 +94,11 @@ twig:
         role_super_admin_name: Super admin
         role_super_admin_material_icon:
         # services
-        beneficiary_service: "@beneficiary_service"
-        membership_service: "@membership_service"
-        shift_service: "@shift_service"
+        beneficiary_service: '@App\Service\BeneficiaryService'
+        membership_service: '@App\Service\MembershipService'
+        shift_service: '@App\Service\ShiftService'
         period_service: "@period_service"
-        time_log_service: "@time_log_service"
+        time_log_service: '@App\Service\TimeLogService'
         opening_hour_service: "@opening_hour_service"
         opening_hour_kind_service: "@opening_hour_kind_service"
         #open id

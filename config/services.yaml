@@ -384,7 +384,6 @@ services:
     arguments:
       $entityManager: "@doctrine.orm.entity_manager"
       $logger: "@logger"
-      $container: "@service_container"
     tags:
       - { name: kernel.event_listener, event: shift.freed, method: onShiftFreed }
   period_position_free_log_event_listener:
@@ -392,7 +391,6 @@ services:
     arguments:
       $entityManager: "@doctrine.orm.entity_manager"
       $logger: "@logger"
-      $container: "@service_container"
     tags:
       - { name: kernel.event_listener, event: period_position.freed, method: onPeriodPositionFreed }
   time_log_event_listener:
@@ -485,30 +483,6 @@ services:
   # src/Validator is not loaded as services: declared to get WeekCycleService
   App\Validator\Constraints\CycleBoundaryValidator: ~
 
-  # services
-  shift_service:
-    class: App\Service\ShiftService
-    public: true
-    arguments:
-      - "@doctrine.orm.entity_manager"
-      - '@beneficiary_service'
-      - '@membership_service'
-      - "%due_duration_by_cycle%"
-      - "%min_shift_duration%"
-      - "%new_users_start_as_beginner%"
-      - "%allow_extra_shifts%"
-      - "%max_time_in_advance_to_book_extra_shifts%"
-      - "%forbid_shift_overlap_time%"
-      - "%use_fly_and_fixed%"
-      - "%fly_and_fixed_allow_fixed_shift_free%"
-      - "%use_time_log_saving%"
-      - "%time_log_saving_shift_free_min_time_in_advance_days%"
-      - "%time_log_saving_shift_free_allow_only_if_enough_saving%"
-  shift_free_log_service:
-    class: App\Service\ShiftFreeLogService
-    public: true
-    arguments:
-      $tokenStorage: '@security.token_storage'
   period_service:
     class: App\Service\PeriodService
     public: true
@@ -518,20 +492,12 @@ services:
   week_cycle_service:
     alias: App\Service\WeekCycleService
     public: true
-  period_position_free_log_service:
-    class: App\Service\PeriodPositionFreeLogService
-    public: true
-    arguments:
-      $tokenStorage: '@security.token_storage'
+  # The names below are only asked for by the tests
   time_log_service:
-    class: App\Service\TimeLogService
+    alias: App\Service\TimeLogService
     public: true
-    arguments:
-      $em: "@doctrine.orm.entity_manager"
-      $membershipService: '@membership_service'
-      $due_duration_by_cycle: "%due_duration_by_cycle%"
-  beneficiary_service:
-    class: App\Service\BeneficiaryService
+  membership_service:
+    alias: App\Service\MembershipService
     public: true
   # Mail history: every mail goes through the RecordingMailer (see src/Mail)
   App\Mail\RecordingMailer:
@@ -561,9 +527,6 @@ services:
       $entity_manager: "@doctrine.orm.entity_manager"
       $router: "@router"
       $twig: "@twig"
-  membership_service:
-    class: App\Service\MembershipService
-    public: true
   event_service:
     class: App\Service\EventService
     public: true

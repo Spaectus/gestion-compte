@@ -762,13 +762,17 @@ class TimeLogEventListenerTest extends KernelTestCase
         $real = static::$kernel->getContainer();
 
         $container = new Container(new ParameterBag($parameters + self::DEFAULT_PARAMETERS));
-        $container->set('time_log_service', $real->get('time_log_service'));
-        $container->set('membership_service', $real->get('membership_service'));
-        $container->set('event_dispatcher', $this->dispatcher);
 
         $logger = new Logger('test', [new NullHandler()]);
 
-        return new TimeLogEventListener(static::entityManager(), $logger, $container);
+        return new TimeLogEventListener(
+            static::entityManager(),
+            $logger,
+            $container,
+            $real->get('time_log_service'),
+            $real->get('membership_service'),
+            $this->dispatcher
+        );
     }
 
     private function savingMode(array $parameters = []): array
