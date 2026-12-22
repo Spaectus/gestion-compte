@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Code;
@@ -66,13 +67,13 @@ class CodeController extends AbstractController
      */
     #[IsGranted('ROLE_USER')]
     #[Route(path: '/', name: 'codes_list', methods: ['GET'])]
-    public function listAction(Request $request)
+    public function listAction(Request $request, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
 
-        $this->logger->info('CODE : codes_list', ['username' => $this->getUser()->getUserIdentifier()]);
+        $this->logger->info('CODE : codes_list', ['username' => $current_user->getUserIdentifier()]);
 
-        if ($this->getUser()->hasRole('ROLE_ADMIN')) {
+        if ($current_user->hasRole('ROLE_ADMIN')) {
             $codes = $em->getRepository(Code::class)->findBy([], ['createdAt' => 'DESC'], 100);
             $old_codes =  null;
         } else {
@@ -99,7 +100,7 @@ class CodeController extends AbstractController
      */
     #[IsGranted('ROLE_USER')]
     #[Route(path: '/new', name: 'code_edit', methods: ['GET', 'POST'])]
-    public function newAction(Request $request)
+    public function newAction(Request $request, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
 
@@ -121,7 +122,7 @@ class CodeController extends AbstractController
             $code = new Code();
             $code->setValue($value);
             $code->setClosed(false);
-            $code->setRegistrar($this->getUser());
+            $code->setRegistrar($current_user);
 
             $em->persist($code);
 
@@ -152,10 +153,9 @@ class CodeController extends AbstractController
      */
     #[IsGranted('ROLE_USER')]
     #[Route(path: '/generate', name: 'code_generate', methods: ['GET', 'POST'])]
-    public function generateAction(Request $request, EventDispatcherInterface $event_dispatcher)
+    public function generateAction(Request $request, EventDispatcherInterface $event_dispatcher, #[CurrentUser] User $current_app_user)
     {
         $em = $this->entityManager;
-        $current_app_user = $this->getUser();
 
         $my_open_codes = $em->getRepository(Code::class)->findBy(['closed' => 0, 'registrar' => $current_app_user], ['createdAt' => 'DESC']);
         $old_codes = $em->getRepository(Code::class)->findBy(['closed' => 0], ['createdAt' => 'DESC']);
@@ -203,7 +203,7 @@ class CodeController extends AbstractController
         $em->persist($code);
         $em->flush();
 
-        $this->logger->info('CODE : code_new created', ['username' => $this->getUser()->getUserIdentifier()]);
+        $this->logger->info('CODE : code_new created', ['username' => $current_app_user->getUserIdentifier()]);
 
         $event_dispatcher->dispatch(new CodeNewEvent($code, $old_codes), CodeNewEvent::NAME);
 
