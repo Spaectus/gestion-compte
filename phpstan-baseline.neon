@@ -1153,12 +1153,6 @@ parameters:
 			path: src/Controller/ClientController.php
 
 		-
-			message: '#^Method App\\Controller\\ClientController\:\:getDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/ClientController.php
-
-		-
 			message: '#^Method App\\Controller\\ClientController\:\:listAction\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -1419,12 +1413,6 @@ parameters:
 		-
 			message: '#^Method App\\Controller\\FormationController\:\:editAction\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/Controller/FormationController.php
-
-		-
-			message: '#^Method App\\Controller\\FormationController\:\:getDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
 			count: 1
 			path: src/Controller/FormationController.php
 
@@ -1885,12 +1873,6 @@ parameters:
 			path: src/Controller/ServiceController.php
 
 		-
-			message: '#^Method App\\Controller\\ServiceController\:\:getDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/ServiceController.php
-
-		-
 			message: '#^Method App\\Controller\\ServiceController\:\:getErrorMessages\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -2095,12 +2077,6 @@ parameters:
 			path: src/Controller/SocialNetworkController.php
 
 		-
-			message: '#^Method App\\Controller\\SocialNetworkController\:\:getDeleteForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/SocialNetworkController.php
-
-		-
 			message: '#^Method App\\Controller\\SocialNetworkController\:\:listAction\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -2207,12 +2183,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Controller/TimeLogController.php
-
-		-
-			message: '#^Call to an undefined method App\\Entity\\Client\:\:getId\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Controller/UserController.php
 
 		-
 			message: '#^Method App\\Controller\\UserController\:\:createDeleteForm\(\) should return Symfony\\Component\\Form\\Form but returns Symfony\\Component\\Form\\FormInterface\<mixed\>\.$#'
@@ -8935,24 +8905,6 @@ parameters:
 			path: tests/Functional/Controller/ApiConfigControllerTest.php
 
 		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Controller/ApiShiftValidateTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Controller\\ApiShiftValidateTest\:\:postJson\(\) has parameter \$body with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Controller/ApiShiftValidateTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Controller/BeneficiaryControllerDeleteTest.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\TimeLog will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 1
@@ -8965,27 +8917,9 @@ parameters:
 			path: tests/Functional/Controller/BeneficiaryControllerDeleteTest.php
 
 		-
-			message: '#^Method App\\Tests\\Functional\\Controller\\BeneficiaryControllerDeleteTest\:\:postJson\(\) has parameter \$body with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Controller/BeneficiaryControllerDeleteTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Controller/BookingControllerAdminTest.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Shift will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 2
-			path: tests/Functional/Controller/BookingControllerAdminTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Controller\\BookingControllerAdminTest\:\:postJson\(\) has parameter \$body with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
 			path: tests/Functional/Controller/BookingControllerAdminTest.php
 
 		-
@@ -9007,46 +8941,10 @@ parameters:
 			path: tests/Functional/Controller/BookingControllerAdminTest.php
 
 		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Controller/BookingControllerTest.php
-
-		-
 			message: '#^Method App\\Tests\\Functional\\Controller\\BookingControllerTest\:\:aMembershipWithTwoBeneficiaries\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: tests/Functional/Controller/BookingControllerTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Controller\\BookingControllerTest\:\:postJson\(\) has parameter \$body with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Controller/BookingControllerTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Controller/EventProxyNoRegistrationTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Controller\\EventProxyNoRegistrationTest\:\:postJson\(\) has parameter \$body with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Controller/EventProxyNoRegistrationTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Controller/HelloassoOrphanTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Controller\\HelloassoOrphanTest\:\:postJson\(\) has parameter \$body with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Controller/HelloassoOrphanTest.php
 
 		-
 			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
@@ -9061,24 +8959,6 @@ parameters:
 			path: tests/Functional/Controller/MailControllerSendTest.php
 
 		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Controller/MemberInviteCodeTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Controller\\MemberInviteCodeTest\:\:postJson\(\) has parameter \$body with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Controller/MemberInviteCodeTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Controller/MembershipControllerBeneficiaryTest.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Membership will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 1
@@ -9091,28 +8971,10 @@ parameters:
 			path: tests/Functional/Controller/MembershipControllerBeneficiaryTest.php
 
 		-
-			message: '#^Method App\\Tests\\Functional\\Controller\\MembershipControllerBeneficiaryTest\:\:postJson\(\) has parameter \$body with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Controller/MembershipControllerBeneficiaryTest.php
-
-		-
 			message: '#^Method App\\Tests\\Functional\\Controller\\MembershipControllerBeneficiaryTest\:\:postNewBeneficiary\(\) has parameter \$client with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: tests/Functional/Controller/MembershipControllerBeneficiaryTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Controller/MembershipControllerRegistrationTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Controller\\MembershipControllerRegistrationTest\:\:postJson\(\) has parameter \$body with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Controller/MembershipControllerRegistrationTest.php
 
 		-
 			message: '#^Method App\\Tests\\Functional\\Controller\\MembershipControllerRegistrationTest\:\:postRegistration\(\) has parameter \$client with no type specified\.$#'
@@ -9121,20 +8983,8 @@ parameters:
 			path: tests/Functional/Controller/MembershipControllerRegistrationTest.php
 
 		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Controller/MembershipControllerStateTest.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Membership will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Functional/Controller/MembershipControllerStateTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Controller\\MembershipControllerStateTest\:\:postJson\(\) has parameter \$body with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
 			count: 1
 			path: tests/Functional/Controller/MembershipControllerStateTest.php
 
@@ -9157,12 +9007,6 @@ parameters:
 			path: tests/Functional/Controller/MembershipControllerTest.php
 
 		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Controller/ShiftControllerBookTest.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNull\(\) with DateTime will always evaluate to false\.$#'
 			identifier: method.impossibleType
 			count: 1
@@ -9173,18 +9017,6 @@ parameters:
 			identifier: missingType.parameter
 			count: 1
 			path: tests/Functional/Controller/ShiftControllerBookTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Controller\\ShiftControllerBookTest\:\:postJson\(\) has parameter \$body with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Controller/ShiftControllerBookTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Controller/ShiftControllerContactFormTest.php
 
 		-
 			message: '#^Call to an undefined method Symfony\\Component\\HttpKernel\\DataCollector\\DataCollectorInterface\:\:getEvents\(\)\.$#'
@@ -9211,18 +9043,6 @@ parameters:
 			path: tests/Functional/Controller/ShiftControllerContactFormTest.php
 
 		-
-			message: '#^Method App\\Tests\\Functional\\Controller\\ShiftControllerContactFormTest\:\:postJson\(\) has parameter \$body with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Controller/ShiftControllerContactFormTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Controller/ShiftControllerFreeTest.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNull\(\) with App\\Entity\\User will always evaluate to false\.$#'
 			identifier: method.impossibleType
 			count: 1
@@ -9247,18 +9067,6 @@ parameters:
 			path: tests/Functional/Controller/ShiftControllerFreeTest.php
 
 		-
-			message: '#^Method App\\Tests\\Functional\\Controller\\ShiftControllerFreeTest\:\:postJson\(\) has parameter \$body with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Controller/ShiftControllerFreeTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Controller/ShiftControllerManageTest.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Shift will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 2
@@ -9277,12 +9085,6 @@ parameters:
 			path: tests/Functional/Controller/ShiftControllerManageTest.php
 
 		-
-			message: '#^Method App\\Tests\\Functional\\Controller\\ShiftControllerManageTest\:\:postJson\(\) has parameter \$body with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Controller/ShiftControllerManageTest.php
-
-		-
 			message: '#^Method App\\Tests\\Functional\\Controller\\ShiftControllerManageTest\:\:postValidate\(\) has parameter \$client with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -9293,18 +9095,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: tests/Functional/Controller/ShiftControllerManageTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Controller/ShiftControllerReservationTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Controller\\ShiftControllerReservationTest\:\:postJson\(\) has parameter \$body with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Controller/ShiftControllerReservationTest.php
 
 		-
 			message: '#^Method App\\Tests\\Functional\\Controller\\SmokeTest\:\:adminUrlProvider\(\) return type has no value type specified in iterable type array\.$#'
@@ -9371,18 +9161,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: tests/Functional/FunctionalTestCase.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Security/MembershipTokenSecurityTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Security\\MembershipTokenSecurityTest\:\:postJson\(\) has parameter \$body with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Security/MembershipTokenSecurityTest.php
 
 		-
 			message: '#^Parameter \#1 \$mode of method App\\Entity\\AnonymousBeneficiary\:\:setMode\(\) expects string, int given\.$#'

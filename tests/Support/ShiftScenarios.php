@@ -8,6 +8,7 @@ use App\Entity\Shift;
 use App\Tests\Support\Builder\MembershipBuilder;
 use App\Tests\Support\Builder\ShiftBuilder;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 
 /**
  * Data scenarios shared by the booking and shift controller tests.
@@ -78,11 +79,16 @@ trait ShiftScenarios
      */
     protected static function flashes(KernelBrowser $client): array
     {
-        return $client->getRequest()->getSession()->getFlashBag()->peekAll();
+        /** @var FlashBagAwareSessionInterface $session */
+        $session = $client->getRequest()->getSession();
+
+        return $session->getFlashBag()->peekAll();
     }
 
     /**
      * Sends the JSON body the booking page posts to shift_book.
+     *
+     * @param array<string, mixed> $body
      */
     protected static function postJson(KernelBrowser $client, string $url, array $body): void
     {

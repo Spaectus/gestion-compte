@@ -55,12 +55,6 @@ parameters:
 			path: src/Controller/ShiftController.php
 
 		-
-			message: '#^Method Doctrine\\Persistence\\ObjectManager\:\:flush\(\) invoked with 1 parameter, 0 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: src/Controller/UserController.php
-
-		-
 			message: '#^Property App\\Entity\\Event\:\:\$imgFile has unknown class App\\Entity\\File as its type\.$#'
 			identifier: class.notFound
 			count: 1

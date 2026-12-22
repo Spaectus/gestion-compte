@@ -31,7 +31,7 @@ class PreUserActionsTest extends FunctionalTestCase
 
         $this->assertTrue($client->getResponse()->isRedirect('http://localhost/user/pre_users'));
         $this->assertSame(['La relance a été envoyée !'], static::flashes($client)['success'] ?? []);
-        $this->assertNotNull(static::reloaded($preUser)->getRecallDate());
+        $this->assertNotNull($this->storedRecallDate($preUser));
     }
 
     /**
@@ -46,7 +46,7 @@ class PreUserActionsTest extends FunctionalTestCase
         $client->request('POST', '/user/pre_users/' . $preUser->getId() . '/recall', null === $token ? [] : ['_token' => $token]);
 
         $this->assertSame(403, $client->getResponse()->getStatusCode());
-        $this->assertNull(static::reloaded($preUser)->getRecallDate());
+        $this->assertNull($this->storedRecallDate($preUser));
     }
 
     public function testRecallByGetIsNotAllowed(): void
@@ -58,7 +58,7 @@ class PreUserActionsTest extends FunctionalTestCase
         $client->request('GET', '/user/pre_users/' . $preUser->getId() . '/recall');
 
         $this->assertSame(405, $client->getResponse()->getStatusCode());
-        $this->assertNull(static::reloaded($preUser)->getRecallDate());
+        $this->assertNull($this->storedRecallDate($preUser));
     }
 
     public function testDeleteWithAValidTokenRemovesThePreRegistration(): void
@@ -110,13 +110,21 @@ class PreUserActionsTest extends FunctionalTestCase
         return ['no token' => [null], 'forged token' => ['not-a-valid-token']];
     }
 
+    /**
+     * The recall date as stored (the entity types it as never null).
+     */
+    private function storedRecallDate(AnonymousBeneficiary $preUser): mixed
+    {
+        return static::entityManager()->getConnection()->fetchOne('SELECT recall_date FROM anonymous_beneficiary WHERE id = ?', [$preUser->getId()]) ?: null;
+    }
+
     private function aPreUser(): AnonymousBeneficiary
     {
         $registrar = static::persist(MembershipBuilder::aMembership()->build())->getMainBeneficiary()->getUser();
         $preUser = new AnonymousBeneficiary();
         $preUser->setEmail('pre-user-' . uniqid() . '@test.local');
         $preUser->setAmount('25');
-        $preUser->setMode(Registration::TYPE_CASH);
+        $preUser->setMode((string) Registration::TYPE_CASH);
         $preUser->setRegistrar($registrar);
 
         return static::persist($preUser);
