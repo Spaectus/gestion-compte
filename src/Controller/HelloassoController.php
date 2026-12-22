@@ -21,7 +21,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Form\Form;
-use Symfony\Component\Form\FormInterface;
 
 /**
  * Helloasso controller.
@@ -72,11 +71,6 @@ class HelloassoController extends AbstractController
             ->findBy([], ['createdAt' => 'DESC', 'date' => 'DESC'], $limit, ($currentPage - 1) * $limit)
         ;
 
-        $delete_forms = [];
-        foreach ($payments as $payment) {
-            $delete_forms[$payment->getId()] = $this->getPaymentDeleteForm($payment)->createView();
-        }
-
         $campaigns = [];
         $campaign_ids = array_unique(array_map(function ($payment) {
             return $payment->getCampaignId();
@@ -88,7 +82,6 @@ class HelloassoController extends AbstractController
         return $this->render('admin/helloasso/payments.html.twig', [
             'payments' => $payments,
             'campaigns' => $campaigns,
-            'delete_forms' => $delete_forms,
             'current_page' => $currentPage,
             'page_count' => $page_count,
         ]);
@@ -172,23 +165,18 @@ class HelloassoController extends AbstractController
      */
     #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/payments/{id}', name: 'helloasso_payment_remove', methods: ['DELETE'])]
-    public function removePaymentAction(Request $request, HelloassoPayment $payment)
+    #[IsCsrfTokenValid('helloasso_payment_remove', tokenKey: '_token')]
+    public function removePaymentAction(HelloassoPayment $payment)
     {
+        $em = $this->entityManager;
+        if ($payment->getRegistration()) {
+            $this->addFlash('error', 'ce paiement est lié à une adhésion');
 
-        $form = $this->getPaymentDeleteForm($payment);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->entityManager;
-            if ($payment->getRegistration()) {
-                $this->addFlash('error', 'ce paiement est lié à une adhésion');
-
-                return $this->redirectToRoute('helloasso_payments');
-            }
-            $em->remove($payment);
-            $em->flush();
-            $this->addFlash('success', 'Le paiement a bien été supprimé !');
+            return $this->redirectToRoute('helloasso_payments');
         }
+        $em->remove($payment);
+        $em->flush();
+        $this->addFlash('success', 'Le paiement a bien été supprimé !');
 
         return $this->redirectToRoute('helloasso_payments');
     }
@@ -227,18 +215,6 @@ class HelloassoController extends AbstractController
             'payment' => $payment,
             'form' => $form->createView(),
         ]);
-    }
-
-    /**
-     * @return FormInterface
-     */
-    protected function getPaymentDeleteForm(HelloassoPayment $payment)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('helloasso_payment_remove', ['id' => $payment->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 
     /**
