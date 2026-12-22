@@ -44,10 +44,12 @@
                 </div>
             </div>
             <div class="modal-footer">
-                {{ form_start(deleteForms[processUpdate.id]) }}
+                <form method="post" action="{{ path('process_update_delete', {'id': processUpdate.id}) }}">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <input type="hidden" name="_token" value="{{ csrf_token('process_update_delete') }}">
                     <a href="#!" class="modal-action modal-close waves-effect waves-green btn-flat red-text">Retour</a>
                     <button type="submit" class="btn-large waves-effect waves-light green"><i class="material-icons left">check</i> supprimer</button>
-                {{ form_end(deleteForms[processUpdate.id]) }}
+                </form>
             </div>
         </div>
         {% endif %}

@@ -13,8 +13,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\Form\FormInterface;
 
 /**
  * Process update controller. Correspond to the pages
@@ -45,11 +45,6 @@ class ProcessUpdateController extends AbstractController
         $em = $this->entityManager;
         $processUpdates = $em->getRepository(ProcessUpdate::class)->findBy([], ['date' => 'DESC']);
 
-        $delete_forms = [];
-        foreach ($processUpdates as $update) {
-            $delete_forms[$update->getId()] = $this->createDeleteForm($update)->createView();
-        }
-
         $lastShiftDate = null;
         $nbOfNew = null;
         if ($beneficiary = $current_user->getBeneficiary()) {
@@ -64,7 +59,6 @@ class ProcessUpdateController extends AbstractController
 
         return $this->render('process/list.html.twig', [
             'processUpdates' => $processUpdates,
-            'deleteForms' => $delete_forms,
             'lastShiftDate' => $lastShiftDate,
             'nbOfNew' => $nbOfNew,
         ]);
@@ -147,39 +141,18 @@ class ProcessUpdateController extends AbstractController
     }
 
     /**
-     * Creates a form to delete an entity.
-     *
-     * @param ProcessUpdate $processUpdate the entity
-     *
-     * @return FormInterface The form
-     */
-    private function createDeleteForm(ProcessUpdate $processUpdate)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('process_update_delete', ['id' => $processUpdate->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
-    }
-
-    /**
      * Delete a process update.
      */
     #[Route(path: '/{id}', name: 'process_update_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, ProcessUpdate $processUpdate)
+    #[IsCsrfTokenValid('process_update_delete', tokenKey: '_token')]
+    public function deleteAction(ProcessUpdate $processUpdate)
     {
-
         $this->denyAccessUnlessGranted('delete', $processUpdate);
 
-        $form = $this->createDeleteForm($processUpdate);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->entityManager;
-            $em->remove($processUpdate);
-            $em->flush();
-            $this->addFlash('success', "l'entrée a bien été supprimée");
-        }
+        $em = $this->entityManager;
+        $em->remove($processUpdate);
+        $em->flush();
+        $this->addFlash('success', "l'entrée a bien été supprimée");
 
         return $this->redirectToRoute('process_update_list');
     }
