@@ -16,7 +16,7 @@ class QrCodePngTest extends TestCase
      */
     public function testRendersASquarePng(): void
     {
-        $png = QrCodePng::fromText('https://example.org/sw/in/abc');
+        $png = QrCodePng::fromText('https://example.org/abc');
 
         $this->assertStringStartsWith("\x89PNG\r\n\x1a\n", $png);
         $this->assertSame([QrCodePng::SIZE, QrCodePng::SIZE], array_slice(getimagesizefromstring($png), 0, 2));

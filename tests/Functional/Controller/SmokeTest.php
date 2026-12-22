@@ -433,31 +433,6 @@ class SmokeTest extends FunctionalTestCase
     }
 
     /**
-     * Badge-scan route: must reach the controller (not be gated by the
-     * firewall) even for an unknown code, which swipeInAction handles
-     * gracefully by redirecting to homepage. The code must decode cleanly
-     * through vigenereDecode() — an arbitrary string like "bogus-code" isn't
-     * valid base64 and causes an unrelated 500 deeper in the lookup, which
-     * would defeat the purpose of this test.
-     */
-    public function testSwipeInIsNotBlockedByFirewall(): void
-    {
-        $client = static::createClient();
-        $client->request('GET', '/sw/in/' . urlencode($this->encodeInviteCode('unknown-badge-code')));
-
-        $response = $client->getResponse();
-        $this->assertTrue(
-            $response->isRedirection(),
-            sprintf('swipe_in with an unknown code should redirect (to homepage), got %d.', $response->getStatusCode())
-        );
-        $this->assertStringNotContainsString(
-            '/login',
-            $response->headers->get('Location'),
-            'swipe_in must not be gated by the terminal access_control rule.'
-        );
-    }
-
-    /**
      * bucket_show renders anonymously with display_names conditioned on
      * authentication (SEC.1-12) — must stay reachable without a session.
      */

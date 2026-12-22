@@ -90,7 +90,6 @@ class AdminPagesSmokeTest extends FunctionalTestCase
         'fos_user_security_login' => 'the login form redirects a logged-in user',
 
         // A GET that changes data or sends mail (the route should be POST: see the follow-up in the report).
-        'swipe_in' => 'logs the visitor in as the owner of the badge',
         'code_toggle' => 'GET that opens or closes a code',
         'code_change_done' => 'GET that closes every code',
         'beneficiary_set_main' => 'GET that changes the main beneficiary',
@@ -465,7 +464,6 @@ class AdminPagesSmokeTest extends FunctionalTestCase
             'shift_book_admin' => ['id' => $d['shift_free'] ?? null],
             'shift_contact_form' => ['id' => $d['shift_future'] ?? null],
             'admin_socialnetwork_edit' => ['id' => $d['social_network'] ?? null],
-            'swipe_qr' => ['code' => $d['swipe_code'] ?? null],
             'swipe_br' => ['code' => $d['swipe_code'] ?? null],
             'task_edit' => ['id' => $d['task'] ?? null],
             'timelog_new' => ['id' => $member],

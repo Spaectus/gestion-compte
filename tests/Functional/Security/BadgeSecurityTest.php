@@ -7,7 +7,6 @@ use App\Entity\Beneficiary;
 use App\Entity\Shift;
 use App\Entity\SwipeCard;
 use App\Entity\User;
-use App\Helper\QrCodePng;
 use App\Helper\SwipeCard as SwipeCardHelper;
 use App\Tests\Functional\FunctionalTestCase;
 use App\Tests\Support\Builder\BeneficiaryBuilder;
@@ -107,28 +106,7 @@ class BadgeSecurityTest extends FunctionalTestCase
      */
     public function badgeImages(): array
     {
-        return ['barcode' => ['br.png'], 'QR code' => ['qr.png']];
-    }
-
-    /**
-     * The QR code of a badge is a PNG of the badge link (C-BUG-7: the route
-     * called the endroid/qr-code 3 API while version 4 is installed, and
-     * crashed whoever asked).
-     */
-    public function testTheHolderDownloadsTheQrCodeOfTheirBadge(): void
-    {
-        static::createClient();
-        $holder = $this->aMember();
-        $card = $this->aBadge($holder->getBeneficiary());
-
-        $client = static::createAuthenticatedClient($holder);
-        $client->request('GET', sprintf('/sw/%s/qr.png', urlencode(self::encode($card->getCode()))));
-
-        $response = $client->getResponse();
-        $this->assertSame(200, $response->getStatusCode());
-        $this->assertSame('image/png', $response->headers->get('Content-Type'));
-        $this->assertStringStartsWith("\x89PNG\r\n\x1a\n", $response->getContent());
-        $this->assertSame([QrCodePng::SIZE, QrCodePng::SIZE], array_slice(getimagesizefromstring($response->getContent()), 0, 2));
+        return ['barcode' => ['br.png']];
     }
 
     /**
@@ -280,58 +258,9 @@ class BadgeSecurityTest extends FunctionalTestCase
     }
 
     /**
-     * /sw/in/{code} is public. A code that decodes to nothing ("!" is no
-     * base64) or to "0" skipped the filter on the code, so the lookup
-     * returned "the last enabled badge": with a single enabled badge in the
-     * database, the visitor was logged in as its holder.
-     *
-     * @dataProvider codesThatDecodeToAnEmptyValue
+     * The legitimate journey: a member pairs a badge with their own account.
      */
-    public function testAnonymousVisitorIsNotLoggedInAsTheOnlyBadgeHolderWithAnEmptyCode(string $code): void
-    {
-        $client = static::createClient();
-        $this->aBadge($this->aMember()->getBeneficiary());
-
-        $client->request('GET', '/sw/in/' . urlencode($code));
-
-        $this->assertNull(self::loggedInUsername($client), 'A code that names no badge opened a session.');
-        $this->assertTrue($client->getResponse()->isRedirect('/'));
-    }
-
-    /**
-     * With several enabled badges, the same request crashed (500) on a
-     * public route.
-     *
-     * @dataProvider codesThatDecodeToAnEmptyValue
-     */
-    public function testAnEmptyCodeDoesNotCrashWhenSeveralBadgesAreEnabled(string $code): void
-    {
-        $client = static::createClient();
-        $this->aBadge($this->aMember()->getBeneficiary());
-        $this->aBadge($this->aMember()->getBeneficiary());
-
-        $client->request('GET', '/sw/in/' . urlencode($code));
-
-        $this->assertTrue($client->getResponse()->isRedirect('/'), sprintf('Got %d.', $client->getResponse()->getStatusCode()));
-        $this->assertNull(self::loggedInUsername($client));
-    }
-
-    /**
-     * @return array<string, array{string}>
-     */
-    public function codesThatDecodeToAnEmptyValue(): array
-    {
-        return [
-            'not base64, decodes to an empty string' => ['!'],
-            'decodes to "0", which PHP holds for empty' => [self::encode('0')],
-        ];
-    }
-
-    /**
-     * The legitimate journey: a member pairs a badge with their own account,
-     * then logs in with its QR code.
-     */
-    public function testAMemberPairsTheirOwnBadgeThenLogsInWithIt(): void
+    public function testAMemberPairsTheirOwnBadge(): void
     {
         static::createClient();
         $holder = $this->aMember();
@@ -349,29 +278,28 @@ class BadgeSecurityTest extends FunctionalTestCase
         $this->assertSame($holder->getBeneficiary()->getId(), $card->getBeneficiary()->getId());
         $this->assertTrue($card->getEnable());
 
-        $visitor = static::createClient();
-        $visitor->request('GET', '/sw/in/' . urlencode(self::encode('200000000042')));
-
-        $this->assertSame($holder->getUsername(), self::loggedInUsername($visitor));
     }
 
     /**
-     * A disabled badge opens no session.
+     * The link that used to log the holder of a badge in is gone: the code of
+     * an enabled badge opens no session, whoever visits it: the route does not
+     * exist any more.
      */
-    public function testADisabledBadgeDoesNotLogIn(): void
+    public function testTheCodeOfABadgeOpensNoSession(): void
     {
         $client = static::createClient();
-        $card = $this->aBadge($this->aMember()->getBeneficiary(), false);
+        $card = $this->aBadge($this->aMember('ROLE_ADMIN')->getBeneficiary());
 
         $client->request('GET', '/sw/in/' . urlencode(self::encode($card->getCode())));
 
-        $this->assertNull(self::loggedInUsername($client));
+        $this->assertNull(self::loggedInUsername($client), 'The code of a badge opened a session.');
+        $this->assertSame(404, $client->getResponse()->getStatusCode());
     }
 
     /**
      * The beneficiary of the pairing form was not checked against the
      * logged-in user, so a member paired a badge of their choice with the
-     * account of another member, and /sw/in/{code} then logged them in as
+     * account of another member, and the badge then logged them in as
      * that member, with their roles.
      */
     public function testAMemberCannotPairABadgeWithTheAccountOfAnotherMember(): void
@@ -388,9 +316,6 @@ class BadgeSecurityTest extends FunctionalTestCase
 
         $status = $client->getResponse()->getStatusCode();
 
-        $visitor = static::createClient();
-        $visitor->request('GET', '/sw/in/' . urlencode(self::encode('200000000042')));
-        $this->assertNull(self::loggedInUsername($visitor), 'The badge opened a session as the other member.');
         $this->assertSame(0, static::entityManager()->getRepository(SwipeCard::class)->count(['code' => '200000000042']), 'A member paired a badge with the account of another member.');
         $this->assertSame(403, $status);
     }
