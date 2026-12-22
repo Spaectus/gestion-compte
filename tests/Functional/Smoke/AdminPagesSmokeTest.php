@@ -89,13 +89,12 @@ class AdminPagesSmokeTest extends FunctionalTestCase
         'fos_user_resetting_reset' => 'needs the password reset token of a user',
         'fos_user_security_login' => 'the login form redirects a logged-in user',
 
-        // A GET that changes data or sends mail (the route should be POST: see the follow-up in the report).
+        // Links sent by mail, so they stay GET. code_change_done closes every code: its link is signed and expires. The others
+        // only show a page that asks for a confirmation, but need data the test does not build.
+        'helloasso_resolve_orphan' => 'needs an orphan payment and the encoded email of its payer',
         'code_change_done' => 'GET that closes every code',
         'shift_accept_reserved' => 'GET that books a reserved shift',
         'shift_reject_reserved' => 'GET that rejects a reserved shift',
-        'helloasso_resolve_orphan' => 'GET that attaches an orphan payment',
-        'helloasso_confirm_resolve_orphan' => 'GET that attaches an orphan payment',
-        'helloasso_orphan_exit_and_back' => 'GET that logs the visitor out before attaching a payment',
     ];
 
     /**

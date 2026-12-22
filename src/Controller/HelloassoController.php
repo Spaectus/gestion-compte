@@ -13,6 +13,7 @@ use App\Helper\SwipeCard as SwipeCardHelper;
 use App\Providers\Helloasso\HelloassoClient;
 use App\Providers\Helloasso\HelloassoPaymentHandler;
 use Psr\Http\Client\ClientExceptionInterface;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -289,7 +290,8 @@ class HelloassoController extends AbstractController
      * @param mixed $code
      */
     #[IsGranted('ROLE_USER')]
-    #[Route(path: '/payment/{id}/confirm_resolve_orphan/{code}', name: 'helloasso_confirm_resolve_orphan', methods: ['GET'])]
+    #[Route(path: '/payment/{id}/confirm_resolve_orphan/{code}', name: 'helloasso_confirm_resolve_orphan', methods: ['POST'])]
+    #[IsCsrfTokenValid('helloasso_confirm_resolve_orphan', tokenKey: '_token')]
     public function confirmOrphan(HelloassoPayment $payment, $code, EventDispatcherInterface $event_dispatcher, SwipeCardHelper $swipeCardHelper, #[CurrentUser] User $current_user)
     {
         $code = urldecode($code);
@@ -315,7 +317,8 @@ class HelloassoController extends AbstractController
      * @param mixed $code
      */
     #[IsGranted('ROLE_USER')]
-    #[Route(path: '/payment/{id}/orphan_exit_and_back/{code}', name: 'helloasso_orphan_exit_and_back', methods: ['GET'])]
+    #[Route(path: '/payment/{id}/orphan_exit_and_back/{code}', name: 'helloasso_orphan_exit_and_back', methods: ['POST'])]
+    #[IsCsrfTokenValid('helloasso_orphan_exit_and_back', tokenKey: '_token')]
     public function orphanExitAndConfirm(Request $request, HelloassoPayment $payment, $code)
     {
         $this->tokenStorage->setToken(null);
