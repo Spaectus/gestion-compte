@@ -19,10 +19,11 @@
     </div>
     {{ form_end(form) }}
 
-    {{ form_start(delete_form) }}
-    {{ form_widget(delete_form) }}
-    <div>
-        <button type="submit" class="btn waves-effect waves-light red">Supprimer</button>
-    </div>
-    {{ form_end(delete_form) }}
+    <form method="post" action="{{ path('service_delete', {'id': service.id}) }}">
+        <input type="hidden" name="_method" value="DELETE">
+        <input type="hidden" name="_token" value="{{ csrf_token('service_delete') }}">
+        <div>
+            <button type="submit" class="btn waves-effect waves-light red">Supprimer</button>
+        </div>
+    </form>
 {% endblock %}

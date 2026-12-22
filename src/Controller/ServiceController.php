@@ -10,9 +10,9 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Form\Form;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
-use Symfony\Component\Form\FormInterface;
 
 /**
  * Service controller.
@@ -125,7 +125,7 @@ class ServiceController extends AbstractController
 
         return $this->render('admin/service/edit.html.twig', [
             'form' => $form->createView(),
-            'delete_form' => $this->getDeleteForm($service)->createView(),
+            'service' => $service,
         ]);
     }
 
@@ -134,33 +134,16 @@ class ServiceController extends AbstractController
      */
     #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}', name: 'service_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, Service $service)
+    #[IsCsrfTokenValid('service_delete', tokenKey: '_token')]
+    public function deleteAction(Service $service)
     {
+        $em = $this->entityManager;
+        $em->remove($service);
+        $em->flush();
 
-        $form = $this->getDeleteForm($service);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->entityManager;
-            $em->remove($service);
-            $em->flush();
-
-            $this->addFlash('success', 'Le service a bien été supprimé !');
-        }
+        $this->addFlash('success', 'Le service a bien été supprimé !');
 
         return $this->redirectToRoute('service_list');
-    }
-
-    /**
-     * @return FormInterface
-     */
-    protected function getDeleteForm(Service $service)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('service_delete', ['id' => $service->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 
     /**
