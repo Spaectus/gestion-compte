@@ -140,6 +140,56 @@ class EventProxyTakeTest extends FunctionalTestCase
         $this->assertCount(1, $form->filterXPath('.//button[@type="submit"]'));
     }
 
+    public function testAMemberGivesAnAnonymousProxyWithAValidToken(): void
+    {
+        static::createClient();
+        $event = $this->anEvent();
+        $giver = static::persist(MembershipBuilder::aMembership()->build());
+        $giverId = $giver->getId();
+
+        $client = static::createAuthenticatedClient($giver->getMainBeneficiary()->getUser());
+        $client->request('POST', sprintf('/events/%d/proxy/give', $event->getId()), ['_token' => static::csrfToken($client, 'event_proxy_give_anonymous')]);
+
+        $this->assertTrue($client->getResponse()->isRedirect('/'));
+        $this->assertSame(['Procuration acceptée !'], static::flashes($client)['success'] ?? []);
+        $proxy = static::entityManager()->getRepository(Proxy::class)->findOneBy(['event' => $event]);
+        $this->assertSame($giverId, $proxy->getGiver()->getId());
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testGivingAnAnonymousProxyWithoutAValidTokenIsForbiddenAndChangesNothing(?string $token): void
+    {
+        static::createClient();
+        $event = $this->anEvent();
+        $giver = static::persist(MembershipBuilder::aMembership()->build());
+
+        $client = static::createAuthenticatedClient($giver->getMainBeneficiary()->getUser());
+        $client->request('POST', sprintf('/events/%d/proxy/give', $event->getId()), null === $token ? [] : ['_token' => $token]);
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertSame(0, static::entityManager()->getRepository(Proxy::class)->count(['event' => $event]));
+    }
+
+    public function testTheProxyPageOffersTheAnonymousProxyAsAFormWithItsToken(): void
+    {
+        static::createClient();
+        $event = $this->anEvent();
+        $event->setAnonymousProxy(true);
+        static::persist($event);
+        $giver = static::persist(MembershipBuilder::aMembership()->build());
+
+        $client = static::createAuthenticatedClient($giver->getMainBeneficiary()->getUser());
+        $crawler = $client->request('GET', sprintf('/events/%d/proxy/give', $event->getId()));
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $form = $crawler->filterXPath(sprintf('//form[@method="post" and @action="/events/%d/proxy/give"]', $event->getId()))
+            ->reduce(fn ($node) => $node->filterXPath('.//input[@name="_token"]')->count() > 0);
+        $this->assertCount(1, $form);
+        $this->assertNotEmpty($form->filterXPath('.//input[@name="_token"]')->attr('value'));
+    }
+
     private function anEvent(): Event
     {
         $event = new Event();

@@ -65,12 +65,13 @@
 
 {% if event.anonymousProxy %}
     {% if confirm_form is not defined %}
-        {{ form_start(form) }}
+        <form method="post" action="{{ path('event_proxy_give', {'id': event.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('event_proxy_give_anonymous') }}">
         <h6>Donner ma procuration à une personne qui se propose</h6>
         <div>
             <button type="submit" class="btn green">Oui, Merci à elle !</button>
         </div>
-        {{ form_end(form) }}
+        </form>
     {% endif %}
 {% endif %}
 {% endblock %}

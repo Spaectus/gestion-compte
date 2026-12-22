@@ -17,6 +17,7 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Entity\EventKind;
 
@@ -181,16 +182,12 @@ class EventController extends AbstractController
             return $this->redirectToRoute('homepage');
         }
 
-        // default proxy form
-        $form = $this->createFormBuilder()
-            ->setAction($this->generateUrl('event_proxy_give', ['id' => $event->getId()]))
-            ->setMethod('POST')
-            ->getForm()
-        ;
-        $form->handleRequest($request);
+        // anonymousProxy ? The button posts without field and without beneficiary in the URL
+        if ($request->isMethod('POST') && !$request->query->has('beneficiary')) {
+            if (!$this->isCsrfTokenValid('event_proxy_give_anonymous', $request->request->get('_token'))) {
+                throw new AccessDeniedHttpException('Invalid CSRF token.');
+            }
 
-        // anonymousProxy ?
-        if ($form->isSubmitted() && $form->isValid()) {
             $proxy = $em->getRepository(Proxy::class)->findOneBy(['event' => $event, 'giver' => null]);
             if (!$proxy) {
                 $proxy = new Proxy();
@@ -262,7 +259,6 @@ class EventController extends AbstractController
 
                 return $this->render('default/event/proxy/give.html.twig', [
                     'event' => $event,
-                    'form' => $form->createView(),
                     'confirm_form' => $confirm_form->createView(),
                 ]);
 
@@ -282,7 +278,6 @@ class EventController extends AbstractController
 
         return $this->render('default/event/proxy/give.html.twig', [
             'event' => $event,
-            'form' => $form->createView(),
             'search_form' => $search_form->createView(),
         ]);
     }
