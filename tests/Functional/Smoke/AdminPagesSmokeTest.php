@@ -96,7 +96,6 @@ class AdminPagesSmokeTest extends FunctionalTestCase
         'helloasso_resolve_orphan' => 'GET that attaches an orphan payment',
         'helloasso_confirm_resolve_orphan' => 'GET that attaches an orphan payment',
         'helloasso_orphan_exit_and_back' => 'GET that logs the visitor out before attaching a payment',
-        'user_client_remove' => 'GET that revokes the access of an OAuth client',
     ];
 
     /**

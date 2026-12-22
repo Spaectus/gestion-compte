@@ -112,7 +112,7 @@
                         </thead>
                         <tbody>
                         {% for client in app.user.clients %}
-                            <tr id="client_{{ client.id }}">
+                            <tr id="client_{{ client.identifier }}">
                                 <td>
                                     {% if client.service.logo %}
                                         <img src="{{ asset(vich_uploader_asset(client.service, 'logoFile')) | imagine_filter('service_logo') }}"
@@ -128,8 +128,10 @@
                                     {{ client.service.description }}
                                 </td>
                                 <td>
-                                    <a href="{{ path('user_client_remove',{'username':app.user.username,'client_id':client.id}) }}"
-                                    class="btn-floating red left"><i class="material-icons">close</i></a>
+                                    <form method="post" action="{{ path('user_client_remove',{'username':app.user.username,'client_id':client.identifier}) }}" style="display: inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('user_client_remove') }}">
+                                        <button type="submit" class="btn-floating red left"><i class="material-icons">close</i></button>
+                                    </form>
                                 </td>
                             </tr>
                         {% endfor %}

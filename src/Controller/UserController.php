@@ -285,7 +285,8 @@ class UserController extends AbstractController
      *
      * @param mixed $client_id
      */
-    #[Route(path: '/{username}/remove_client/{client_id}', name: 'user_client_remove', methods: ['GET', 'POST'])]
+    #[Route(path: '/{username}/remove_client/{client_id}', name: 'user_client_remove', methods: ['POST'])]
+    #[IsCsrfTokenValid('user_client_remove', tokenKey: '_token')]
     public function removeClientUserAction(User $user, $client_id, #[CurrentUser] User $current_user)
     {
         if (!$this->isGranted('IS_AUTHENTICATED_FULLY')) {
@@ -296,10 +297,10 @@ class UserController extends AbstractController
         }
         if ($client_id) {
             $client = $this->entityManager->getRepository(Client::class)->find($client_id);
-            if ($client->getId()) {
+            if ($client) {
                 if ($user->getClients()->contains($client)) {
                     $user->removeClient($client);
-                    $this->entityManager->flush($user);
+                    $this->entityManager->flush();
                     $this->addFlash('success', 'Le service a bien été supprimé de votre compte');
                 } else {
                     $this->addFlash('error', 'ce client n\'est pas associé à votre compte');
