@@ -3,21 +3,13 @@
 namespace App\Twig\Extension;
 
 use App\Service\MembershipService;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 
 class MembershipExtension extends AbstractExtension
 {
-    private $container;
-
-    /** @var MembershipService */
-    private $membershipService;
-
-    public function __construct(ContainerInterface $container)
+    public function __construct(private readonly MembershipService $membershipService)
     {
-        $this->container = $container;
-        $this->membershipService = $this->container->get('membership_service');
     }
 
     public function getFilters(): array

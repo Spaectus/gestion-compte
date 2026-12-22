@@ -4,6 +4,7 @@
 
 namespace App\Validator\Constraints;
 
+use App\Service\MembershipService;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
@@ -11,13 +12,11 @@ use Symfony\Component\Validator\ConstraintValidator;
 class BeneficiaryCanHostValidator extends ConstraintValidator
 {
     private $container;
-    private $memberService;
     private $maximum_nb_of_beneficiaries_in_membership;
 
-    public function __construct(ContainerInterface $container)
+    public function __construct(ContainerInterface $container, private readonly MembershipService $memberService)
     {
         $this->container = $container;
-        $this->memberService = $container->get('membership_service');
         $this->maximum_nb_of_beneficiaries_in_membership = $this->container->getParameter('maximum_nb_of_beneficiaries_in_membership');
     }
 

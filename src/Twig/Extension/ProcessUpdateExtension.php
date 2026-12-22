@@ -5,17 +5,14 @@ namespace App\Twig\Extension;
 use App\Entity\Beneficiary;
 use App\Entity\ProcessUpdate;
 use App\Entity\Shift;
-use Symfony\Component\DependencyInjection\ContainerInterface;
+use Doctrine\Persistence\ManagerRegistry;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 
 class ProcessUpdateExtension extends AbstractExtension
 {
-    private $container;
-
-    public function __construct(ContainerInterface $container)
+    public function __construct(private readonly ManagerRegistry $doctrine)
     {
-        $this->container = $container;
     }
 
     public function getFilters(): array
@@ -31,7 +28,7 @@ class ProcessUpdateExtension extends AbstractExtension
     // can return null in sore rare cases
     public function last_shift_date(Beneficiary $beneficiary)
     {
-        $lastShifted = $this->container->get('doctrine')->getManager()->getRepository(Shift::class)->findLastShifted($beneficiary);
+        $lastShifted = $this->doctrine->getManager()->getRepository(Shift::class)->findLastShifted($beneficiary);
         if ($lastShifted) {
             return $lastShifted->getStart();
         }
@@ -41,12 +38,12 @@ class ProcessUpdateExtension extends AbstractExtension
 
     public function updates_list_from_date(\DateTime $date)
     {
-        return $this->container->get('doctrine')->getManager()->getRepository(ProcessUpdate::class)->findFrom($date);
+        return $this->doctrine->getManager()->getRepository(ProcessUpdate::class)->findFrom($date);
     }
 
     public function count_updates_list_from_date(\DateTime $date)
     {
-        return $this->container->get('doctrine')->getManager()->getRepository(ProcessUpdate::class)->countFrom($date);
+        return $this->doctrine->getManager()->getRepository(ProcessUpdate::class)->countFrom($date);
     }
 
     public function w3c_to_date($w3c)

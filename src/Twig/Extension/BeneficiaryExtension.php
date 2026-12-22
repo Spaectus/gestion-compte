@@ -2,20 +2,15 @@
 
 namespace App\Twig\Extension;
 
-use Symfony\Component\DependencyInjection\ContainerInterface;
+use App\Service\BeneficiaryService;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 class BeneficiaryExtension extends AbstractExtension
 {
-    private $container;
-    private $beneficiaryService;
-
-    public function __construct(ContainerInterface $container)
+    public function __construct(private readonly BeneficiaryService $beneficiaryService)
     {
-        $this->container = $container;
-        $this->beneficiaryService = $this->container->get('beneficiary_service');
     }
 
     public function getFilters(): array
