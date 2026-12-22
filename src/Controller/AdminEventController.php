@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Beneficiary;
 use App\Entity\Event;
@@ -158,10 +160,9 @@ class AdminEventController extends AbstractController
      */
     #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/new', name: 'admin_event_new', methods: ['GET', 'POST'])]
-    public function newAction(Request $request)
+    public function newAction(Request $request, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $event = new Event();
         $form = $this->createForm(EventType::class, $event);
@@ -187,10 +188,9 @@ class AdminEventController extends AbstractController
      */
     #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/{id}/edit', name: 'admin_event_edit', methods: ['GET', 'POST'])]
-    public function editAction(Request $request, Event $event)
+    public function editAction(Request $request, Event $event, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $form = $this->createForm(EventType::class, $event);
         $form->handleRequest($request);
