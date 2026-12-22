@@ -477,7 +477,7 @@ class Membership
     /**
      * Get lastRegistration.
      *
-     * @return Registration
+     * @return false|Registration
      */
     public function getLastRegistration()
     {
