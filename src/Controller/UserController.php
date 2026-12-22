@@ -322,19 +322,15 @@ class UserController extends AbstractController
      */
     #[IsGranted('ROLE_SUPER_ADMIN')]
     #[Route(path: '/{id}/delete', name: 'user_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, User $user)
+    #[IsCsrfTokenValid('user_delete', tokenKey: '_token')]
+    public function deleteAction(User $user)
     {
         $em = $this->entityManager;
 
-        $form = $this->createDeleteForm($user);
-        $form->handleRequest($request);
+        $em->remove($user);
+        $em->flush();
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->remove($user);
-            $em->flush();
-
-            $this->addFlash('success', "L'utilisateur a bien été supprimé");
-        }
+        $this->addFlash('success', "L'utilisateur a bien été supprimé");
 
         return $this->redirectToRoute('user_index');
     }
@@ -393,22 +389,6 @@ class UserController extends AbstractController
         $this->addFlash('success', 'La pré-adhésion a bien été supprimée');
 
         return $this->redirectToRoute('pre_user_index');
-    }
-
-    /**
-     * Creates a form to delete a user entity.
-     *
-     * @param User $user The user entity
-     *
-     * @return Form The form
-     */
-    private function createDeleteForm(User $user)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('user_delete', ['id' => $user->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 
     private function getErrorMessages(Form $form)

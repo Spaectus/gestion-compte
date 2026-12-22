@@ -178,6 +178,47 @@ class ListDeleteButtonsTest extends FunctionalTestCase
         $this->assertButtonForm($crawler, '/registrations/' . $kept->getId() . '/remove');
     }
 
+    public function testDeletingAUserWithAValidToken(): void
+    {
+        $client = static::createClient();
+        $id = static::aUserWithRole('ROLE_ADMIN')->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+
+        $client->request('POST', '/user/' . $id . '/delete', ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'user_delete')]);
+
+        $this->assertTrue($client->getResponse()->isRedirect('/admin/users'));
+        $this->assertSame(["L'utilisateur a bien été supprimé"], static::flashes($client)['success'] ?? []);
+        $this->assertNull(static::entityManager()->getRepository(User::class)->find($id));
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testDeletingAUserWithoutAValidTokenIsForbidden(?string $token): void
+    {
+        $client = static::createClient();
+        $id = static::aUserWithRole('ROLE_ADMIN')->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+
+        $client->request('POST', '/user/' . $id . '/delete', static::buttonParameters('DELETE', $token));
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertNotNull(static::entityManager()->getRepository(User::class)->find($id));
+    }
+
+    public function testTheAdministratorsListOffersTheDeletionOfAnAdministratorAsAFormWithItsToken(): void
+    {
+        $client = static::createClient();
+        $id = static::aUserWithRole('ROLE_ADMIN')->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_SUPER_ADMIN'));
+        static::entityManager()->clear();
+
+        $crawler = $client->request('GET', '/admin/admin_users');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertButtonForm($crawler, '/user/' . $id . '/delete');
+    }
+
     private function aHelloassoPayment(?Membership $membership = null): HelloassoPayment
     {
         $payment = new HelloassoPayment();

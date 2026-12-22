@@ -54,12 +54,13 @@
                                         </button>
                                     </form>
                                 {% else %}
-                                    {{ form_start(delete_forms[admin.id]) }}
-                                    {{ form_widget(delete_forms[admin.id]) }}
-                                    <a href="#" class="btn-floating waves-effect waves-light red" onclick="var r = confirm('Etes-vous sûr de vouloir supprimer cet utilisateur ?!'); if (r == true) {$(this).closest('form').submit();}; event.stopPropagation();" title="⚠️ Supprimer l'utilisateur ⚠️">
-                                        <i class="material-icons left">delete</i>
-                                    </a>
-                                    {{ form_end(delete_forms[admin.id]) }}
+                                    <form method="post" action="{{ path('user_delete', {'id': admin.id}) }}" style="display: inline">
+                                        <input type="hidden" name="_method" value="DELETE">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('user_delete') }}">
+                                        <button type="submit" class="btn-floating waves-effect waves-light red" onclick="return confirm('Etes-vous sûr de vouloir supprimer cet utilisateur ?!');" title="⚠️ Supprimer l'utilisateur ⚠️">
+                                            <i class="material-icons left">delete</i>
+                                        </button>
+                                    </form>
                                 {% endif %}
                             </td>
                         {% else %}

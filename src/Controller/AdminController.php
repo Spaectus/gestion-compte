@@ -199,18 +199,8 @@ class AdminController extends AbstractController
         $em = $this->entityManager;
 
         $admins = $em->getRepository(User::class)->findByRole('ROLE_ADMIN');
-        $delete_forms = [];
-        foreach ($admins as $admin) {
-            $delete_forms[$admin->getId()] = $this->createFormBuilder()
-                ->setAction($this->generateUrl('user_delete', ['id' => $admin->getId()]))
-                ->setMethod('DELETE')
-                ->getForm()->createView()
-            ;
-        }
-
         return $this->render('admin/user/admin_list.html.twig', [
             'admins' => $admins,
-            'delete_forms' => $delete_forms,
         ]);
     }
 
