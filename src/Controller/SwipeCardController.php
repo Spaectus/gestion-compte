@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Beneficiary;
 use App\Helper\SwipeCard as SwipeCardHelper;
@@ -49,7 +51,7 @@ class SwipeCardController extends AbstractController
      */
     #[IsGranted('ROLE_USER')]
     #[Route(path: '/activate', name: 'activate_swipe', methods: ['POST'])]
-    public function activateSwipeCardAction(Request $request)
+    public function activateSwipeCardAction(Request $request, #[CurrentUser] User $current_user)
     {
         if (!$this->isCsrfTokenValid(self::CSRF_TOKEN_ID, $request->request->get('_token'))) {
             $this->addFlash('error', 'Jeton de sécurité invalide, merci de réessayer.');
@@ -57,7 +59,6 @@ class SwipeCardController extends AbstractController
             return $this->redirectToRoute('homepage');
         }
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $referer = $request->headers->get('referer');
         $code = $request->request->get('code');
@@ -131,7 +132,7 @@ class SwipeCardController extends AbstractController
      */
     #[IsGranted('ROLE_USER')]
     #[Route(path: '/enable', name: 'enable_swipe', methods: ['POST'])]
-    public function enableSwipeCardAction(Request $request)
+    public function enableSwipeCardAction(Request $request, #[CurrentUser] User $current_user)
     {
         if (!$this->isCsrfTokenValid(self::CSRF_TOKEN_ID, $request->request->get('_token'))) {
             $this->addFlash('error', 'Jeton de sécurité invalide, merci de réessayer.');
@@ -139,7 +140,6 @@ class SwipeCardController extends AbstractController
             return $this->redirectToRoute('homepage');
         }
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $referer = $request->headers->get('referer');
         $code = $request->request->get('code');
@@ -186,7 +186,7 @@ class SwipeCardController extends AbstractController
      */
     #[IsGranted('ROLE_USER')]
     #[Route(path: '/disable', name: 'disable_swipe', methods: ['POST'])]
-    public function disableSwipeCardAction(Request $request)
+    public function disableSwipeCardAction(Request $request, #[CurrentUser] User $current_user)
     {
         if (!$this->isCsrfTokenValid(self::CSRF_TOKEN_ID, $request->request->get('_token'))) {
             $this->addFlash('error', 'Jeton de sécurité invalide, merci de réessayer.');
@@ -194,7 +194,6 @@ class SwipeCardController extends AbstractController
             return $this->redirectToRoute('homepage');
         }
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $referer = $request->headers->get('referer');
         $code = $request->request->get('code');
