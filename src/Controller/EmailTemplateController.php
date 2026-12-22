@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\EmailTemplate;
 use App\Form\EmailTemplateType;
@@ -55,10 +57,9 @@ class EmailTemplateController extends AbstractController
      */
     #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/new', name: 'email_template_new', methods: ['GET', 'POST'])]
-    public function newAction(Request $request, EditableText $editableText)
+    public function newAction(Request $request, EditableText $editableText, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $emailTemplate = new EmailTemplate();
         $form = $this->createForm(EmailTemplateType::class, $emailTemplate);
@@ -85,10 +86,9 @@ class EmailTemplateController extends AbstractController
      */
     #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/{id}/edit', name: 'email_template_edit', methods: ['GET', 'POST'])]
-    public function editAction(Request $request, EmailTemplate $emailTemplate, EditableText $editableText)
+    public function editAction(Request $request, EmailTemplate $emailTemplate, EditableText $editableText, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $this->denyAccessUnlessGranted('edit', $emailTemplate);
 
