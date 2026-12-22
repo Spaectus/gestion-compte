@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Membership;
 use App\Entity\Note;
@@ -330,7 +332,7 @@ class AmbassadorController extends AbstractController
      * @return RedirectResponse
      */
     #[Route(path: '/note/{member_number}', name: 'ambassador_new_note', methods: ['POST'])]
-    public function newNoteAction(Membership $member, Request $request)
+    public function newNoteAction(Membership $member, Request $request, #[CurrentUser] User $current_user)
     {
         $this->denyAccessUnlessGranted('annotate', $member);
         $note = new Note();
@@ -339,7 +341,7 @@ class AmbassadorController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
 
             $note->setSubject($member);
-            $note->setAuthor($this->getUser());
+            $note->setAuthor($current_user);
 
             $em = $this->entityManager;
             $em->persist($note);
