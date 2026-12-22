@@ -1,0 +1,7 @@
+{# Hidden form submitted by the "Supprimer" link of a note (see form_note_delete_<id>). #}
+{% if is_granted('delete', note) %}
+    <form method="post" action="{{ path('note_delete', {'id': note.id}) }}" id="form_note_delete_{{ note.id }}">
+        <input type="hidden" name="_method" value="DELETE">
+        <input type="hidden" name="_token" value="{{ csrf_token('note_delete') }}">
+    </form>
+{% endif %}

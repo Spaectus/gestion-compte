@@ -116,11 +116,9 @@ class MembershipController extends AbstractController
             'method' => 'POST',
         ]);
         $noteEditForms = [];
-        $noteDeleteForms = [];
         $new_notes_form = [];
         foreach ($member->getNotes() as $n) {
             $noteEditForms[$n->getId()] = $this->createForm(NoteType::class, $n, ['action' => $this->generateUrl('note_edit', ['id' => $n->getId()])])->createView();
-            $noteDeleteForms[$n->getId()] = $this->createNoteDeleteForm($n)->createView();
 
             $response_note = clone $note;
             $response_note->setParent($n);
@@ -211,7 +209,6 @@ class MembershipController extends AbstractController
             'note' => $note,
             'note_form' => $noteNewForm->createView(),
             'notes_form' => $noteEditForms,
-            'note_delete_forms' => $noteDeleteForms,
             'new_notes_form' => $new_notes_form,
             'new_registration_form' => $registrationForm->createView(),
             'new_beneficiary_form' => $beneficiaryForm->createView(),
@@ -1040,11 +1037,9 @@ class MembershipController extends AbstractController
 
         $notes = $em->getRepository(Note::class)->findBy(['subject' => null]);
         $noteEditForms = [];
-        $noteDeleteForms = [];
         $new_notes_form = [];
         foreach ($notes as $n) {
             $noteEditForms[$n->getId()] = $this->createForm(NoteType::class, $n, ['action' => $this->generateUrl('note_edit', ['id' => $n->getId()])])->createView();
-            $noteDeleteForms[$n->getId()] = $this->createNoteDeleteForm($n)->createView();
 
             $response_note = clone $note;
             $response_note->setParent($n);
@@ -1060,7 +1055,6 @@ class MembershipController extends AbstractController
         return $this->render('default/tools/office_tools.html.twig', [
             'note_form' => $note_form->createView(),
             'notes_form' => $noteEditForms,
-            'note_delete_forms' => $noteDeleteForms,
             'new_notes_form' => $new_notes_form,
             'notes' => $notes,
         ]);
@@ -1195,22 +1189,6 @@ class MembershipController extends AbstractController
     {
         return $this->createFormBuilder()
             ->setAction($this->generateUrl('member_delete', ['id' => $member->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
-    }
-
-    /**
-     * Creates a form to delete a note entity.
-     *
-     * @param Note $note the note entity
-     *
-     * @return FormInterface The form
-     */
-    private function createNoteDeleteForm(Note $note)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('note_delete', ['id' => $note->getId()]))
             ->setMethod('DELETE')
             ->getForm()
         ;

@@ -62,9 +62,7 @@
             </p>
         {% endif %}
     </div>
-    {{ form_start(note_delete_forms[note.id], {'attr': {'id': 'form_note_delete_'~note.id }}) }}
-    {{ form_widget(note_delete_forms[note.id]) }}
-    {{ form_end(note_delete_forms[note.id]) }}
+    {% include "user/_partial/note_delete_form.html.twig" with { note: note } %}
     <div class="modal-footer">
         <a href="#!" class="modal-action modal-close btn-flat">Retour</a>
         {% if is_granted("delete",note) %}

@@ -34,9 +34,7 @@
                     {{ child.textWithBr  | markdown | raw }}
                 </p>
             </div>
-                {{ form_start(note_delete_forms[child.id], {'attr': {'id': 'form_note_delete_'~child.id }}) }}
-                {{ form_widget(note_delete_forms[child.id]) }}
-                {{ form_end(note_delete_forms[child.id]) }}
+                {% include "user/_partial/note_delete_form.html.twig" with { note: child } %}
             {% endfor %}
             {{ form_start(new_notes_form[note.id], {'attr': {'id': 'new_note_form_child_'~note.id ,'class':'reply'}}) }}
             {{ form_row(new_notes_form[note.id].text, {'id': 'note_text_reply_'~note.id}) }}
@@ -71,11 +69,7 @@
         {{ form_row(notes_form[note.id].text, {'id': 'note_text_edit_'~note.id}) }}
         {{ form_end(notes_form[note.id]) }}
 
-        {% if is_granted('delete',note) %}
-        {{ form_start(note_delete_forms[note.id], {'attr': {'id': 'form_note_delete_'~note.id }}) }}
-        {{ form_widget(note_delete_forms[note.id]) }}
-        {{ form_end(note_delete_forms[note.id]) }}
-        {% endif %}
+        {% include "user/_partial/note_delete_form.html.twig" with { note: note } %}
     </div>
     <div class="modal-footer">
         <a href="#!" class="modal-action modal-close waves-effect waves-green btn-flat">retour</a>

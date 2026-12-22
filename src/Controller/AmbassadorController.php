@@ -311,22 +311,6 @@ class AmbassadorController extends AbstractController
     }
 
     /**
-     * Creates a form to delete a note entity.
-     *
-     * @param Note $note the note entity
-     *
-     * @return FormInterface The form
-     */
-    private function createNoteDeleteForm(Note $note)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('note_delete', ['id' => $note->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
-    }
-
-    /**
      * Create a note.
      *
      * @return RedirectResponse

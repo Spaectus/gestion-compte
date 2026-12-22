@@ -13,8 +13,8 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\Form\FormInterface;
 
 /**
  * Note controller.
@@ -106,40 +106,20 @@ class NoteController extends AbstractController
     }
 
     /**
-     * Creates a form to delete a note entity.
-     *
-     * @param Note $note the note entity
-     *
-     * @return FormInterface The form
-     */
-    private function createNoteDeleteForm(Note $note)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('note_delete', ['id' => $note->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
-    }
-
-    /**
      * Delete a note.
      */
     #[Route(path: '/note/{id}', name: 'note_delete', methods: ['DELETE'])]
-    public function deleteNoteAction(Request $request, Note $note)
+    #[IsCsrfTokenValid('note_delete', tokenKey: '_token')]
+    public function deleteNoteAction(Note $note)
     {
         $this->denyAccessUnlessGranted('delete', $note);
 
-        $form = $this->createNoteDeleteForm($note);
-        $form->handleRequest($request);
-
         $member = $note->getSubject();
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->entityManager;
-            $em->remove($note);
-            $em->flush();
-            $this->addFlash('success', 'la note a bien été supprimée');
-        }
+        $em = $this->entityManager;
+        $em->remove($note);
+        $em->flush();
+        $this->addFlash('success', 'la note a bien été supprimée');
 
         if ($member) {
             return $this->redirectToShow($member);
