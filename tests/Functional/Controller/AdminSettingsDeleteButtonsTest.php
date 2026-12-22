@@ -4,6 +4,8 @@ namespace App\Tests\Functional\Controller;
 
 use App\Entity\ClosingException;
 use App\Entity\EventKind;
+use App\Entity\MembershipShiftExemption;
+use App\Entity\OpeningHour;
 use App\Entity\OpeningHourKind;
 use App\Entity\ShiftExemption;
 use App\Tests\Functional\FunctionalTestCase;
@@ -185,6 +187,98 @@ class AdminSettingsDeleteButtonsTest extends FunctionalTestCase
         }
     }
 
+    public function testDeletingAnUpcomingMembershipShiftExemptionWithAValidToken(): void
+    {
+        $client = static::createClient();
+        $id = $this->aMembershipShiftExemption('+10 days')->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_USER_MANAGER'));
+
+        $client->request('POST', '/admin/membershipshiftexemption/' . $id, ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'admin_membershipshiftexemption_delete')]);
+
+        $this->assertTrue($client->getResponse()->isRedirect('/admin/membershipshiftexemption/'));
+        $this->assertSame(['L\'exemption de créneau a bien été supprimée !'], static::flashes($client)['success'] ?? []);
+        $this->assertNull(static::entityManager()->getRepository(MembershipShiftExemption::class)->find($id));
+    }
+
+    public function testAnExemptionAlreadyStartedIsKeptForAUserManagerEvenWithAValidToken(): void
+    {
+        $client = static::createClient();
+        $id = $this->aMembershipShiftExemption('-10 days')->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_USER_MANAGER'));
+
+        $client->request('POST', '/admin/membershipshiftexemption/' . $id, ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'admin_membershipshiftexemption_delete')]);
+
+        $this->assertTrue($client->getResponse()->isRedirect('/admin/membershipshiftexemption/' . $id . '/edit'));
+        $this->assertNotNull(static::entityManager()->getRepository(MembershipShiftExemption::class)->find($id));
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testDeletingAMembershipShiftExemptionWithoutAValidTokenIsForbidden(?string $token): void
+    {
+        $client = static::createClient();
+        $id = $this->aMembershipShiftExemption('+10 days')->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_USER_MANAGER'));
+
+        $client->request('POST', '/admin/membershipshiftexemption/' . $id, static::buttonParameters('DELETE', $token));
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertNotNull(static::entityManager()->getRepository(MembershipShiftExemption::class)->find($id));
+    }
+
+    public function testTheMembershipShiftExemptionEditPageOffersTheDeletionAsAFormWithItsToken(): void
+    {
+        $client = static::createClient();
+        $id = $this->aMembershipShiftExemption('+10 days')->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_USER_MANAGER'));
+        static::entityManager()->clear();
+
+        $crawler = $client->request('GET', '/admin/membershipshiftexemption/' . $id . '/edit');
+
+        $this->assertButtonForm($crawler, '/admin/membershipshiftexemption/' . $id);
+    }
+
+    public function testDeletingAnOpeningHourWithAValidToken(): void
+    {
+        $client = static::createClient();
+        $id = $this->anOpeningHour()->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_ADMIN'));
+
+        $client->request('POST', '/admin/openinghours/' . $id, ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'admin_openinghour_delete')]);
+
+        $this->assertTrue($client->getResponse()->isRedirect('/admin/openinghours/'));
+        $this->assertSame(["L'horaire a bien été supprimée !"], static::flashes($client)['success'] ?? []);
+        $this->assertNull(static::entityManager()->getRepository(OpeningHour::class)->find($id));
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testDeletingAnOpeningHourWithoutAValidTokenIsForbidden(?string $token): void
+    {
+        $client = static::createClient();
+        $id = $this->anOpeningHour()->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_ADMIN'));
+
+        $client->request('POST', '/admin/openinghours/' . $id, static::buttonParameters('DELETE', $token));
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertNotNull(static::entityManager()->getRepository(OpeningHour::class)->find($id));
+    }
+
+    public function testTheOpeningHourEditPageOffersTheDeletionAsAFormWithItsToken(): void
+    {
+        $client = static::createClient();
+        $id = $this->anOpeningHour()->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_ADMIN'));
+        static::entityManager()->clear();
+
+        $crawler = $client->request('GET', '/admin/openinghours/edit/' . $id);
+
+        $this->assertButtonForm($crawler, '/admin/openinghours/' . $id);
+    }
+
     private function anEventKind(): EventKind
     {
         $kind = new EventKind();
@@ -208,6 +302,37 @@ class AdminSettingsDeleteButtonsTest extends FunctionalTestCase
         $exemption->setName('An exemption ' . uniqid());
 
         return static::persist($exemption);
+    }
+
+    private function aMembershipShiftExemption(string $start): MembershipShiftExemption
+    {
+        $kind = new ShiftExemption();
+        $kind->setName('An exemption ' . uniqid());
+
+        $exemption = new MembershipShiftExemption();
+        $exemption->setShiftExemption($kind);
+        $exemption->setDescription('A reason');
+        $exemption->setMembership(static::aMembership());
+        $exemption->setStart(new \DateTime($start));
+        $exemption->setEnd(new \DateTime($start . ' +30 days'));
+
+        return static::persist($exemption, $kind);
+    }
+
+    private function anOpeningHour(): OpeningHour
+    {
+        $kind = new OpeningHourKind();
+        $kind->setName('A kind ' . uniqid());
+        $kind->setEnabled(false);
+
+        $hour = new OpeningHour();
+        $hour->setDayOfWeek(1);
+        $hour->setStart(new \DateTime('09:00'));
+        $hour->setEnd(new \DateTime('18:00'));
+        $hour->setClosed(false);
+        $hour->setKind($kind);
+
+        return static::persist($hour, $kind);
     }
 
     private function aClosingException(string $date): ClosingException

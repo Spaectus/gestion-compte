@@ -10,11 +10,11 @@ use App\Form\AutocompleteMembershipType;
 use App\Service\MembershipService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
-use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use App\Entity\ShiftExemption;
@@ -194,7 +194,6 @@ class AdminMembershipShiftExemptionController extends AbstractController
         return $this->render('admin/membershipshiftexemption/edit.html.twig', [
             'membershipShiftExemption' => $membershipShiftExemption,
             'form' => $form->createView(),
-            'delete_form' => $this->getDeleteForm($membershipShiftExemption)->createView(),
         ]);
     }
 
@@ -203,42 +202,24 @@ class AdminMembershipShiftExemptionController extends AbstractController
      */
     #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/{id}', name: 'admin_membershipshiftexemption_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, MembershipShiftExemption $membershipShiftExemption, #[CurrentUser] User $current_user)
+    #[IsCsrfTokenValid('admin_membershipshiftexemption_delete', tokenKey: '_token')]
+    public function deleteAction(MembershipShiftExemption $membershipShiftExemption, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
 
-        $form = $this->getDeleteForm($membershipShiftExemption);
-        $form->handleRequest($request);
+        $today = new \DateTime('now');
+        $today->setTime(0, 0, 0);
+        if (($membershipShiftExemption->getStart() < $today) && !$current_user->hasRole('ROLE_SUPER_ADMIN')) {
+            $this->addFlash('warning', 'Vous n\'avez pas les droits pour supprimer une exemption déjà commencée');
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $today = new \DateTime('now');
-            $today->setTime(0, 0, 0);
-            if (($membershipShiftExemption->getStart() < $today) && !$current_user->hasRole('ROLE_SUPER_ADMIN')) {
-                $this->addFlash('warning', 'Vous n\'avez pas les droits pour supprimer une exemption déjà commencée');
-
-                return $this->redirectToRoute('admin_membershipshiftexemption_edit', ['id' => $membershipShiftExemption->getId()]);
-            }
-
-            $em->remove($membershipShiftExemption);
-            $em->flush();
-
-            $this->addFlash('success', 'L\'exemption de créneau a bien été supprimée !');
+            return $this->redirectToRoute('admin_membershipshiftexemption_edit', ['id' => $membershipShiftExemption->getId()]);
         }
 
-        return $this->redirectToRoute('admin_membershipshiftexemption_index');
-    }
+        $em->remove($membershipShiftExemption);
+        $em->flush();
 
-    /**
-     * Creates a form to delete a membershipShiftExemption entity.
-     *
-     * @param MembershipShiftExemption $membershipShiftExemption The membershipShiftExemption entity
-     */
-    private function getDeleteForm(MembershipShiftExemption $membershipShiftExemption): FormInterface
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('admin_membershipshiftexemption_delete', ['id' => $membershipShiftExemption->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
+        $this->addFlash('success', 'L\'exemption de créneau a bien été supprimée !');
+
+        return $this->redirectToRoute('admin_membershipshiftexemption_index');
     }
 }

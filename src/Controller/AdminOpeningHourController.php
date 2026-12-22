@@ -12,9 +12,9 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\OpeningHourKind;
-use Symfony\Component\Form\FormInterface;
 
 /**
  * Admin OpeningHour controller.
@@ -118,7 +118,7 @@ class AdminOpeningHourController extends AbstractController
 
         return $this->render('admin/openinghour/edit.html.twig', [
             'form' => $form->createView(),
-            'delete_form' => $this->getDeleteForm($openingHour)->createView(),
+            'openingHour' => $openingHour,
         ]);
     }
 
@@ -127,21 +127,14 @@ class AdminOpeningHourController extends AbstractController
      */
     #[IsGranted('ROLE_ADMIN')]
     #[Route(path: '/{id}', name: 'admin_openinghour_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, OpeningHour $openingHour)
+    #[IsCsrfTokenValid('admin_openinghour_delete', tokenKey: '_token')]
+    public function deleteAction(OpeningHour $openingHour)
     {
+        $em = $this->entityManager;
+        $em->remove($openingHour);
+        $em->flush();
 
-        $form = $this->getDeleteForm($openingHour);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->entityManager;
-            $em->remove($openingHour);
-            $em->flush();
-
-            $this->addFlash('success', "L'horaire a bien été supprimée !");
-
-            return $this->redirectToRoute('admin_openinghour_index');
-        }
+        $this->addFlash('success', "L'horaire a bien été supprimée !");
 
         return $this->redirectToRoute('admin_openinghour_index');
     }
@@ -196,17 +189,5 @@ class AdminOpeningHourController extends AbstractController
         return $this->render('admin/openinghour/widget_generator.html.twig', [
             'form' => $form->createView(),
         ]);
-    }
-
-    /**
-     * @return FormInterface
-     */
-    protected function getDeleteForm(OpeningHour $openingHour)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('admin_openinghour_delete', ['id' => $openingHour->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 }
