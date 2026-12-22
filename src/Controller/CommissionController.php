@@ -15,6 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Form\FormInterface;
+use Twig\Environment;
 
 /**
  * User controller.
@@ -144,7 +145,7 @@ class CommissionController extends AbstractController
      */
     #[IsGranted('ROLE_USER')]
     #[Route(path: '/{id}/add_beneficiary/', name: 'commission_add_beneficiary', methods: ['POST'])]
-    public function addBeneficiaryAction(Request $request, Commission $commission, EventDispatcherInterface $event_dispatcher)
+    public function addBeneficiaryAction(Request $request, Commission $commission, EventDispatcherInterface $event_dispatcher, Environment $twig)
     {
         if (!$this->canManageMembersOf($commission)) {
             throw $this->createAccessDeniedException();
@@ -171,7 +172,7 @@ class CommissionController extends AbstractController
         }
 
         if ($request->isXmlHttpRequest()) {
-            $html = $this->container->get('twig')->render('beneficiary/_partial/chip.html.twig', [
+            $html = $twig->render('beneficiary/_partial/chip.html.twig', [
                 'beneficiary' => $beneficiary,
                 'close' => true,
             ]);

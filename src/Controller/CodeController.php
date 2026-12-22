@@ -248,12 +248,11 @@ class CodeController extends AbstractController
     public function closeAllButMineAction(Request $request, SwipeCardHelper $swipeCardHelper)
     {
         $em = $this->entityManager;
-        $securityContext = $this->container->get('security.authorization_checker');
 
         $logged_out = false;
         $previousToken = null;
 
-        if ($securityContext->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
+        if ($this->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
             $current_app_user = $this->getUser();
             $this->logger->info('CODE : confirm code change (logged in)', ['username' => $current_app_user->getUserIdentifier()]);
         } else {
@@ -289,7 +288,7 @@ class CodeController extends AbstractController
         foreach ($codes as $code) {
             if ($myLastCode->getCreatedAt() > $code->getCreatedAt()) { // only older than mine
                 if ($code->getRegistrar() != $current_app_user) { // not mine
-                    if ($securityContext->isGranted(CodeVoter::VIEW, $code)) { // only the ones I can see
+                    if ($this->isGranted(CodeVoter::VIEW, $code)) { // only the ones I can see
                         $code->setClosed(true);
                         $em->persist($code);
                     }

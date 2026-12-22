@@ -759,7 +759,7 @@ class MembershipController extends AbstractController
                 return $this->redirectToRoute('homepage');
             }
             if ($a_beneficiary->getJoinTo()) { // adding beneficiary to an existing membership : wrong place
-                return $this->redirectToRoute('member_add_beneficiary', ['code' => $this->container->get('App\Helper\SwipeCard')->vigenereEncode($email)]);
+                return $this->redirectToRoute('member_add_beneficiary', ['code' => $swipeCardHelper->vigenereEncode($email)]);
             }
 
         }
@@ -842,8 +842,7 @@ class MembershipController extends AbstractController
 
             $event_dispatcher->dispatch(new MemberCreatedEvent($member), MemberCreatedEvent::NAME);
 
-            $securityContext = $this->container->get('security.authorization_checker');
-            if (!$securityContext->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
+            if (!$this->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
                 $this->addFlash('success', 'Merci ' . $member->getMainBeneficiary()->getFirstname() . ' ! Ton adhésion est maintenant finalisée. Verifie tes emails pour te connecter.');
 
                 return $this->redirectToRoute('homepage');
@@ -1238,8 +1237,7 @@ class MembershipController extends AbstractController
 
     private function redirectToShow(Membership $member)
     {
-        $securityContext = $this->container->get('security.authorization_checker');
-        if (!$securityContext->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
+        if (!$this->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
             return $this->redirectToRoute('homepage');
         }
         if ($this->isGranted('ROLE_USER_MANAGER')) {

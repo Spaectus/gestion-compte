@@ -102,8 +102,7 @@ class TimeLogController extends AbstractController
 
     private function redirectToShow(Membership $member)
     {
-        $securityContext = $this->container->get('security.authorization_checker');
-        if (!$securityContext->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
+        if (!$this->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
             return $this->redirectToRoute('homepage');
         }
         if ($this->isGranted('ROLE_USER_MANAGER')) {

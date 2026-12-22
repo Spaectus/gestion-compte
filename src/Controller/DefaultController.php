@@ -23,6 +23,8 @@ use App\Entity\Event;
 use App\Entity\Shift;
 use App\Entity\SocialNetwork;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Twig\Environment;
 
 class DefaultController extends AbstractController
 {
@@ -31,7 +33,7 @@ class DefaultController extends AbstractController
      */
     private $entityManager;
 
-    public function __construct(EntityManagerInterface $entityManager)
+    public function __construct(EntityManagerInterface $entityManager, private readonly Environment $twig, private readonly TokenStorageInterface $tokenStorage)
     {
         $this->entityManager = $entityManager;
     }
@@ -48,9 +50,8 @@ class DefaultController extends AbstractController
         $first = null;
         $reregistrationMessage = '';
         $em = $this->entityManager;
-        $securityContext = $this->container->get('security.authorization_checker');
 
-        if ($securityContext->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
+        if ($this->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
             $current_app_user = $this->getUser();
 
             if ($current_app_user->getBeneficiary() != null) { // member only
@@ -59,7 +60,7 @@ class DefaultController extends AbstractController
                 $membership = $current_app_user->getBeneficiary()->getMembership();
 
                 if ($membership->getWithdrawn()) {
-                    $this->container->get('security.token_storage')->setToken(null);
+                    $this->tokenStorage->setToken(null);
                     $request->getSession()->invalidate();
                     $this->addFlash('error', 'Compte fermé !');
 
@@ -76,7 +77,7 @@ class DefaultController extends AbstractController
                         'warning',
                         'Comme demandé, ton compte sera gelé dans '
                         . date_diff($now, $cycle_end)->format('%a jours')
-                        . ', le <strong>' . $this->container->get('twig')->getExtension(AppExtension::class)->date_fr_long($dayAfterEndOfCycle) . '</strong>.'
+                        . ', le <strong>' . $this->twig->getExtension(AppExtension::class)->date_fr_long($dayAfterEndOfCycle) . '</strong>.'
                         . '<br />Pour annuler, visite ' . $profileUrlHtml
                     );
                 }
@@ -86,7 +87,7 @@ class DefaultController extends AbstractController
                         'notice',
                         'Comme demandé, ton compte sera dégelé dans '
                         . date_diff($now, $cycle_end)->format('%a jours')
-                        . ', le <strong>' . $this->container->get('twig')->getExtension(AppExtension::class)->date_fr_long($dayAfterEndOfCycle) . '</strong>.'
+                        . ', le <strong>' . $this->twig->getExtension(AppExtension::class)->date_fr_long($dayAfterEndOfCycle) . '</strong>.'
                         . '<br />Pour annuler, visite ' . $profileUrlHtml
                     );
                 }
