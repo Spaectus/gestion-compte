@@ -8,6 +8,7 @@ use App\Helper\PlaceIP;
 use App\Entity\Membership;
 use App\Entity\User;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
@@ -36,7 +37,7 @@ class MembershipVoter extends Voter
     /** @var MembershipEditToken */
     private $editToken;
 
-    public function __construct(ContainerInterface $container, AccessDecisionManagerInterface $decisionManager, MembershipEditToken $editToken)
+    public function __construct(ContainerInterface $container, AccessDecisionManagerInterface $decisionManager, MembershipEditToken $editToken, private readonly PlaceIP $placeIP, private readonly RequestStack $requestStack)
     {
         $this->container = $container;
         $this->decisionManager = $decisionManager;
@@ -104,7 +105,7 @@ class MembershipVoter extends Voter
             case self::ACCESS_TOOLS:
             case self::BENEFICIARY_ADD:
             case self::CREATE:
-                return $this->container->get(PlaceIP::class)->isLocationOk();
+                return $this->placeIP->isLocationOk();
 
             case self::VIEW:
             case self::ANNOTATE:
@@ -163,7 +164,7 @@ class MembershipVoter extends Voter
         }
 
         // a membership opened through /member/edit: the token is only valid in the session that opened it
-        $request = $this->container->get('request_stack')->getCurrentRequest();
+        $request = $this->requestStack->getCurrentRequest();
         if (null !== $request && $user instanceof User && $this->editToken->isValid($subject, $user, $request->query->get('token'))) {
             return true;
         }

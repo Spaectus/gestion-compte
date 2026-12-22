@@ -3,12 +3,13 @@
 namespace App\Helper;
 
 use Symfony\Component\DependencyInjection\ContainerInterface as Container;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 class PlaceIP
 {
     private $container;
 
-    public function __construct(Container $container)
+    public function __construct(Container $container, private readonly RequestStack $requestStack)
     {
         $this->container = $container;
     }
@@ -24,7 +25,7 @@ class PlaceIP
         if (isset($checkIps) and $checkIps) {
             $whitelist_ips = $this->container->getParameter('place_local_ip_address');
             $whitelist_ips = explode(',', $whitelist_ips);
-            $current_ip = $this->container->get('request_stack')->getCurrentRequest()->getClientIp();
+            $current_ip = $this->requestStack->getCurrentRequest()->getClientIp();
 
             $current_ip_in_whitelist_ips = array_filter($whitelist_ips, function ($whitelist_ip) use ($current_ip) {
                 return str_starts_with($current_ip, $whitelist_ip);

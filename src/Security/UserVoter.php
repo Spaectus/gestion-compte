@@ -29,7 +29,7 @@ class UserVoter extends Voter
     private $decisionManager;
     private $container;
 
-    public function __construct(ContainerInterface $container, AccessDecisionManagerInterface $decisionManager)
+    public function __construct(ContainerInterface $container, AccessDecisionManagerInterface $decisionManager, private readonly PlaceIP $placeIP)
     {
         $this->container = $container;
         $this->decisionManager = $decisionManager;
@@ -56,7 +56,7 @@ class UserVoter extends Voter
 
         if (!$user instanceof User) {
             if ($attribute == self::CARD_READER) {
-                return $this->container->get(PlaceIP::class)->isLocationOk();
+                return $this->placeIP->isLocationOk();
             }
 
             // the user must be logged in; if not, deny access
@@ -87,7 +87,7 @@ class UserVoter extends Voter
 
             case self::ACCESS_TOOLS:
             case self::CREATE:
-                return $this->container->get(PlaceIP::class)->isLocationOk();
+                return $this->placeIP->isLocationOk();
 
             case self::VIEW:
             case self::ANNOTATE:
@@ -129,7 +129,7 @@ class UserVoter extends Voter
     {
         $user = $token->getUser();
 
-        if ($this->container->get(PlaceIP::class)->isLocationOk()) {
+        if ($this->placeIP->isLocationOk()) {
             if ($this->decisionManager->decide($token, ['ROLE_USER_MANAGER'])) {
                 return true;
             }

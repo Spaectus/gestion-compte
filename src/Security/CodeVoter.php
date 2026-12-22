@@ -7,6 +7,7 @@ namespace App\Security;
 use App\Helper\PlaceIP;
 use App\Entity\Code;
 use App\Entity\User;
+use App\Service\ShiftService;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
@@ -25,7 +26,7 @@ class CodeVoter extends Voter
     private $decisionManager;
     private $container;
 
-    public function __construct(ContainerInterface $container, AccessDecisionManagerInterface $decisionManager)
+    public function __construct(ContainerInterface $container, AccessDecisionManagerInterface $decisionManager, private readonly PlaceIP $placeIP, private readonly ShiftService $shiftService)
     {
         $this->container = $container;
         $this->decisionManager = $decisionManager;
@@ -111,7 +112,7 @@ class CodeVoter extends Voter
         $now = new \DateTime('now');
         if ($this->canView($code, $user)) { // can add only if last code can be seen
             if ($code->getRegistrar() != $user || $code->getCreatedAt()->format('Y m d') != $now->format('Y m d')) { // on ne change pas son propre code
-                if ($this->container->get(PlaceIP::class)->isLocationOk()) { // et si l'utilisateur est physiquement à l'épicerie
+                if ($this->placeIP->isLocationOk()) { // et si l'utilisateur est physiquement à l'épicerie
                     return true;
                 }
             }
@@ -131,7 +132,7 @@ class CodeVoter extends Voter
         }
 
         if ($user->getBeneficiary()) {
-            if ($this->container->get('shift_service')->isBeginner($user->getBeneficiary())) { // not for beginner
+            if ($this->shiftService->isBeginner($user->getBeneficiary())) { // not for beginner
                 return false;
             }
 
@@ -142,12 +143,11 @@ class CodeVoter extends Voter
             $start_before = new \DateTime();
             $start_before->add(new \DateInterval('PT1H')); // time + 60min TODO put in conf
 
-            return $this->container->get('shift_service')->isBeneficiaryHasShifts(
+            return $this->shiftService->isBeneficiaryHasShifts(
                 $user->getBeneficiary(),
                 $start_after,
                 $start_before,
-                $end_after,
-                true
+                $end_after
             );
         }
 
@@ -157,16 +157,5 @@ class CodeVoter extends Voter
     private function canDelete(Code $code, User $user)
     {
         return false;
-    }
-
-    // \App\Security\UserVoter::isLocationOk DUPLICATED
-    private function isLocationOk()
-    {
-        $ip = $this->container->get('request_stack')->getCurrentRequest()->getClientIp();
-        $checkIps = $this->container->getParameter('enable_place_local_ip_address_check');
-        $ips = $this->container->getParameter('place_local_ip_address');
-        $ips = explode(',', $ips);
-
-        return (isset($checkIps) and !$checkIps) or (isset($ip) and in_array($ip, $ips));
     }
 }

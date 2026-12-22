@@ -7,7 +7,6 @@ namespace App\Security;
 use App\Entity\Shift;
 use App\Entity\User;
 use App\Service\ShiftService;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
@@ -28,10 +27,10 @@ class ShiftVoter extends Voter
      */
     private $shiftService;
 
-    public function __construct(ContainerInterface $container, AccessDecisionManagerInterface $decisionManager)
+    public function __construct(ShiftService $shiftService, AccessDecisionManagerInterface $decisionManager)
     {
         $this->decisionManager = $decisionManager;
-        $this->shiftService = $container->get('shift_service');
+        $this->shiftService = $shiftService;
     }
 
     protected function supports(string $attribute, mixed $subject): bool
