@@ -55,19 +55,19 @@ class OauthClientScopesTest extends FunctionalTestCase
     }
 
     /**
-     * The implicit flow gives the token straight away, with no code, and
-     * answers in the fragment of the redirection URI: so does its refusal.
+     * The implicit flow gives the token straight away, in the URI: the server
+     * does not offer it, whatever the grants of the client.
      */
-    public function testTheImplicitFlowIsRefusedTheSameWay(): void
+    public function testTheImplicitFlowIsNotOffered(): void
     {
         static::createClient();
         $wiki = static::anOauthClient(['implicit'], null, self::CALLBACK);
         $client = static::createAuthenticatedClient($this->aShiftManagerWhoApproved($wiki));
 
-        $this->askToAuthorize($client, $wiki, 'api_shifts_read', 'token');
+        $this->askToAuthorize($client, $wiki, 'oauth_login', 'token');
 
-        $this->assertTheClientIsToldOfTheRefusal($client, PHP_URL_FRAGMENT);
-        $this->assertNull(parse_url((string) $client->getResponse()->headers->get('Location'), PHP_URL_QUERY));
+        $this->assertSame(400, $client->getResponse()->getStatusCode());
+        $this->assertStringNotContainsString('access_token', (string) $client->getResponse()->headers->get('Location'));
         $this->assertNothingWasIssuedTo($wiki);
     }
 

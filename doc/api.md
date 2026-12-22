@@ -35,9 +35,14 @@ service déjà autorisé à connecter un membre de demander ensuite la portée d
 
 Une demande de jeton pour une portée que le client n'a pas est refusée (`400`, `invalid_scope`), quel que soit le grant.
 Sur la page d'autorisation (`/oauth/v2/auth`), le refus est renvoyé au client : le membre est redirigé vers l'URI de retour
-du client avec `error=invalid_scope` et le `state` de la demande (dans la query pour le flux `code`, dans le fragment pour
-le flux implicite). Si l'URI de retour n'est pas une de celles du client, il n'y a pas de redirection (`401`, `invalid_client`).
+du client avec `error=invalid_scope` et le `state` de la demande (dans la query). Si l'URI de retour n'est pas une de celles du client, il n'y a pas de redirection (`401`, `invalid_client`).
 Une demande sans `scope` (grants `password` et `client_credentials`) reçoit les portées du client.
+
+Le grant `password` est limité : 5 demandes par minute pour un même identifiant depuis une même adresse, et 60 par
+minute pour une adresse. Au-delà, le serveur répond `429` (`too_many_requests`) avec un en-tête `Retry-After` en
+secondes ; les autres grants ne sont pas comptés. L'adresse est celle que Symfony lit : derrière un proxy, il faut
+déclarer son réseau dans `TRUSTED_PROXIES`, sinon tous les appels partagent l'adresse du proxy. Le grant
+`implicit` n'est pas proposé (un client qui l'avait ne peut plus s'en servir).
 
 Le secret d'un client n'est stocké que haché : l'administration l'affiche une seule fois, à la création du client.
 
@@ -58,8 +63,8 @@ développement neuf doit lancer la commande une fois. Perdre la clé privée ou 
 
 À la mise à jour depuis l'ancien serveur (FOSOAuthServerBundle), la migration reprend les clients (identifiant, secret
 haché, URI de retour, grants, portées, service) mais pas les jetons déjà émis : chaque outil et chaque membre se
-reconnecte une fois. Le grant `token` s'appelle désormais `implicit`, et le grant « extensions » n'existe plus (un client
-qui n'avait que lui est désactivé).
+reconnecte une fois. Le grant « extensions » n'existe plus (un client
+qui n'avait que lui est désactivé), et le grant `token` (devenu `implicit`) n'est plus proposé.
 
 ## Format
 

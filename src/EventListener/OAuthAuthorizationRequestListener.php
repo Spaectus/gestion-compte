@@ -98,9 +98,7 @@ class OAuthAuthorizationRequestListener
             $parameters['state'] = $event->getState();
         }
 
-        // The implicit flow answers in the fragment of the URI, the others in its query
-        $inFragment = 'implicit' === $event->getGrantTypeId();
-        $separator = $inFragment ? '#' : (str_contains($redirectUri, '?') ? '&' : '?');
+        $separator = str_contains($redirectUri, '?') ? '&' : '?';
 
         return new RedirectResponse($redirectUri . $separator . http_build_query($parameters));
     }

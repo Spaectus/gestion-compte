@@ -30,7 +30,6 @@ class ClientType extends AbstractType
         ]])
             ->add('grant_types', ChoiceType::class, ['choices'  => [
                 OAuth2Grants::AUTHORIZATION_CODE => OAuth2Grants::AUTHORIZATION_CODE,
-                OAuth2Grants::IMPLICIT => OAuth2Grants::IMPLICIT,
                 OAuth2Grants::PASSWORD => OAuth2Grants::PASSWORD,
                 OAuth2Grants::CLIENT_CREDENTIALS => OAuth2Grants::CLIENT_CREDENTIALS,
                 OAuth2Grants::REFRESH_TOKEN => OAuth2Grants::REFRESH_TOKEN], 'multiple' => true])

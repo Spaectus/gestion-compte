@@ -7,8 +7,10 @@ league_oauth2_server:
         # login and password (/oauth/v2/token, grant_type=password): the bundle
         # announces this grant is gone in its 2.0, to be replaced then.
         enable_password_grant: true
-        # Kept for the clients created with the old server, which could use it
-        enable_implicit_grant: true
+        # (its attempts are counted: OAuthTokenThrottleListener)
+        # The implicit grant hands the token to the browser in the URL: no tool of
+        # the cooperative uses it, and OAuth 2.1 drops it.
+        enable_implicit_grant: false
         # adds the granted scopes to the answer of the token endpoint, as the former server did
         response_type_class: App\Security\ScopeReportingBearerTokenResponse
     resource_server:

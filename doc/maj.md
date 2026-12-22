@@ -88,7 +88,7 @@ php bin/console league:oauth2-server:generate-keypair --skip-if-exists
 
 2. Jouer la migration (`doctrine:migrations:migrate`). Elle reprend les clients OAuth (identifiant, secret, URI de retour, grants, portées, service, membres qui les ont autorisés) ; les secrets sont désormais stockés hachés, l'administration ne les montre plus qu'à la création.
 
-**Ce qui change pour les outils** : les jetons déjà émis ne sont pas repris, chaque outil et chaque membre se reconnecte une fois. Le grant `token` s'appelle `implicit` ; un client qui n'avait que le grant « extensions » est désactivé. Le point d'entrée `/oauth/v2/token` n'accepte plus que `POST`. Un jeton sans membre (`client_credentials`) reste refusé par l'API (`401`).
+**Ce qui change pour les outils** : les jetons déjà émis ne sont pas repris, chaque outil et chaque membre se reconnecte une fois. Le grant `token` (`implicit`) n'est plus proposé ; un client qui n'avait que le grant « extensions » est désactivé. Le grant `password` est limité (5 demandes par minute par identifiant et adresse, 60 par adresse : réponse `429`) : derrière un proxy, renseigner `TRUSTED_PROXIES`. Le point d'entrée `/oauth/v2/token` n'accepte plus que `POST`. Un jeton sans membre (`client_credentials`) reste refusé par l'API (`401`).
 
 ### Décembre 2026 : l'extension PHP `intl` devient obligatoire
 
