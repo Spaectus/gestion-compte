@@ -311,7 +311,7 @@ class User extends BaseUser
     }
 
     /**
-     * @return Beneficiary|null null pour un compte qui n'est pas rattaché à un membre
+     * @return null|Beneficiary null pour un compte qui n'est pas rattaché à un membre
      */
     public function getBeneficiary()
     {
@@ -319,7 +319,7 @@ class User extends BaseUser
     }
 
     /**
-     * @return Membership|null
+     * @return null|Membership
      */
     public function getMembership()
     {

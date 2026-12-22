@@ -9,9 +9,7 @@ use Twig\TwigFunction;
 
 class BeneficiaryExtension extends AbstractExtension
 {
-    public function __construct(private readonly BeneficiaryService $beneficiaryService)
-    {
-    }
+    public function __construct(private readonly BeneficiaryService $beneficiaryService) {}
 
     public function getFilters(): array
     {

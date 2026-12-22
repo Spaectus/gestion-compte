@@ -12,6 +12,7 @@ class ShiftFreeLogEventListener
 {
     protected $em;
     protected $logger;
+
     public function __construct(EntityManager $entityManager, Logger $logger, private readonly ShiftFreeLogService $shiftFreeLogService)
     {
         $this->em = $entityManager;

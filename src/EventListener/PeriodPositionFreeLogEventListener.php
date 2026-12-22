@@ -12,6 +12,7 @@ class PeriodPositionFreeLogEventListener
 {
     protected $em;
     protected $logger;
+
     public function __construct(EntityManager $entityManager, Logger $logger, private readonly PeriodPositionFreeLogService $periodPositionFreeLogService)
     {
         $this->em = $entityManager;

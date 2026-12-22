@@ -11,9 +11,7 @@ use Twig\TwigFilter;
 
 class ProcessUpdateExtension extends AbstractExtension
 {
-    public function __construct(private readonly ManagerRegistry $doctrine)
-    {
-    }
+    public function __construct(private readonly ManagerRegistry $doctrine) {}
 
     public function getFilters(): array
     {

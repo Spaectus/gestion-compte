@@ -8,9 +8,7 @@ use Twig\TwigFilter;
 
 class MembershipExtension extends AbstractExtension
 {
-    public function __construct(private readonly MembershipService $membershipService)
-    {
-    }
+    public function __construct(private readonly MembershipService $membershipService) {}
 
     public function getFilters(): array
     {
