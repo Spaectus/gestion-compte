@@ -139,7 +139,7 @@ class MembershipControllerBeneficiaryTest extends FunctionalTestCase
         $secondId = $second->getId();
         static::logIn($client, $this->anAdmin());
 
-        $client->request('POST', sprintf('/beneficiary/%d/detach', $secondId), ['form' => ['_token' => static::csrfToken($client, 'form')]]);
+        $client->request('POST', sprintf('/beneficiary/%d/detach', $secondId), ['_token' => static::csrfToken($client, 'beneficiary_detach')]);
 
         $this->assertSame(['Le bénéficiaire a été détaché ! Il a maintenant son propre compte.'], static::flashes($client)['success'] ?? []);
         $detached = static::entityManager()->find(Beneficiary::class, $secondId);
@@ -154,7 +154,7 @@ class MembershipControllerBeneficiaryTest extends FunctionalTestCase
         $membership = $this->aMembershipOfTwo();
         static::logIn($client, $this->anAdmin());
 
-        $client->request('POST', sprintf('/beneficiary/%d/detach', $membership->getMainBeneficiary()->getId()), ['form' => ['_token' => static::csrfToken($client, 'form')]]);
+        $client->request('POST', sprintf('/beneficiary/%d/detach', $membership->getMainBeneficiary()->getId()), ['_token' => static::csrfToken($client, 'beneficiary_detach')]);
 
         $this->assertSame(['Un bénéficiaire principal ne peut pas être détaché'], static::flashes($client)['error'] ?? []);
         $this->assertCount(2, static::reloaded($membership)->getBeneficiaries());
@@ -168,7 +168,7 @@ class MembershipControllerBeneficiaryTest extends FunctionalTestCase
         $second = $this->secondBeneficiaryOf($other);
         static::logIn($client, $me->getMainBeneficiary()->getUser());
 
-        $client->request('POST', sprintf('/beneficiary/%d/detach', $second->getId()), ['form' => ['_token' => static::csrfToken($client, 'form')]]);
+        $client->request('POST', sprintf('/beneficiary/%d/detach', $second->getId()), ['_token' => static::csrfToken($client, 'beneficiary_detach')]);
 
         $this->assertSame(403, $client->getResponse()->getStatusCode());
         $this->assertCount(2, static::reloaded($other)->getBeneficiaries());
@@ -181,7 +181,7 @@ class MembershipControllerBeneficiaryTest extends FunctionalTestCase
         $second = $this->secondBeneficiaryOf($membership);
         static::logIn($client, $membership->getMainBeneficiary()->getUser());
 
-        $client->request('POST', sprintf('/beneficiary/%d/detach', $second->getId()), ['form' => ['_token' => static::csrfToken($client, 'form')]]);
+        $client->request('POST', sprintf('/beneficiary/%d/detach', $second->getId()), ['_token' => static::csrfToken($client, 'beneficiary_detach')]);
 
         $this->assertCount(1, static::reloaded($membership)->getBeneficiaries());
     }

@@ -24,7 +24,7 @@
     {% if member.beneficiaries | length %}
         <div class="row">
             {% for beneficiary in member.beneficiariesWithMainInFirstPosition %}
-                {% include "beneficiary/_partial/beneficiary_card.html.twig" with { beneficiary: beneficiary, detach_form: detach_beneficiary_forms[beneficiary.id], delete_form: delete_beneficiary_forms[beneficiary.id] } %}
+                {% include "beneficiary/_partial/beneficiary_card.html.twig" with { beneficiary: beneficiary, delete_url: delete_beneficiary_urls[beneficiary.id] } %}
             {% endfor %}
         </div>
     {% endif %}

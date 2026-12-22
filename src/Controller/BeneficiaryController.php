@@ -116,7 +116,8 @@ class BeneficiaryController extends AbstractController
      * Detaches a beneficiary entity.
      */
     #[Route(path: '/{id}/detach', name: 'beneficiary_detach', methods: ['POST'])]
-    public function detachBeneficiaryAction(Request $request, Beneficiary $beneficiary): RedirectResponse
+    #[IsCsrfTokenValid('beneficiary_detach', tokenKey: '_token')]
+    public function detachBeneficiaryAction(Beneficiary $beneficiary): RedirectResponse
     {
         $member = $beneficiary->getMembership();
 
@@ -128,87 +129,68 @@ class BeneficiaryController extends AbstractController
             return $this->redirectToShow($member);
         }
 
-        $form = $this->createFormBuilder()
-            ->setAction($this->generateUrl('beneficiary_detach', ['id' => $beneficiary->getId()]))
-            ->setMethod('POST')
-            ->getForm()
-        ;
-        $form->handleRequest($request);
+        $em = $this->entityManager;
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->entityManager;
+        // first we remove the beneficiary from the current member
+        $member->removeBeneficiary($beneficiary);
+        $em->persist($member);
 
-            // first we remove the beneficiary from the current member
-            $member->removeBeneficiary($beneficiary);
-            $em->persist($member);
-
-            // check if there is a existing membership with this main beneficiary (artefact ?)
-            $existing_member = $em->getRepository(Membership::class)->findOneBy(['mainBeneficiary' => $beneficiary]);
-            if ($existing_member) {
-                $new_member = $existing_member;
-                $new_member->setMainBeneficiary($beneficiary);
-            } else {
-                // then we create a new membership
-                $new_member = new Membership();
-                // init member id
-                $m = $em->getRepository(Membership::class)->findBy([], ['member_number' => 'DESC'], 1)[0];
-                $mm = 1;
-                if ($m instanceof Membership) {
-                    $mm = $m->getMemberNumber() + 1;
-                }
-                $new_member->setMemberNumber($mm);
-                // set main beneficiary
-                $new_member->setMainBeneficiary($beneficiary);
+        // check if there is a existing membership with this main beneficiary (artefact ?)
+        $existing_member = $em->getRepository(Membership::class)->findOneBy(['mainBeneficiary' => $beneficiary]);
+        if ($existing_member) {
+            $new_member = $existing_member;
+            $new_member->setMainBeneficiary($beneficiary);
+        } else {
+            // then we create a new membership
+            $new_member = new Membership();
+            // init member id
+            $m = $em->getRepository(Membership::class)->findBy([], ['member_number' => 'DESC'], 1)[0];
+            $mm = 1;
+            if ($m instanceof Membership) {
+                $mm = $m->getMemberNumber() + 1;
             }
-            // init other fields
-            $new_member->setFlying(false);
-            $new_member->setWithdrawn(false);
-            $new_member->setFrozen(false);
-            $new_member->setFrozenChange(false);
-
-            $em->persist($new_member);
-
-            $em->flush();
-
-            $this->addFlash('success', 'Le bénéficiaire a été détaché ! Il a maintenant son propre compte.');
-
-            return $this->redirectToShow($new_member);
+            $new_member->setMemberNumber($mm);
+            // set main beneficiary
+            $new_member->setMainBeneficiary($beneficiary);
         }
+        // init other fields
+        $new_member->setFlying(false);
+        $new_member->setWithdrawn(false);
+        $new_member->setFrozen(false);
+        $new_member->setFrozenChange(false);
 
-        return $this->redirectToShow($member);
+        $em->persist($new_member);
+
+        $em->flush();
+
+        $this->addFlash('success', 'Le bénéficiaire a été détaché ! Il a maintenant son propre compte.');
+
+        return $this->redirectToShow($new_member);
     }
 
     /**
      * Deletes a beneficiary entity.
      */
     #[Route(path: '/{id}', name: 'beneficiary_delete', methods: ['DELETE'])]
-    public function deleteBeneficiaryAction(Request $request, Beneficiary $beneficiary, BeneficiaryRemovalChecker $removalChecker): RedirectResponse
+    #[IsCsrfTokenValid('beneficiary_delete', tokenKey: '_token')]
+    public function deleteBeneficiaryAction(Beneficiary $beneficiary, BeneficiaryRemovalChecker $removalChecker): RedirectResponse
     {
         $member = $beneficiary->getMembership();
 
         $this->denyAccessUnlessGranted('edit', $member);
 
-        $form = $this->createFormBuilder()
-            ->setAction($this->generateUrl('beneficiary_delete', ['id' => $beneficiary->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $reasons = $removalChecker->reasonsNotToRemove($beneficiary);
-            if ([] !== $reasons) {
-                foreach ($reasons as $reason) {
-                    $this->addFlash('error', $reason);
-                }
-
-                return $this->redirectToShow($member);
+        $reasons = $removalChecker->reasonsNotToRemove($beneficiary);
+        if ([] !== $reasons) {
+            foreach ($reasons as $reason) {
+                $this->addFlash('error', $reason);
             }
 
-            $em = $this->entityManager;
-            $em->remove($beneficiary);
-            $em->flush();
+            return $this->redirectToShow($member);
         }
+
+        $em = $this->entityManager;
+        $em->remove($beneficiary);
+        $em->flush();
 
         return $this->redirectToShow($member);
     }

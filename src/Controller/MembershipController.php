@@ -146,31 +146,17 @@ class MembershipController extends AbstractController
         $registrationForm = $this->createForm(RegistrationType::class, $newReg, ['action' => $action]);
         $registrationForm->add('is_new', HiddenType::class, ['attr' => ['value' => '1']]);
 
-        $detachBeneficiaryForms = [];
-        $deleteBeneficiaryForms = [];
+        // where the button to delete each beneficiary sends: a member who is not an administrator comes with the token of the page
+        $deleteBeneficiaryUrls = [];
         foreach ($member->getBeneficiaries() as $beneficiary) {
-            if (!$beneficiary->isMain()) {
-                $detachBeneficiaryForms[$beneficiary->getId()] = $this->createFormBuilder()
-                    ->setAction($this->generateUrl('beneficiary_detach', ['id' => $beneficiary->getId()]))
-                    ->setMethod('POST')->getForm()->createView()
-                ;
-            } else {
-                $detachBeneficiaryForms[$beneficiary->getId()] = [];
-            }
             if ($this->isGranted('ROLE_ADMIN')) {
-                $deleteBeneficiaryForms[$beneficiary->getId()] = $this->createFormBuilder()
-                    ->setAction($this->generateUrl('beneficiary_delete', ['id' => $beneficiary->getId()]))
-                    ->setMethod('DELETE')->getForm()->createView()
-                ;
+                $deleteBeneficiaryUrls[$beneficiary->getId()] = $this->generateUrl('beneficiary_delete', ['id' => $beneficiary->getId()]);
             } else {
                 $user = $member->getMainBeneficiary()->getUser(); // FIXME
-                $deleteBeneficiaryForms[$beneficiary->getId()] = $this->createFormBuilder()
-                    ->setAction($this->generateUrl('beneficiary_delete', [
-                        'id' => $beneficiary->getId(),
-                        'token' => $user->getTmpToken($request->getSession()->get('token_key') . $current_user->getUsername()),
-                    ]))
-                    ->setMethod('DELETE')->getForm()->createView()
-                ;
+                $deleteBeneficiaryUrls[$beneficiary->getId()] = $this->generateUrl('beneficiary_delete', [
+                    'id' => $beneficiary->getId(),
+                    'token' => $user->getTmpToken($request->getSession()->get('token_key') . $current_user->getUsername()),
+                ]);
             }
         }
         $beneficiaryForm = $this->createNewBeneficiaryForm($member);
@@ -201,8 +187,7 @@ class MembershipController extends AbstractController
             'new_notes_form' => $new_notes_form,
             'new_registration_form' => $registrationForm->createView(),
             'new_beneficiary_form' => $beneficiaryForm->createView(),
-            'detach_beneficiary_forms' => $detachBeneficiaryForms,
-            'delete_beneficiary_forms' => $deleteBeneficiaryForms,
+            'delete_beneficiary_urls' => $deleteBeneficiaryUrls,
             'time_log_new_form' => $timeLogNewForm->createView(),
             'period_positions' => $period_positions,
             'in_progress_and_upcoming_shifts' => $in_progress_and_upcoming_shifts,

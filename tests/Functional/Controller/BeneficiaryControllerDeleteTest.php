@@ -386,13 +386,13 @@ class BeneficiaryControllerDeleteTest extends FunctionalTestCase
     {
         // The request must read the database, not the entities this test has just built.
         static::entityManager()->clear();
-        $client->request('DELETE', sprintf('/beneficiary/%d', $id), ['form' => ['_token' => static::csrfToken($client, 'form')]]);
+        $client->request('POST', sprintf('/beneficiary/%d', $id), ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'beneficiary_delete')]);
     }
 
     private function deleteMembership(KernelBrowser $client, int $id): void
     {
         static::entityManager()->clear();
-        $client->request('DELETE', sprintf('/member/%d', $id), ['form' => ['_token' => static::csrfToken($client, 'form')]]);
+        $client->request('POST', sprintf('/member/%d', $id), ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'member_delete')]);
     }
 
     private function aShiftHeldBy(Beneficiary $beneficiary, \DateTime $start, bool $carriedOut = false, bool $fixed = false): Shift

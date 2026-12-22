@@ -2,6 +2,7 @@
 
 namespace App\Tests\Functional\Controller;
 
+use App\Entity\Beneficiary;
 use App\Entity\Membership;
 use App\Entity\TimeLog;
 use App\Entity\User;
@@ -224,6 +225,59 @@ class MembershipButtonsTest extends FunctionalTestCase
         $timeLog->setDescription('A correction');
 
         return static::persist($timeLog);
+    }
+
+    public function testTheMembershipPageOffersDetachingAndDeletingABeneficiaryAsFormsWithTheirTokens(): void
+    {
+        $client = static::createClient();
+        $membership = $this->aMembershipOfTwo();
+        $second = $membership->getBeneficiaries()->filter(function (Beneficiary $b) use ($membership) {
+            return $b->getId() !== $membership->getMainBeneficiary()->getId();
+        })->first();
+        $main = $membership->getMainBeneficiary();
+        static::logIn($client, static::aUserWithRole('ROLE_ADMIN'));
+        static::entityManager()->clear();
+
+        $crawler = $client->request('GET', '/member/' . $membership->getMemberNumber() . '/show');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertButtonForm($crawler, '/beneficiary/' . $second->getId() . '/detach', 'POST');
+        $this->assertButtonForm($crawler, '/beneficiary/' . $second->getId());
+        // the main beneficiary cannot be detached
+        $this->assertCount(0, $crawler->filterXPath('//form[@action="/beneficiary/' . $main->getId() . '/detach"]'));
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testDetachingOrDeletingABeneficiaryWithoutAValidTokenIsForbiddenAndChangesNothing(?string $token): void
+    {
+        $client = static::createClient();
+        $membership = $this->aMembershipOfTwo();
+        $second = $membership->getBeneficiaries()->filter(function (Beneficiary $b) use ($membership) {
+            return $b->getId() !== $membership->getMainBeneficiary()->getId();
+        })->first();
+        $id = $second->getId();
+        static::logIn($client, static::aUserWithRole('ROLE_ADMIN'));
+
+        $client->request('POST', '/beneficiary/' . $id . '/detach', static::buttonParameters('POST', $token));
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $client->request('POST', '/beneficiary/' . $id, static::buttonParameters('DELETE', $token));
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+
+        $reloaded = static::entityManager()->find(Beneficiary::class, $id);
+        $this->assertNotNull($reloaded);
+        $this->assertSame($membership->getId(), $reloaded->getMembership()->getId());
+    }
+
+    private function aMembershipOfTwo(): Membership
+    {
+        return static::persist(
+            MembershipBuilder::aMembership()
+                ->withMainBeneficiary(BeneficiaryBuilder::aBeneficiary()->named('Main', 'Beneficiary')->withAddress())
+                ->withBeneficiary(BeneficiaryBuilder::aBeneficiary()->named('Second', 'Beneficiary')->withAddress())
+                ->build()
+        );
     }
 
     private function aUserManager(): User

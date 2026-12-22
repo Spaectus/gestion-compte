@@ -59,14 +59,14 @@
                         <img height="22px" class="emoticon" src="{{ asset("build/images/emoticons/072-ninja.svg") }}" alt="ninja mode">
                     </a>
                 </div>
-                {% if not beneficiary.isMain and detach_form is defined %}
+                {% if not beneficiary.isMain %}
                     <div class="card-btn">
                         <a href="#detach-beneficiary-{{ beneficiary.id }}" class="modal-trigger btn btn-floating waves-effect waves-light red" title="séparer le bénéficiaire">
                             <i class="material-icons">call_split</i>
                         </a>
                     </div>
                 {% endif %}
-                {% if not beneficiary.isMain and delete_form is defined %}
+                {% if not beneficiary.isMain and delete_url is defined %}
                     <div class="card-btn">
                         <a href="#remove-beneficiary-{{ beneficiary.id }}" class="modal-trigger btn btn-floating waves-effect waves-light red" title="supprimer le bénéficiaire">
                             <i class="material-icons">remove</i>
@@ -78,8 +78,9 @@
     </div>
 </div>
 
-{% if detach_form %}
-    {{ form_start(detach_form) }}
+{% if not beneficiary.isMain %}
+    <form method="post" action="{{ path('beneficiary_detach', {'id': beneficiary.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('beneficiary_detach') }}">
     <div id="detach-beneficiary-{{ beneficiary.id }}" class="modal">
         <div class="modal-content">
             <h5><i class="material-icons left small">call_split</i>Séparer le bénéficiaire</h5>
@@ -96,11 +97,13 @@
             </button>
         </div>
     </div>
-    {{ form_end(detach_form) }}
+    </form>
 {% endif %}
 
-{% if delete_form %}
-    {{ form_start(delete_form) }}
+{% if delete_url is defined and delete_url %}
+    <form method="post" action="{{ delete_url }}">
+        <input type="hidden" name="_method" value="DELETE">
+        <input type="hidden" name="_token" value="{{ csrf_token('beneficiary_delete') }}">
     <div id="remove-beneficiary-{{ beneficiary.id }}" class="modal">
         <div class="modal-content">
             <h5><i class="material-icons left small">remove_circle_outline</i>Supprimer le bénéficiaire</h5>
@@ -117,5 +120,5 @@
             </button>
         </div>
     </div>
-    {{ form_end(delete_form) }}
+    </form>
 {% endif %}
