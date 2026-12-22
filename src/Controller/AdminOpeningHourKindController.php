@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\OpeningHourKind;
 use App\Form\OpeningHourKindType;
@@ -48,10 +50,9 @@ class AdminOpeningHourKindController extends AbstractController
      */
     #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/new', name: 'admin_openinghour_kind_new', methods: ['GET', 'POST'])]
-    public function newAction(Request $request)
+    public function newAction(Request $request, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $openingHourKind = new OpeningHourKind();
         $form = $this->createForm(OpeningHourKindType::class, $openingHourKind);
@@ -77,10 +78,9 @@ class AdminOpeningHourKindController extends AbstractController
      */
     #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/{id}/edit', name: 'admin_openinghour_kind_edit', methods: ['GET', 'POST'])]
-    public function editAction(Request $request, OpeningHourKind $openingHourKind)
+    public function editAction(Request $request, OpeningHourKind $openingHourKind, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $form = $this->createForm(OpeningHourKindType::class, $openingHourKind);
         $form->handleRequest($request);
