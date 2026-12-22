@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Beneficiary;
 use App\Entity\EmailLog;
@@ -119,7 +120,7 @@ class MailController extends AbstractController
      * Send a message.
      */
     #[Route(path: '/send', name: 'mail_send', methods: ['POST'])]
-    public function sendAction(Request $request, MailerInterface $mailer, MailerService $mailer_service, LoggerInterface $logger, MailQueueStatus $queueStatus, EditableText $editableText)
+    public function sendAction(Request $request, MailerInterface $mailer, MailerService $mailer_service, LoggerInterface $logger, MailQueueStatus $queueStatus, EditableText $editableText, #[CurrentUser] User $current_user)
     {
         $mailform = $this->getMailForm($mailer_service);
         $mailform->handleRequest($request);
@@ -147,7 +148,7 @@ class MailController extends AbstractController
             $nb = 0;
             $errored = [];
             // The mails of one sending are one line of the mail history.
-            $sentBy = $this->getUser() instanceof User ? $this->getUser() : null;
+            $sentBy = $current_user;
             $batchId = bin2hex(random_bytes(16));
             // Waiting in the history for the crontab to send them, or sent now (see MailQueueStatus).
             $queue = $queueStatus->shouldQueue();
