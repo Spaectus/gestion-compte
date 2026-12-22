@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Twig\Environment;
 use Symfony\Component\Form\FormFactoryInterface;
 use Doctrine\ORM\EntityManagerInterface;
@@ -165,10 +166,9 @@ class ShiftController extends AbstractController
      */
     #[IsGranted('ROLE_USER')]
     #[Route(path: '/{id}/book', name: 'shift_book', methods: ['POST'])]
-    public function bookShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher, ShiftBookingService $booking_service): Response
+    public function bookShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher, ShiftBookingService $booking_service, #[CurrentUser] User $current_user): Response
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $content = json_decode($request->getContent());
         $beneficiaryId = $content->beneficiaryId;
@@ -201,10 +201,9 @@ class ShiftController extends AbstractController
      */
     #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/{id}/book_admin', name: 'shift_book_admin', methods: ['GET', 'POST'])]
-    public function bookShiftAdminAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher, BeneficiaryService $beneficiary_service, ShiftBookingService $booking_service)
+    public function bookShiftAdminAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher, BeneficiaryService $beneficiary_service, ShiftBookingService $booking_service, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $form = $this->createShiftBookAdminForm($shift);
         $form->handleRequest($request);
@@ -267,7 +266,6 @@ class ShiftController extends AbstractController
         $this->addFlash($success ? 'success' : 'error', $message);
 
         return $this->redirectToRoute('booking_admin');
-
     }
 
     /**
@@ -275,10 +273,9 @@ class ShiftController extends AbstractController
      */
     #[IsGranted('ROLE_USER')]
     #[Route(path: '/{id}/free', name: 'shift_free', methods: ['POST'])]
-    public function freeShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher)
+    public function freeShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $this->denyAccessUnlessGranted(ShiftVoter::FREE, $shift);
 
@@ -325,10 +322,9 @@ class ShiftController extends AbstractController
      */
     #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/{id}/free_admin', name: 'shift_free_admin', methods: ['POST'])]
-    public function freeShiftAdminAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher)
+    public function freeShiftAdminAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $this->denyAccessUnlessGranted(ShiftVoter::FREE, $shift);
 
@@ -406,7 +402,6 @@ class ShiftController extends AbstractController
         $this->addFlash($success ? 'success' : 'error', $message);
 
         return $this->redirectToReferer($request);
-
     }
 
     /**
@@ -414,10 +409,9 @@ class ShiftController extends AbstractController
      */
     #[IsGranted('ROLE_SHIFT_MANAGER')]
     #[Route(path: '/{id}/validate_admin', name: 'shift_validate_admin', methods: ['POST'])]
-    public function validateShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher, ShiftBookingService $booking_service)
+    public function validateShiftAction(Request $request, Shift $shift, ShiftService $shift_service, EventDispatcherInterface $event_dispatcher, ShiftBookingService $booking_service, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $this->denyAccessUnlessGranted(ShiftVoter::VALIDATE, $shift);
 
@@ -469,17 +463,15 @@ class ShiftController extends AbstractController
         $this->addFlash($success ? 'success' : 'error', $message);
 
         return $this->redirectToReferer($request);
-
     }
 
     /**
      * Accept a reserved shift.
      */
     #[Route(path: '/{id}/accept', name: 'shift_accept_reserved', methods: ['GET'])]
-    public function acceptReservedShiftAction(Request $request, Shift $shift, EventDispatcherInterface $event_dispatcher)
+    public function acceptReservedShiftAction(Request $request, Shift $shift, EventDispatcherInterface $event_dispatcher, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         if (!$shift->getId()) {
             $this->addFlash('error', 'Créneau pas trouvé');
@@ -498,7 +490,7 @@ class ShiftController extends AbstractController
         }
 
         $beneficiary = $shift->getLastShifter();
-        $shift->setBooker(($current_user instanceof User) ? $current_user : $beneficiary->getUser());
+        $shift->setBooker($current_user);
         $shift->setShifter($beneficiary);
         $shift->setBookedTime(new \DateTime('now'));
         $shift->setLastShifter(null);
@@ -518,10 +510,9 @@ class ShiftController extends AbstractController
      * Reject a reserved shift.
      */
     #[Route(path: '/{id}/reject', name: 'shift_reject_reserved', methods: ['GET'])]
-    public function rejectReservedShiftAction(Request $request, Shift $shift)
+    public function rejectReservedShiftAction(Request $request, Shift $shift, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         if (!$shift->getId()) {
             $this->addFlash('error', 'Créneau pas trouvé');
@@ -606,13 +597,13 @@ class ShiftController extends AbstractController
     }
 
     #[Route(path: '/{id}/contact_form', name: 'shift_contact_form', methods: ['GET', 'POST'])]
-    public function contactFormAction(Request $request, Shift $shift, MailerInterface $mailer)
+    public function contactFormAction(Request $request, Shift $shift, MailerInterface $mailer, #[CurrentUser] User $current_user)
     {
         if (!$shift->getShifter()) {
             throw $this->createNotFoundException("Ce créneau n'est pas réservé : il n'y a personne à contacter.");
         }
         // The sender is the logged-in member, who must belong to the membership holding the shift.
-        $from = $this->getUser()->getBeneficiary();
+        $from = $current_user->getBeneficiary();
         if (!$from || $from->getMembership() !== $shift->getShifter()->getMembership()) {
             throw $this->createAccessDeniedException();
         }
