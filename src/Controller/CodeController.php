@@ -17,6 +17,7 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Form;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use App\Entity\User;
@@ -220,7 +221,8 @@ class CodeController extends AbstractController
      * toggle code.
      */
     #[IsGranted('ROLE_USER')]
-    #[Route(path: '/{id}/toggle', name: 'code_toggle', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/toggle', name: 'code_toggle', methods: ['POST'])]
+    #[IsCsrfTokenValid('code_toggle', tokenKey: '_token')]
     public function toggleAction(Request $request, Code $code)
     {
         $em = $this->entityManager;

@@ -509,9 +509,20 @@ strong {
 }
 
 .hover-toggle-text-icon {
-  a {
+  // The action is a button in a form (a POST), drawn like the link it replaces.
+  button {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+  }
+
+  a,
+  button {
     display: block;
     height: 24px;
+    margin: 0 auto;
 
     i {
       display: none;

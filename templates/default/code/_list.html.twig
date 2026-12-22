@@ -43,9 +43,15 @@
                         </td>
                         <td class="hover-toggle-text-icon center">
                             {% if code.closed %}
-                                <a href="{{ path("code_toggle", {'id': code.id}) }}" class="text-black"><span>inactif</span><i class="material-icons green-text">check</i></a>
+                                <form method="post" action="{{ path("code_toggle", {'id': code.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('code_toggle') }}">
+                                    <button type="submit" class="text-black"><span>inactif</span><i class="material-icons green-text">check</i></button>
+                                </form>
                             {% else %}
-                                <a href="{{ path("code_toggle", {'id': code.id}) }}"><i class="material-icons red-text">close</i></a>
+                                <form method="post" action="{{ path("code_toggle", {'id': code.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('code_toggle') }}">
+                                    <button type="submit"><i class="material-icons red-text">close</i></button>
+                                </form>
                             {% endif %}
                         </td>
                     </tr>
