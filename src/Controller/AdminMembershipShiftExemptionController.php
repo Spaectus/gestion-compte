@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\MembershipShiftExemption;
 use App\Form\AutocompleteMembershipType;
@@ -135,10 +137,9 @@ class AdminMembershipShiftExemptionController extends AbstractController
      */
     #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/new', name: 'admin_membershipshiftexemption_new', methods: ['GET', 'POST'])]
-    public function newAction(Request $request, MembershipService $membership_service)
+    public function newAction(Request $request, MembershipService $membership_service, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $membershipShiftExemption = new MembershipShiftExemption();
         $form = $this->createForm('App\Form\MembershipShiftExemptionType', $membershipShiftExemption);
@@ -202,10 +203,9 @@ class AdminMembershipShiftExemptionController extends AbstractController
      */
     #[IsGranted('ROLE_USER_MANAGER')]
     #[Route(path: '/{id}', name: 'admin_membershipshiftexemption_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, MembershipShiftExemption $membershipShiftExemption)
+    public function deleteAction(Request $request, MembershipShiftExemption $membershipShiftExemption, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
-        $current_user = $this->getUser();
 
         $form = $this->getDeleteForm($membershipShiftExemption);
         $form->handleRequest($request);
