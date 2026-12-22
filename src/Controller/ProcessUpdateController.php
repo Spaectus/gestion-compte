@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\ProcessUpdate;
 use App\Entity\Shift;
@@ -36,7 +38,7 @@ class ProcessUpdateController extends AbstractController
      */
     #[IsGranted('ROLE_USER')]
     #[Route(path: '/', name: 'process_update_list', methods: ['GET'])]
-    public function listAction(Request $request)
+    public function listAction(Request $request, #[CurrentUser] User $current_user)
     {
         // todo paginate
 
@@ -50,9 +52,9 @@ class ProcessUpdateController extends AbstractController
 
         $lastShiftDate = null;
         $nbOfNew = null;
-        if ($beneficiary = $this->getUser()->getBeneficiary()) {
+        if ($beneficiary = $current_user->getBeneficiary()) {
             $lastShift = $em->getRepository(Shift::class)->findLastShifted($beneficiary);
-            $lastShiftDate = $this->getUser()->getLastLogin();
+            $lastShiftDate = $current_user->getLastLogin();
             if ($lastShift) {
                 $lastShiftDate = $lastShift->getStart();
             }
@@ -92,7 +94,7 @@ class ProcessUpdateController extends AbstractController
      */
     #[IsGranted('ROLE_PROCESS_MANAGER')]
     #[Route(path: '/new', name: 'process_update_new', methods: ['GET', 'POST'])]
-    public function newAction(Request $request)
+    public function newAction(Request $request, #[CurrentUser] User $current_user)
     {
         $emailTemplate = new ProcessUpdate();
         $form = $this->createForm(ProcessUpdateType::class, $emailTemplate);
@@ -101,7 +103,7 @@ class ProcessUpdateController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
 
             $emailTemplate->setDate(new \DateTime());
-            $emailTemplate->setAuthor($this->getUser());
+            $emailTemplate->setAuthor($current_user);
 
             $em = $this->entityManager;
             $em->persist($emailTemplate);
