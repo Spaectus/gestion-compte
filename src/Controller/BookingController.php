@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Twig\Environment;
 use Symfony\Component\Form\FormFactoryInterface;
 use Doctrine\ORM\EntityManagerInterface;
@@ -109,30 +111,30 @@ class BookingController extends AbstractController
 
     #[IsGranted('ROLE_USER')]
     #[Route(path: '/', name: 'booking', methods: ['GET', 'POST'])]
-    public function indexAction(Request $request, MembershipService $membership_service, ShiftService $shift_service)
+    public function indexAction(Request $request, MembershipService $membership_service, ShiftService $shift_service, #[CurrentUser] User $current_user)
     {
         $em = $this->entityManager;
 
         $mode = null;
-        if ($this->getUser()->getBeneficiary() == null) {
+        if ($current_user->getBeneficiary() == null) {
             $this->addFlash('error', 'Oups, tu n\'as pas de bénéficiaire enregistré ! MODE ADMIN');
 
             return $this->redirectToRoute('booking_admin');
         }
-        if (!$membership_service->isUptodate($this->getUser()->getBeneficiary()->getMembership())) {
-            $remainder = $membership_service->getRemainder($this->getUser()->getBeneficiary()->getMembership());
+        if (!$membership_service->isUptodate($current_user->getBeneficiary()->getMembership())) {
+            $remainder = $membership_service->getRemainder($current_user->getBeneficiary()->getMembership());
             $this->addFlash('warning', 'Oups, ton adhésion a expiré il y a ' . $remainder->format('%a jours') . '... n\'oublie pas de ré-adhérer pour effectuer ton bénévolat !');
 
             return $this->redirectToRoute('homepage');
         }
-        if ($this->getUser()->getBeneficiary()->getMembership()->getFrozen()) {
+        if ($current_user->getBeneficiary()->getMembership()->getFrozen()) {
             $this->addFlash('warning', 'Oups, ton compte est gelé ❄️ !<br />Dégel pour réserver 😉');
 
             return $this->redirectToRoute('homepage');
         }
 
 
-        $beneficiaries = $this->getUser()->getBeneficiary()->getMembership()->getBeneficiaries();
+        $beneficiaries = $current_user->getBeneficiary()->getMembership()->getBeneficiaries();
 
         $beneficiaryForm = $this->createFormBuilder()
             ->setAction($this->generateUrl('booking'))
@@ -178,7 +180,6 @@ class BookingController extends AbstractController
         return $this->render('booking/index.html.twig', [
             'beneficiary_form' => $beneficiaryForm->createView(),
         ]);
-
     }
 
     #[IsGranted('ROLE_USER')]
