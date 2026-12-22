@@ -21,7 +21,6 @@ use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use App\Entity\User;
-use Symfony\Component\Form\FormInterface;
 
 /**
  * Code controller.
@@ -312,35 +311,18 @@ class CodeController extends AbstractController
      * delete code.
      */
     #[Route(path: '/{id}', name: 'code_delete', methods: ['DELETE'])]
-    public function deleteAction(Request $request, Code $code)
+    #[IsCsrfTokenValid('code_delete', tokenKey: '_token')]
+    public function deleteAction(Code $code)
     {
         $this->denyAccessUnlessGranted('delete', $code);
 
+        $em = $this->entityManager;
+        $em->remove($code);
+        $em->flush();
 
-        $form = $this->getDeleteForm($code);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->entityManager;
-            $em->remove($code);
-            $em->flush();
-
-            $this->addFlash('success', 'Le code a bien été supprimé !');
-        }
+        $this->addFlash('success', 'Le code a bien été supprimé !');
 
         return $this->redirectToRoute('codes_list');
-    }
-
-    /**
-     * @return FormInterface
-     */
-    protected function getDeleteForm(Code $code)
-    {
-        return $this->createFormBuilder()
-            ->setAction($this->generateUrl('code_delete', ['id' => $code->getId()]))
-            ->setMethod('DELETE')
-            ->getForm()
-        ;
     }
 
     private function getErrorMessages(Form $form)

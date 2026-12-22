@@ -2,6 +2,7 @@
 
 namespace App\Tests\Functional\Controller;
 
+use App\Entity\Code;
 use App\Entity\HelloassoPayment;
 use App\Entity\Membership;
 use App\Entity\ProcessUpdate;
@@ -219,6 +220,36 @@ class ListDeleteButtonsTest extends FunctionalTestCase
         $this->assertButtonForm($crawler, '/user/' . $id . '/delete');
     }
 
+    public function testDeletingACodeWithAValidToken(): void
+    {
+        $client = static::createClient();
+        $admin = static::aUserWithRole('ROLE_SUPER_ADMIN');
+        $id = $this->aCode($admin)->getId();
+        static::logIn($client, $admin);
+
+        $client->request('POST', '/codes/' . $id, ['_method' => 'DELETE', '_token' => static::csrfToken($client, 'code_delete')]);
+
+        $this->assertTrue($client->getResponse()->isRedirect('/codes/'));
+        $this->assertSame(['Le code a bien été supprimé !'], static::flashes($client)['success'] ?? []);
+        $this->assertNull(static::entityManager()->getRepository(Code::class)->find($id));
+    }
+
+    /**
+     * @dataProvider missingOrForgedTokens
+     */
+    public function testDeletingACodeWithoutAValidTokenIsForbidden(?string $token): void
+    {
+        $client = static::createClient();
+        $admin = static::aUserWithRole('ROLE_SUPER_ADMIN');
+        $id = $this->aCode($admin)->getId();
+        static::logIn($client, $admin);
+
+        $client->request('POST', '/codes/' . $id, static::buttonParameters('DELETE', $token));
+
+        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertNotNull(static::entityManager()->getRepository(Code::class)->find($id));
+    }
+
     private function aHelloassoPayment(?Membership $membership = null): HelloassoPayment
     {
         $payment = new HelloassoPayment();
@@ -246,6 +277,17 @@ class ListDeleteButtonsTest extends FunctionalTestCase
         $registrations = $membership->getRegistrations()->toArray();
 
         return [$registrations[0], $registrations[1]];
+    }
+
+    private function aCode(User $registrar): Code
+    {
+        $code = new Code();
+        $code->setValue((string) random_int(1000, 9999));
+        $code->setRegistrar($registrar);
+        $code->setClosed(false);
+        $code->setCreatedAt(new \DateTime('-1 hour'));
+
+        return static::persist($code);
     }
 
     private function aProcessUpdate(User $author): ProcessUpdate
