@@ -76,6 +76,19 @@ class ShiftControllerReservationTest extends FunctionalTestCase
         $this->assertNull($shift->getShifter(), 'Rejecting does not book anything.');
     }
 
+    public function testTheHomePageShowsTheShiftWaitingForADecisionWithTheNameOfTheMember(): void
+    {
+        $client = static::createClient();
+        [$shift, $previous] = $this->aShiftReservedFor();
+        static::logIn($client, $previous->getUser());
+
+        $crawler = $client->request('GET', '/');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $card = $crawler->filterXPath('//div[@id="accept' . $shift->getId() . '"]/..');
+        $this->assertStringContainsString($previous->getFirstname(), $card->text());
+    }
+
     /**
      * @dataProvider decisions
      */

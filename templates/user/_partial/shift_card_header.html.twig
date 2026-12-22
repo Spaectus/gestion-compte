@@ -1,7 +1,10 @@
 <span class="card-title">{{ shift.displayDateLongWithTime }}</span>
 <p>
-    <i class="material-icons">person</i>{{ shift.shifter.firstname }}
-    <br />
+    {% set holder = shift.shifter ?? shift.lastShifter %}
+    {% if holder %}
+        <i class="material-icons">person</i>{{ holder.firstname }}
+        <br />
+    {% endif %}
     <b class="{{ shift.job.color }}-text">{{ shift.job.name }}</b>
     {% if use_fly_and_fixed %}
         <br />
