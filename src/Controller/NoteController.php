@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Membership;
 use App\Entity\Note;
@@ -52,11 +54,11 @@ class NoteController extends AbstractController
      */
     #[IsGranted('ROLE_USER_VIEWER')]
     #[Route(path: '/note/{id}/reply', name: 'note_reply', methods: ['POST'])]
-    public function noteReplyAction(Request $request, Note $note)
+    public function noteReplyAction(Request $request, Note $note, #[CurrentUser] User $current_user)
     {
         $new_note = new Note();
         $new_note->setParent($note);
-        $new_note->setAuthor($this->getCurrentAppUser());
+        $new_note->setAuthor($current_user);
         $new_note->setSubject($note->getSubject());
 
         $note_form = $this->createForm(NoteType::class, $new_note);
