@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Beneficiary;
 use App\Entity\Event;
@@ -109,10 +110,9 @@ class EventController extends AbstractController
      */
     #[IsGranted('ROLE_USER')]
     #[Route(path: '/{id}/proxy/give', name: 'event_proxy_give', methods: ['GET', 'POST'])]
-    public function giveProxyAction(Event $event, Request $request, EventDispatcherInterface $event_dispatcher)
+    public function giveProxyAction(Event $event, Request $request, EventDispatcherInterface $event_dispatcher, #[CurrentUser] User $current_app_user)
     {
         $em = $this->entityManager;
-        $current_app_user = $this->getUser();
         if ($response = $this->refuseAccountWithoutBeneficiary($current_app_user)) {
             return $response;
         }
@@ -296,10 +296,9 @@ class EventController extends AbstractController
      */
     #[IsGranted('ROLE_USER')]
     #[Route(path: '/{id}/proxy/find_beneficiary', name: 'event_proxy_find_beneficiary', methods: ['POST'])]
-    public function findBeneficiaryAction(Event $event, Request $request)
+    public function findBeneficiaryAction(Event $event, Request $request, #[CurrentUser] User $current_app_user)
     {
         $em = $this->entityManager;
-        $current_app_user = $this->getUser();
         if ($response = $this->refuseAccountWithoutBeneficiary($current_app_user)) {
             return $response;
         }
@@ -379,10 +378,9 @@ class EventController extends AbstractController
      */
     #[IsGranted('ROLE_USER')]
     #[Route(path: '/{id}/proxy/{proxy}/remove', name: 'event_proxy_lite_delete', methods: ['GET'])]
-    public function deleteProxyLiteAction(Event $event, Proxy $proxy, Request $request)
+    public function deleteProxyLiteAction(Event $event, Proxy $proxy, Request $request, #[CurrentUser] User $current_app_user)
     {
         $em = $this->entityManager;
-        $current_app_user = $this->getUser();
 
         if (($proxy->getEvent() === $event) && $proxy->getOwner() && ($proxy->getOwner()->getUser() == $current_app_user)) {
             $em->remove($proxy);
@@ -399,10 +397,9 @@ class EventController extends AbstractController
      */
     #[IsGranted('ROLE_USER')]
     #[Route(path: '/{id}/proxy/take', name: 'event_proxy_take', methods: ['GET', 'POST'])]
-    public function acceptProxyAction(Event $event, Request $request, EventDispatcherInterface $event_dispatcher)
+    public function acceptProxyAction(Event $event, Request $request, EventDispatcherInterface $event_dispatcher, #[CurrentUser] User $current_app_user)
     {
         $em = $this->entityManager;
-        $current_app_user = $this->getUser();
         if ($response = $this->refuseAccountWithoutBeneficiary($current_app_user)) {
             return $response;
         }
