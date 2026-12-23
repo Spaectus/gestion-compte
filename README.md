@@ -35,6 +35,7 @@ _cliquez pour voir l'image en grand_
 * [Guide de mise à jour](doc/maj.md)
 * [Guide de mise en route](doc/start.md)
 * Serveur OAuth2 (API, SSO des outils) : [génération des clés](doc/api.md#installation-du-serveur-oauth2)
+* [Paramètres de configuration : effet de chaque variable du `.env`](doc/parametres.md)
 
 ## Developpement
 

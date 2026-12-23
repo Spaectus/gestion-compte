@@ -12,6 +12,7 @@ La version 2.0 embarque la mise à jour du framework Symfony dans sa version 4 (
 Auparavant, vos paramètres se trouvaient dans un fichier `parameters.yml`.
 
 À partir de la version 2.0 (Symfony 4), ce fichier s'appelle `.env` et se présente légèrement différemment.
+Le détail de chaque variable est dans [parametres.md](parametres.md).
 
 Process :
 1. copiez le fichier [`.env.dist`](https://github.com/elefan-grenoble/gestion-compte/blob/main/.env.dist) et renommez-le `.env`
