@@ -13,7 +13,9 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Constraints\GreaterThan;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use App\Entity\User;
 
 class RegistrationType extends AbstractType
@@ -51,7 +53,16 @@ class RegistrationType extends AbstractType
                 if ($registration) {
                     if (!$registration->getAmount()) {
                         $form->add('amount', TextType::class, ['label' => 'Montant', 'attr' => ['placeholder' => '15'],
-                            'constraints' => [new GreaterThan(0)]]);
+                            // The amount is free text ("5,5", "15 €"): what counts is the number it starts
+                            // with, as before. GreaterThan(0) refuses such a text since Symfony 6.
+                            'constraints' => [new Callback(static function ($amount, ExecutionContextInterface $context): void {
+                                if (null !== $amount && !(floatval($amount) > 0)) {
+                                    $context->buildViolation((new GreaterThan(0))->message)
+                                        ->setParameter('{{ compared_value }}', '0')
+                                        ->addViolation()
+                                    ;
+                                }
+                            })]]);
                     } else {
                         $form->add('amount', TextType::class, ['label' => 'Montant', 'attr' => ['disabled' => 'true']]);
                     }
