@@ -57,11 +57,15 @@ class UntrustedHostTest extends WebTestCase
             PHP_INT_MAX
         );
 
-        $client->request('GET', '/login', [], [], ['HTTP_HOST' => $host]);
+        // The Host header is set on a request already built, as a web server
+        // hands it over: the test client refuses to build a URI with a malformed host
+        $request = Request::create('/login');
+        $request->headers->set('HOST', $host);
+        $response = $client->getKernel()->handle($request);
 
         $this->assertSame(1, $exceptionEvents, 'The error page must not trigger further errors.');
-        $this->assertSame(Response::HTTP_BAD_REQUEST, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('erreur 400', (string) $client->getResponse()->getContent());
+        $this->assertSame(Response::HTTP_BAD_REQUEST, $response->getStatusCode());
+        $this->assertStringContainsString('erreur 400', (string) $response->getContent());
     }
 
     /**
