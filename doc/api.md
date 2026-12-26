@@ -34,7 +34,8 @@ Une demande sans `scope` (grants `password` et `client_credentials`) reçoit les
 
 ## Format
 
-* Les dates sont au format ISO 8601, avec le fuseau horaire (`2031-03-10T09:00:00+01:00`).
+* Les dates sont au format ISO 8601, avec le fuseau horaire (`2031-03-10T09:00:00+01:00`). En entrée, les fractions de
+  seconde (`2031-03-10T09:00:00.123Z`) sont acceptées.
 * Les erreurs ont la forme `{"error": {"code": "<code>", "message": "<texte>"}}`. Le code est stable, le message est
   destiné au développeur. Les erreurs communes à toutes les routes : `403` `forbidden` (rôle manquant), `404` `not_found`
   (aucune route ne correspond au chemin, par exemple un identifiant mal formé), `405` `method_not_allowed` (méthode HTTP
@@ -100,3 +101,14 @@ Un créneau, au même format que ci-dessus. `{id}` est un entier positif de dix 
 
 `404` avec le code `shift_not_found` si aucun créneau ne porte cet identifiant. Un identifiant qui n'a pas ce format ne
 correspond à aucune route : la réponse est le `404` `not_found` commun.
+
+### `POST /api/v1/shifts/{id}/validate`
+
+Rôle requis : `ROLE_SHIFT_MANAGER`, portée `api_shifts_write`. Enregistre que la personne inscrite au créneau était là ou non.
+
+Corps JSON : `{"wasCarriedOut": true}` (vrai : présente ; faux : absente). Une absence peut toujours être enregistrée : gestion-compte ne distingue pas « absent » de « pas encore pointé » (les deux valent `wasCarriedOut: false`). Les écritures du journal de temps qui en
+résultent sont celles de l'application (elles dépendent de la configuration de la coopérative, par exemple du lecteur
+de cartes).
+
+Réponse `200` : le créneau. Erreurs : `404` `shift_not_found`, `409` `no_shifter` (personne n'est inscrit),
+`already_validated` (la présence est déjà validée), `422` `invalid_body`.
