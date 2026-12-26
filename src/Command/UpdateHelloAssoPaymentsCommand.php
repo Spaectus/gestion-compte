@@ -50,7 +50,12 @@ class UpdateHelloAssoPaymentsCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $formSlug = $this->params->get('helloasso_campaign_slug');
-        $from = Carbon::now()->sub($input->getOption('delay'));
+        $delay = $input->getOption('delay');
+        if (!is_string($delay) || '' === trim($delay)) {
+            // Carbon 3 reads a missing delay as "no delay": nothing would be searched, without any error
+            throw new \InvalidArgumentException("The --delay option is required (example: '1 month')");
+        }
+        $from = Carbon::now()->sub($delay);
 
         $output->writeln('Searching from ' . $from->format('Y-m-d'));
 
