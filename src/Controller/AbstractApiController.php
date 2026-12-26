@@ -18,7 +18,7 @@ abstract class AbstractApiController extends AbstractController
 {
     protected const DEFAULT_LIMIT = 100;
     protected const MAX_LIMIT = 500;
-    private const DATE_PATTERN = '/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})?)?$/';
+    private const DATE_PATTERN = '/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})?)?$/';
 
     /**
      * An error answer.
