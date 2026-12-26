@@ -30,10 +30,12 @@ class Kernel extends BaseKernel
 
     protected function configureContainer(ContainerConfigurator $container): void
     {
-        $container->import('../config/{packages}/*.yaml');
-        $container->import('../config/{packages}/' . $this->environment . '/*.yaml');
-        $container->import('../config/services.yaml');
-        $container->import('../config/{services}_' . $this->environment . '.yaml');
+        // absolute paths: a relative one is resolved from the file of the kernel class, which a subclass moves
+        $config = $this->getProjectDir() . '/config';
+        $container->import($config . '/{packages}/*.yaml');
+        $container->import($config . '/{packages}/' . $this->environment . '/*.yaml');
+        $container->import($config . '/services.yaml');
+        $container->import($config . '/{services}_' . $this->environment . '.yaml');
 
         $container->parameters()
             ->set('container.dumper.inline_class_loader', $this->debug)
@@ -43,9 +45,10 @@ class Kernel extends BaseKernel
 
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
-        $routes->import('../config/{routes}/' . $this->environment . '/*.yaml');
-        $routes->import('../config/{routes}/*.yaml');
-        $routes->import('../config/routes.yaml');
+        $config = $this->getProjectDir() . '/config';
+        $routes->import($config . '/{routes}/' . $this->environment . '/*.yaml');
+        $routes->import($config . '/{routes}/*.yaml');
+        $routes->import($config . '/routes.yaml');
     }
 
     protected function build(ContainerBuilder $container): void

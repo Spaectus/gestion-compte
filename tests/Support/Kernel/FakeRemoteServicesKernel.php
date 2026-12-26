@@ -16,15 +16,6 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  */
 class FakeRemoteServicesKernel extends Kernel
 {
-    /**
-     * The routes import 'Controller/' relative to the directory of the kernel
-     * class: this subclass lives elsewhere, the application is in src/.
-     */
-    public function getRootDir(/* $triggerDeprecation = true */)
-    {
-        return \dirname(__DIR__, 3) . '/src';
-    }
-
     protected function build(ContainerBuilder $container): void
     {
         parent::build($container);
