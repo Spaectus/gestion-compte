@@ -121,7 +121,7 @@ class ScheduleAndProcessFormsTest extends FunctionalTestCase
         $hour = $this->anOpeningHour(3, '09:00', '12:00');
         $client = static::aClientWithRoles('ROLE_ADMIN');
 
-        $client->request('DELETE', '/admin/openinghours/' . $hour->getId(), ['form' => ['_token' => static::csrfToken($client, 'form')]]);
+        $client->request('DELETE', '/admin/openinghours/' . $hour->getId(), ['_token' => static::csrfToken($client, 'admin_openinghour_delete')]);
 
         $this->assertSame(0, static::entityManager()->getRepository(OpeningHour::class)->count([]));
         $this->assertSame(["L'horaire a bien été supprimée !"], static::flashTexts($client, 'success'));
@@ -319,11 +319,11 @@ class ScheduleAndProcessFormsTest extends FunctionalTestCase
     {
         $update = $this->anUpdate('To delete', '-3 days');
         $member = static::aClientWithRoles();
-        $member->request('DELETE', '/process/updates/' . $update->getId(), ['form' => ['_token' => static::csrfToken($member, 'form')]]);
+        $member->request('DELETE', '/process/updates/' . $update->getId(), ['_token' => static::csrfToken($member, 'process_update_delete')]);
         $this->assertSame(403, $member->getResponse()->getStatusCode());
 
         $manager = static::aClientWithRoles('ROLE_PROCESS_MANAGER');
-        $manager->request('DELETE', '/process/updates/' . $update->getId(), ['form' => ['_token' => static::csrfToken($manager, 'form')]]);
+        $manager->request('DELETE', '/process/updates/' . $update->getId(), ['_token' => static::csrfToken($manager, 'process_update_delete')]);
 
         $this->assertSame(0, static::entityManager()->getRepository(ProcessUpdate::class)->count([]));
     }

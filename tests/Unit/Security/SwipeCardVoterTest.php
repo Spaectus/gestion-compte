@@ -105,7 +105,7 @@ class SwipeCardVoterTest extends TestCase
     public function testSomeoneNotLoggedInCanDoNothing(): void
     {
         $token = $this->createMock(TokenInterface::class);
-        $token->method('getUser')->willReturn('anon.');
+        $token->method('getUser')->willReturn(null);
 
         $vote = (new SwipeCardVoter($this->decisionManagerGranting([])))->vote($token, new SwipeCard(), [SwipeCardVoter::PAIR]);
 

@@ -8545,6 +8545,12 @@ parameters:
 			path: tests/Functional/Command/CloseMembershipCommandTest.php
 
 		-
+			message: '#^Method App\\Tests\\Functional\\Command\\CloseMembershipDelayTest\:\:unreadableDelayProvider\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Command/CloseMembershipDelayTest.php
+
+		-
 			message: '#^Method App\\Tests\\Functional\\Command\\CommandTestCase\:\:listenTo\(\) has parameter \$kernel with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -8605,6 +8611,36 @@ parameters:
 			path: tests/Functional/Command/FreeReservedShiftsCommandTest.php
 
 		-
+			message: '#^Method App\\Tests\\Functional\\Command\\ImportUsersCommandTest\:\:delimiterProvider\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Command/ImportUsersCommandTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Command\\ImportUsersCommandTest\:\:wrongDelimiterProvider\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Command/ImportUsersCommandTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNull\(\) with non\-falsy\-string will always evaluate to false\.$#'
+			identifier: method.impossibleType
+			count: 1
+			path: tests/Functional/Command/OneOffCommandsTest.php
+
+		-
+			message: '#^Parameter \#1 \$weekCycle of method App\\Entity\\PeriodPosition\:\:setWeekCycle\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Command/OneOffCommandsTest.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: tests/Functional/Command/OneOffCommandsTest.php
+
+		-
 			message: '#^Method App\\Tests\\Functional\\Command\\RandomSortMembersCommandTest\:\:testRejectsAMalformedDate\(\) has parameter \$input with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -8617,10 +8653,46 @@ parameters:
 			path: tests/Functional/Command/RandomSortMembersCommandTest.php
 
 		-
+			message: '#^Method App\\Tests\\Functional\\Command\\SendMassMailCommandTest\:\:massMail\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Command/SendMassMailCommandTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Command\\SendMassMailCommandTest\:\:massMailAndGetMessage\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Command/SendMassMailCommandTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Command\\SendMassMailCommandTest\:\:testTheToleranceDecidesWhetherMembersWhoseRegistrationExpiredAreMailed\(\) has parameter \$expected with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Command/SendMassMailCommandTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Command\\SendMassMailCommandTest\:\:toleranceProvider\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Command/SendMassMailCommandTest.php
+
+		-
 			message: '#^Cannot call method getTimestamp\(\) on null\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: tests/Functional/Command/SendPendingMailsCommandTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Command\\ShiftCronCommandsTest\:\:aMemberWithCounter\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/Functional/Command/ShiftCronCommandsTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Command\\ShiftCronCommandsTest\:\:wrongDateProvider\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Command/ShiftCronCommandsTest.php
 
 		-
 			message: '#^Binary operation "\." between non\-falsy\-string and array results in an error\.$#'
@@ -8631,6 +8703,18 @@ parameters:
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNull\(\) with App\\Entity\\User will always evaluate to false\.$#'
 			identifier: method.impossibleType
+			count: 1
+			path: tests/Functional/Command/ShiftGenerateCommandTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Command\\ShiftGenerateCommandTest\:\:changeOfTimeProvider\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Command/ShiftGenerateCommandTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Command\\ShiftGenerateCommandTest\:\:testGeneratesOneShiftADayAcrossAChangeOfTime\(\) has parameter \$expected with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
 			count: 1
 			path: tests/Functional/Command/ShiftGenerateCommandTest.php
 
@@ -8659,6 +8743,18 @@ parameters:
 			path: tests/Functional/Command/ShiftReconcileWeekCycleCommandTest.php
 
 		-
+			message: '#^Method App\\Tests\\Functional\\Command\\UpdateIgloohomeCodeCommandTest\:\:theSuperAdmin\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/Functional/Command/UpdateIgloohomeCodeCommandTest.php
+
+		-
+			message: '#^Parameter \#1 \$closed of method App\\Entity\\Code\:\:setClosed\(\) expects bool, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Command/VerifyCodeChangeCommandTest.php
+
+		-
 			message: '#^Method App\\Tests\\Functional\\Controller\\AdminControllerCommissionImportTest\:\:testCsvImportForCommissionFilledBase\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -8683,10 +8779,88 @@ parameters:
 			path: tests/Functional/Controller/AdminControllerTest.php
 
 		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\User will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Functional/Controller/AdminEventFormsTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\AdminEventFormsTest\:\:provideEventsThatAreRefused\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/AdminEventFormsTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\AdminEventFormsTest\:\:testAnEventWithAWrongValueIsRefusedAndNothingIsStored\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/AdminEventFormsTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\AdminMembershipShiftExemptionTest\:\:postDelete\(\) has parameter \$client with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: tests/Functional/Controller/AdminMembershipShiftExemptionTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\AdminMembershipShiftExemptionTest\:\:postNew\(\) has parameter \$client with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: tests/Functional/Controller/AdminMembershipShiftExemptionTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\User will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Functional/Controller/AdminPeriodFormsTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with DateTime will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Functional/Controller/AdminPeriodFormsTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNull\(\) with DateTime will always evaluate to false\.$#'
+			identifier: method.impossibleType
+			count: 1
+			path: tests/Functional/Controller/AdminPeriodFormsTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\AdminPeriodFormsTest\:\:provideTextsThatAreNoTime\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/AdminPeriodFormsTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\AdminPeriodFormsTest\:\:provideTimesThatMakeNoPeriod\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/AdminPeriodFormsTest.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_count_values expects an array of values castable to string, list\<array\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Controller/AdminPeriodFormsTest.php
+
+		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsInt\(\) with int will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 1
 			path: tests/Functional/Controller/ApiConfigControllerTest.php
+
+		-
+			message: '#^Unable to resolve the template type T in call to static method App\\Tests\\Functional\\FunctionalTestCase\:\:persist\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: tests/Functional/Controller/ApiOauthAnswersTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Shift will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Functional/Controller/BeneficiaryControllerDeleteTest.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\TimeLog will always evaluate to true\.$#'
@@ -8697,8 +8871,38 @@ parameters:
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNull\(\) with App\\Entity\\User will always evaluate to false\.$#'
 			identifier: method.impossibleType
-			count: 3
+			count: 4
 			path: tests/Functional/Controller/BeneficiaryControllerDeleteTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\BeneficiaryControllerTest\:\:aMembershipNamed\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/Functional/Controller/BeneficiaryControllerTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\BeneficiaryControllerTest\:\:aMembershipOfTwo\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/Functional/Controller/BeneficiaryControllerTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\BeneficiaryControllerTest\:\:secondBeneficiaryOf\(\) has parameter \$membership with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: tests/Functional/Controller/BeneficiaryControllerTest.php
+
+		-
+			message: '#^Unable to resolve the template type T in call to static method App\\Tests\\Functional\\Controller\\BeneficiaryControllerTest\:\:reloaded\(\)$#'
+			identifier: argument.templateType
+			count: 3
+			path: tests/Functional/Controller/BeneficiaryControllerTest.php
+
+		-
+			message: '#^Unable to resolve the template type T in call to static method App\\Tests\\Functional\\FunctionalTestCase\:\:persist\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: tests/Functional/Controller/BeneficiaryControllerTest.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Shift will always evaluate to true\.$#'
@@ -8731,6 +8935,60 @@ parameters:
 			path: tests/Functional/Controller/BookingControllerTest.php
 
 		-
+			message: '#^Unsafe call to private method App\\Tests\\Functional\\Controller\\CardReaderControllerTest\:\:withCheckDigit\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 1
+			path: tests/Functional/Controller/CardReaderControllerTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\CommissionFormsTest\:\:provideCommissionsThatAreRefused\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/CommissionFormsTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\CommissionFormsTest\:\:testACommissionWithoutNameOrWithABadEmailIsRefused\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/CommissionFormsTest.php
+
+		-
+			message: '#^Unable to resolve the template type T in call to static method App\\Tests\\Functional\\Controller\\CommissionFormsTest\:\:reloaded\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: tests/Functional/Controller/CommissionFormsTest.php
+
+		-
+			message: '#^Unable to resolve the template type T in call to static method App\\Tests\\Functional\\FunctionalTestCase\:\:persist\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: tests/Functional/Controller/CommissionFormsTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\DefaultControllerReregistrationMessageTest\:\:pendingFreezesProvider\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/DefaultControllerReregistrationMessageTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\HelloassoControllerTest\:\:createKernel\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/HelloassoControllerTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\HelloassoControllerTest\:\:notificationsThatAreNotValidatedPayments\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/HelloassoControllerTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\HelloassoControllerTest\:\:testANotificationThatIsNotAValidatedPaymentDoesNotCallHelloasso\(\) has parameter \$notification with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/HelloassoControllerTest.php
+
+		-
 			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
 			identifier: method.notFound
 			count: 3
@@ -8741,6 +8999,18 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: tests/Functional/Controller/MailControllerSendTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\MemberSearchTest\:\:aMember\(\) has parameter \$registrations with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/MemberSearchTest.php
+
+		-
+			message: '#^Unsafe call to private method App\\Tests\\Functional\\Controller\\MemberSearchTest\:\:aMember\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 7
+			path: tests/Functional/Controller/MemberSearchTest.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Membership will always evaluate to true\.$#'
@@ -8789,6 +9059,66 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: tests/Functional/Controller/MembershipControllerTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\NotesAndTasksFlowsTest\:\:provideTasksThatAreRefused\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/NotesAndTasksFlowsTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\NotesAndTasksFlowsTest\:\:testATaskWithABadPriorityIsRefused\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/NotesAndTasksFlowsTest.php
+
+		-
+			message: '#^Unable to resolve the template type T in call to static method App\\Tests\\Functional\\FunctionalTestCase\:\:persist\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: tests/Functional/Controller/NotesAndTasksFlowsTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\RegistrationsPageTest\:\:pageText\(\) has parameter \$client with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: tests/Functional/Controller/RegistrationsPageTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\RegistrationsPageTest\:\:provideWrongDates\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/RegistrationsPageTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNull\(\) with DateTime will always evaluate to false\.$#'
+			identifier: method.impossibleType
+			count: 2
+			path: tests/Functional/Controller/ScheduleAndProcessFormsTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\ScheduleAndProcessFormsTest\:\:provideDatesThatAreNoDate\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/ScheduleAndProcessFormsTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\ScheduleAndProcessFormsTest\:\:provideTimesThatMakeNoOpeningHour\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/ScheduleAndProcessFormsTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\ScheduleAndProcessFormsTest\:\:provideUpdatesThatAreRefused\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/ScheduleAndProcessFormsTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\ScheduleAndProcessFormsTest\:\:testAnUpdateWithoutTitleOrDescriptionIsRefused\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/ScheduleAndProcessFormsTest.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNull\(\) with DateTime will always evaluate to false\.$#'
@@ -8923,6 +9253,54 @@ parameters:
 			path: tests/Functional/Controller/SmokeTest.php
 
 		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with DateTime will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Functional/Controller/SwipeCardControllerTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNull\(\) with DateTime will always evaluate to false\.$#'
+			identifier: method.impossibleType
+			count: 1
+			path: tests/Functional/Controller/SwipeCardControllerTest.php
+
+		-
+			message: '#^Unsafe call to private method App\\Tests\\Functional\\Controller\\SwipeCardControllerTest\:\:withCheckDigit\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 7
+			path: tests/Functional/Controller/SwipeCardControllerTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\UserRolesAndQuickNewTest\:\:provideBlankExtraEmails\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/UserRolesAndQuickNewTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\UserRolesAndQuickNewTest\:\:providePreRegistrationsThatAreRefused\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/UserRolesAndQuickNewTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\UserRolesAndQuickNewTest\:\:testAPreRegistrationWithoutWhatItNeedsIsRefused\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/UserRolesAndQuickNewTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\UserRolesAndQuickNewTest\:\:testAnExtraBeneficiaryEmailLeftBlankIsNotOneToInvite\(\) has parameter \$emails with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/UserRolesAndQuickNewTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Controller\\UserRolesAndQuickNewTest\:\:testAnExtraBeneficiaryEmailLeftBlankIsNotOneToInvite\(\) has parameter \$toInvite with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Controller/UserRolesAndQuickNewTest.php
+
+		-
 			message: '#^Method App\\Tests\\Functional\\DatabasePrimer\:\:createClient\(\) has parameter \$options with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -8945,6 +9323,24 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: tests/Functional/FunctionalTestCase.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Migrations\\UpgradeFrom147Test\:\:insert\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Migrations/UpgradeFrom147Test.php
+
+		-
+			message: '#^Parameter \#1 \$classes of method Doctrine\\ORM\\Tools\\SchemaTool\:\:getUpdateSchemaSql\(\) expects list\<Doctrine\\ORM\\Mapping\\ClassMetadata\>, list\<Doctrine\\Persistence\\Mapping\\ClassMetadata\<object\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Migrations/UpgradeFrom147Test.php
+
+		-
+			message: '#^Parameter \#1 \$em of class Doctrine\\ORM\\Tools\\SchemaTool constructor expects Doctrine\\ORM\\EntityManagerInterface, Doctrine\\Persistence\\ObjectManager given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Migrations/UpgradeFrom147Test.php
 
 		-
 			message: '#^Parameter \#1 \$mode of method App\\Entity\\AnonymousBeneficiary\:\:setMode\(\) expects string, int given\.$#'
@@ -9091,6 +9487,18 @@ parameters:
 			path: tests/Integration/HelloassoEventListenerTest.php
 
 		-
+			message: '#^Method App\\Tests\\Integration\\HelloassoLinkPaymentTest\:\:entityManager\(\) should return Doctrine\\ORM\\EntityManagerInterface but returns Doctrine\\Persistence\\ObjectManager\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Integration/HelloassoLinkPaymentTest.php
+
+		-
+			message: '#^Method App\\Tests\\Integration\\HelloassoPaymentHandlerTest\:\:entityManager\(\) should return Doctrine\\ORM\\EntityManagerInterface but returns Doctrine\\Persistence\\ObjectManager\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Integration/HelloassoPaymentHandlerTest.php
+
+		-
 			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getTo\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -9181,14 +9589,50 @@ parameters:
 			path: tests/Integration/Repository/TimeLogRepositoryPaginatedTest.php
 
 		-
+			message: '#^Method App\\Tests\\Integration\\RepositoryResultsTest\:\:entityManager\(\) should return Doctrine\\ORM\\EntityManagerInterface but returns Doctrine\\Persistence\\ObjectManager\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Integration/RepositoryResultsTest.php
+
+		-
+			message: '#^Method App\\Tests\\Integration\\Security\\KeycloakAuthenticatorTest\:\:entityManager\(\) should return Doctrine\\ORM\\EntityManagerInterface but returns Doctrine\\Persistence\\ObjectManager\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Integration/Security/KeycloakAuthenticatorTest.php
+
+		-
+			message: '#^Method App\\Tests\\Integration\\ServiceLogoThumbnailTest\:\:formats\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/ServiceLogoThumbnailTest.php
+
+		-
 			message: '#^Method App\\Tests\\Integration\\ShiftBookingServiceTest\:\:entityManager\(\) should return Doctrine\\ORM\\EntityManagerInterface but returns Doctrine\\Persistence\\ObjectManager\.$#'
 			identifier: return.type
 			count: 1
 			path: tests/Integration/ShiftBookingServiceTest.php
 
 		-
+			message: '#^Method App\\Tests\\Integration\\ShiftsByCycleTest\:\:entityManager\(\) should return Doctrine\\ORM\\EntityManagerInterface but returns Doctrine\\Persistence\\ObjectManager\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Integration/ShiftsByCycleTest.php
+
+		-
+			message: '#^Method App\\Tests\\Integration\\ShiftsByCycleTest\:\:firstCycleShownProvider\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/ShiftsByCycleTest.php
+
+		-
 			message: '#^Method App\\Tests\\Integration\\TimeLogEventListenerTest\:\:entityManager\(\) should return Doctrine\\ORM\\EntityManagerInterface but returns Doctrine\\Persistence\\ObjectManager\.$#'
 			identifier: return.type
+			count: 1
+			path: tests/Integration/TimeLogEventListenerTest.php
+
+		-
+			message: '#^Method App\\Tests\\Integration\\TimeLogEventListenerTest\:\:freedShiftsProvider\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
 			count: 1
 			path: tests/Integration/TimeLogEventListenerTest.php
 
@@ -9235,6 +9679,12 @@ parameters:
 			path: tests/Integration/TimeLogEventListenerTest.php
 
 		-
+			message: '#^Unable to resolve the template type T in call to static method App\\Tests\\Integration\\TimeLogEventListenerTest\:\:persist\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: tests/Integration/TimeLogEventListenerTest.php
+
+		-
 			message: '#^Method App\\Tests\\Support\\Builder\\BeneficiaryBuilder\:\:withUser\(\) has parameter \$user with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -9257,6 +9707,36 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: tests/Support/Builder/MembershipBuilder.php
+
+		-
+			message: '#^Method App\\Tests\\Support\\Kernel\\FakeHelloassoClient\:\:answer\(\) has parameter \$arguments with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Support/Kernel/FakeHelloassoClient.php
+
+		-
+			message: '#^Method App\\Tests\\Support\\Kernel\\FakeHelloassoClient\:\:calls\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Support/Kernel/FakeHelloassoClient.php
+
+		-
+			message: '#^Method App\\Tests\\Support\\Kernel\\FakeHelloassoClient\:\:getFormPayments\(\) has parameter \$params with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Support/Kernel/FakeHelloassoClient.php
+
+		-
+			message: '#^Method App\\Tests\\Support\\Kernel\\FakeHelloassoClient\:\:getForms\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Support/Kernel/FakeHelloassoClient.php
+
+		-
+			message: '#^Property App\\Tests\\Support\\Kernel\\FakeHelloassoClient\:\:\$calls type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Support/Kernel/FakeHelloassoClient.php
 
 		-
 			message: '#^Method App\\Tests\\Unit\\Anonymization\\LeakScannerTest\:\:realPhoneNumbers\(\) return type has no value type specified in iterable type array\.$#'
@@ -9283,6 +9763,18 @@ parameters:
 			path: tests/Unit/Command/CsvCommandTest.php
 
 		-
+			message: '#^Method App\\Tests\\Unit\\Command\\UpdateHelloAssoPaymentsCommandTest\:\:testADelayThatCannotBeReadStopsBeforeCallingHelloAsso\(\) has parameter \$input with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Command/UpdateHelloAssoPaymentsCommandTest.php
+
+		-
+			message: '#^Method App\\Tests\\Unit\\Command\\UpdateHelloAssoPaymentsCommandTest\:\:unusableDelayProvider\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Command/UpdateHelloAssoPaymentsCommandTest.php
+
+		-
 			message: '#^Parameter \#1 \$city of method App\\Entity\\Address\:\:setCity\(\) expects string, null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -9305,6 +9797,12 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: tests/Unit/Entity/DayOfWeekStringTest.php
+
+		-
+			message: '#^Method App\\Tests\\Unit\\Entity\\EventTest\:\:durationProvider\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Entity/EventTest.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNull\(\) with App\\Entity\\User will always evaluate to false\.$#'
@@ -9337,6 +9835,12 @@ parameters:
 			path: tests/Unit/Entity/ShiftTest.php
 
 		-
+			message: '#^Method App\\Tests\\Unit\\Entity\\SwipeCardTest\:\:scannedCodes\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Entity/SwipeCardTest.php
+
+		-
 			message: '#^Method App\\Tests\\Unit\\Entity\\SwipeCardTest\:\:scans\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -9365,6 +9869,12 @@ parameters:
 			identifier: booleanNot.alwaysTrue
 			count: 1
 			path: tests/Unit/EventListener/EmailingEventListenerTest.php
+
+		-
+			message: '#^Method App\\Tests\\Unit\\EventListener\\SetFirstPasswordListenerTest\:\:aLoggedInUserHoldingTheRole\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/Unit/EventListener/SetFirstPasswordListenerTest.php
 
 		-
 			message: '#^Method App\\Tests\\Unit\\Form\\FormationOrNewTypeTest\:\:createForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
@@ -9403,6 +9913,12 @@ parameters:
 			path: tests/Unit/Helper/FrenchDateTest.php
 
 		-
+			message: '#^Method App\\Tests\\Unit\\Helper\\SwipeCardTest\:\:codesWrittenByPhp74\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Helper/SwipeCardTest.php
+
+		-
 			message: '#^Method App\\Tests\\Unit\\Mail\\QueuedMessageTest\:\:unreadableProvider\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -9434,6 +9950,18 @@ parameters:
 
 		-
 			message: '#^Method App\\Tests\\Unit\\Service\\MembershipServiceTest\:\:createService\(\) has parameter \$params with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Service/MembershipServiceTest.php
+
+		-
+			message: '#^Method App\\Tests\\Unit\\Service\\MembershipServiceTest\:\:cyclesAcrossAChangeOfTimeProvider\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Service/MembershipServiceTest.php
+
+		-
+			message: '#^Method App\\Tests\\Unit\\Service\\MembershipServiceTest\:\:registrationsOnTheLastDaysOfAMonthProvider\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: tests/Unit/Service/MembershipServiceTest.php
@@ -9536,6 +10064,12 @@ parameters:
 
 		-
 			message: '#^Method App\\Tests\\Unit\\Service\\ShiftServiceUnitTest\:\:layoutOf\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Service/ShiftServiceUnitTest.php
+
+		-
+			message: '#^Method App\\Tests\\Unit\\Service\\ShiftServiceUnitTest\:\:shiftsAroundABookedOneProvider\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: tests/Unit/Service/ShiftServiceUnitTest.php

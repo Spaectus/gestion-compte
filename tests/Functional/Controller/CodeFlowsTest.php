@@ -136,16 +136,16 @@ class CodeFlowsTest extends FunctionalTestCase
         $code = $this->aCode($writer, '1234');
         $client = $this->clientFor($writer);
 
-        $client->request('GET', '/codes/' . $code->getId() . '/toggle');
+        $client->request('POST', '/codes/' . $code->getId() . '/toggle', ['_token' => static::csrfToken($client, 'code_toggle')]);
         $this->assertTrue(static::reloaded($code)->getClosed());
         $this->assertSame(['Le code a bien été marqué fermé !'], static::flashTexts($client, 'success'));
 
-        $client->request('GET', '/codes/' . $code->getId() . '/toggle');
+        $client->request('POST', '/codes/' . $code->getId() . '/toggle', ['_token' => static::csrfToken($client, 'code_toggle')]);
         $this->assertSame(403, $client->getResponse()->getStatusCode());
         $this->assertTrue(static::reloaded($code)->getClosed());
 
         $admin = $this->clientFor(static::aMemberWithRoles('ROLE_ADMIN'));
-        $admin->request('GET', '/codes/' . $code->getId() . '/toggle');
+        $admin->request('POST', '/codes/' . $code->getId() . '/toggle', ['_token' => static::csrfToken($admin, 'code_toggle')]);
         $this->assertFalse(static::reloaded($code)->getClosed());
         $this->assertSame(['Le code a bien été marqué ouvert !'], static::flashTexts($admin, 'success'));
     }
@@ -155,7 +155,7 @@ class CodeFlowsTest extends FunctionalTestCase
         $code = $this->aCode(static::aMemberWithRoles(), '1234');
         $client = $this->clientFor(static::aMemberWithRoles());
 
-        $client->request('GET', '/codes/' . $code->getId() . '/toggle');
+        $client->request('POST', '/codes/' . $code->getId() . '/toggle', ['_token' => static::csrfToken($client, 'code_toggle')]);
 
         $this->assertSame(403, $client->getResponse()->getStatusCode());
         $this->assertFalse(static::reloaded($code)->getClosed());
@@ -165,12 +165,12 @@ class CodeFlowsTest extends FunctionalTestCase
     {
         $code = $this->aCode(static::aMemberWithRoles(), '1234');
         $admin = $this->clientFor(static::aMemberWithRoles('ROLE_ADMIN'));
-        $admin->request('DELETE', '/codes/' . $code->getId(), ['form' => ['_token' => static::csrfToken($admin, 'form')]]);
+        $admin->request('DELETE', '/codes/' . $code->getId(), ['_token' => static::csrfToken($admin, 'code_delete')]);
         $this->assertSame(403, $admin->getResponse()->getStatusCode());
         $this->assertNotNull(static::entityManager()->find(Code::class, $code->getId()));
 
         $super = $this->clientFor(static::aMemberWithRoles('ROLE_SUPER_ADMIN'));
-        $super->request('DELETE', '/codes/' . $code->getId(), ['form' => ['_token' => static::csrfToken($super, 'form')]]);
+        $super->request('DELETE', '/codes/' . $code->getId(), ['_token' => static::csrfToken($super, 'code_delete')]);
 
         $this->assertTrue($super->getResponse()->isRedirect('/codes/'));
         $this->assertSame(0, static::entityManager()->getRepository(Code::class)->count(['id' => $code->getId()]));

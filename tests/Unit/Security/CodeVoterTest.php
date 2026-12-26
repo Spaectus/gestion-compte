@@ -4,6 +4,7 @@ namespace App\Tests\Unit\Security;
 
 use App\Entity\Code;
 use App\Entity\User;
+use App\Helper\PlaceIP;
 use App\Security\CodeVoter;
 use App\Service\ShiftService;
 use App\Tests\Support\Builder\BeneficiaryBuilder;
@@ -152,8 +153,7 @@ class CodeVoterTest extends TestCase
             return [] !== array_intersect($attributes, $roles) || in_array('ROLE_SUPER_ADMIN', $roles, true);
         });
         $container = $this->createMock(ContainerInterface::class);
-        $container->method('get')->with('shift_service')->willReturn($this->shiftService);
 
-        return (new CodeVoter($container, $manager))->vote($token, $code, [$attribute]);
+        return (new CodeVoter($container, $manager, $this->createMock(PlaceIP::class), $this->shiftService))->vote($token, $code, [$attribute]);
     }
 }

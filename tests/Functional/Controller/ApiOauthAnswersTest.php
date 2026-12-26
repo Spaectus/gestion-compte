@@ -2,14 +2,13 @@
 
 namespace App\Tests\Functional\Controller;
 
-use App\Entity\AccessToken;
-use App\Entity\Client;
 use App\Entity\Formation;
 use App\Entity\User;
 use App\Tests\Functional\FunctionalTestCase;
 use App\Tests\Support\Builder\BeneficiaryBuilder;
 use App\Tests\Support\Builder\MembershipBuilder;
 use App\Tests\Support\Builder\UserBuilder;
+use App\Tests\Support\OAuthTokens;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
@@ -20,6 +19,8 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
  */
 class ApiOauthAnswersTest extends FunctionalTestCase
 {
+    use OAuthTokens;
+
     public function testTheGenericEndpointAnswersEmailAndUsername(): void
     {
         $client = static::createClient();
@@ -60,11 +61,11 @@ class ApiOauthAnswersTest extends FunctionalTestCase
         $client = static::createClient();
         $user = static::persist(UserBuilder::aUser()->withUsername('robot')->withEmail('robot@example.test')->build());
 
-        try {
-            $client->request('GET', '/api/oauth/nextcloud_user', [], [], $this->bearer($user));
-        } catch (\TypeError $e) {
-            $this->assertStringContainsString('array_map()', $e->getMessage());
-            $this->markTestIncomplete('PHP8-D3 open: /api/oauth/nextcloud_user crashes for an account without beneficiary (' . $e->getMessage() . ').');
+        $client->request('GET', '/api/oauth/nextcloud_user', [], [], $this->bearer($user));
+        if (500 === $client->getResponse()->getStatusCode()) {
+            // Since Symfony 6 the kernel turns the \TypeError into a 500 page instead of letting it reach the test.
+            $this->assertStringContainsString('array_map()', (string) $client->getResponse()->getContent());
+            $this->markTestIncomplete('PHP8-D3 open: /api/oauth/nextcloud_user crashes for an account without beneficiary.');
         }
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -134,20 +135,7 @@ class ApiOauthAnswersTest extends FunctionalTestCase
      */
     private function bearer(User $user): array
     {
-        $oauthClient = new Client();
-        $oauthClient->setRedirectUris(['https://nextcloud.example.test/callback']);
-        $oauthClient->setAllowedGrantTypes(['authorization_code']);
-        static::persist($oauthClient);
-
-        $token = new AccessToken();
-        $token->setClient($oauthClient);
-        $token->setUser($user);
-        $token->setToken(bin2hex(random_bytes(16)));
-        $token->setExpiresAt(time() + 3600);
-        $token->setScope('oauth_login');
-        static::persist($token);
-
-        return ['HTTP_AUTHORIZATION' => 'Bearer ' . $token->getToken()];
+        return ['HTTP_AUTHORIZATION' => 'Bearer ' . static::bearerTokenFor($user)];
     }
 
     /**

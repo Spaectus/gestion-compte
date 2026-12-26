@@ -238,7 +238,7 @@ class AdminMembershipShiftExemptionTest extends FunctionalTestCase
 
     private function postDelete($client, MembershipShiftExemption $exemption): void
     {
-        $client->request('DELETE', '/admin/membershipshiftexemption/' . $exemption->getId(), ['form' => ['_token' => static::csrfToken($client, 'form')]]);
+        $client->request('DELETE', '/admin/membershipshiftexemption/' . $exemption->getId(), ['_token' => static::csrfToken($client, 'admin_membershipshiftexemption_delete')]);
     }
 
     /**

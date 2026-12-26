@@ -108,12 +108,12 @@ class NotesAndTasksFlowsTest extends FunctionalTestCase
         $note = $this->aNote($author, 'To delete', static::aMembership());
         $stranger = $this->clientOf(static::aMemberWithRoles('ROLE_USER_VIEWER'));
 
-        $stranger->request('DELETE', '/note/note/' . $note->getId(), ['form' => ['_token' => static::csrfToken($stranger, 'form')]]);
+        $stranger->request('DELETE', '/note/note/' . $note->getId(), ['_token' => static::csrfToken($stranger, 'note_delete')]);
         $this->assertSame(403, $stranger->getResponse()->getStatusCode());
         $this->assertNotNull(static::entityManager()->find(Note::class, $note->getId()));
 
         $manager = $this->clientOf(static::aMemberWithRoles('ROLE_USER_MANAGER'));
-        $manager->request('DELETE', '/note/note/' . $note->getId(), ['form' => ['_token' => static::csrfToken($manager, 'form')]]);
+        $manager->request('DELETE', '/note/note/' . $note->getId(), ['_token' => static::csrfToken($manager, 'note_delete')]);
 
         $this->assertSame(0, static::entityManager()->getRepository(Note::class)->count([]));
         $this->assertSame(['la note a bien été supprimée'], static::flashTexts($manager, 'success'));
@@ -272,7 +272,7 @@ class NotesAndTasksFlowsTest extends FunctionalTestCase
         $client->request('GET', '/tasks/edit/' . $task->getId());
         $this->assertSame(403, $client->getResponse()->getStatusCode());
 
-        $client->request('DELETE', '/tasks/' . $task->getId(), ['form' => ['_token' => static::csrfToken($client, 'form')]]);
+        $client->request('DELETE', '/tasks/' . $task->getId(), ['_token' => static::csrfToken($client, 'task_delete')]);
         $this->assertSame(403, $client->getResponse()->getStatusCode());
         $this->assertNotNull(static::entityManager()->find(Task::class, $task->getId()));
     }
@@ -282,7 +282,7 @@ class NotesAndTasksFlowsTest extends FunctionalTestCase
         $task = $this->aTask('Obsolete', $this->aCommission('Only'), new \DateTime('2031-06-15'));
         $client = $this->clientOf(static::aMemberWithRoles('ROLE_ADMIN'));
 
-        $client->request('DELETE', '/tasks/' . $task->getId(), ['form' => ['_token' => static::csrfToken($client, 'form')]]);
+        $client->request('DELETE', '/tasks/' . $task->getId(), ['_token' => static::csrfToken($client, 'task_delete')]);
 
         $this->assertTrue($client->getResponse()->isRedirect('/tasks/'));
         $this->assertSame(0, static::entityManager()->getRepository(Task::class)->count([]));

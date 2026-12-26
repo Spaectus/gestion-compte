@@ -189,11 +189,11 @@ class CommissionFormsTest extends FunctionalTestCase
         $member->addCommission($commission);
         static::persist($member);
         $admin = $this->clientOf(static::aMemberWithRoles('ROLE_ADMIN'));
-        $admin->request('DELETE', '/commissions/' . $commission->getId(), ['form' => ['_token' => static::csrfToken($admin, 'form')]]);
+        $admin->request('DELETE', '/commissions/' . $commission->getId(), ['_token' => static::csrfToken($admin, 'commission_delete')]);
         $this->assertSame(403, $admin->getResponse()->getStatusCode());
 
         $super = $this->clientOf(static::aMemberWithRoles('ROLE_SUPER_ADMIN'));
-        $super->request('DELETE', '/commissions/' . $commission->getId(), ['form' => ['_token' => static::csrfToken($super, 'form')]]);
+        $super->request('DELETE', '/commissions/' . $commission->getId(), ['_token' => static::csrfToken($super, 'commission_delete')]);
 
         $this->assertTrue($super->getResponse()->isRedirect('/commissions/'));
         $this->assertSame(0, static::entityManager()->getRepository(Commission::class)->count([]));

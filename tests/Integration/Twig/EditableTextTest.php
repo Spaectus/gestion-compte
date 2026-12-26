@@ -42,7 +42,7 @@ class EditableTextTest extends KernelTestCase
      */
     public function testADefaultTemplateGivesTheSameTextOnceCopied(string $template): void
     {
-        $twig = static::$container->get('twig');
+        $twig = static::getContainer()->get('twig');
         $membership = static::persist(MembershipBuilder::aMembership()->build());
         $bucket = new ShiftBucket();
         $bucket->addShift(ShiftBuilder::aShift()->startingAt(new \DateTime('2030-03-04 09:00'))->build());
@@ -156,7 +156,7 @@ class EditableTextTest extends KernelTestCase
             }
         }
 
-        $twig = static::$container->get('twig');
+        $twig = static::getContainer()->get('twig');
         foreach ($lists['GLOBALS'] as $name) {
             $this->assertArrayHasKey($name, $twig->getGlobals());
         }
@@ -173,7 +173,7 @@ class EditableTextTest extends KernelTestCase
         $text = '{{ site_name }} {{ local_currency_name }}';
 
         $this->assertSame(
-            static::$container->get('twig')->createTemplate($text)->render(),
+            static::getContainer()->get('twig')->createTemplate($text)->render(),
             $this->editableText()->render($text, [])
         );
     }
@@ -301,6 +301,6 @@ class EditableTextTest extends KernelTestCase
 
     private function editableText(): EditableText
     {
-        return new EditableText(static::$container->get('twig'), new Logger('test', [$this->log]));
+        return new EditableText(static::getContainer()->get('twig'), new Logger('test', [$this->log]));
     }
 }

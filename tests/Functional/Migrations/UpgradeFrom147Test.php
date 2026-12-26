@@ -51,7 +51,7 @@ class UpgradeFrom147Test extends KernelTestCase implements SkipDatabaseRollback
             $connection->executeStatement(sprintf('CREATE DATABASE `%s`', $database));
         } catch (DriverException $e) {
             // 1044: access denied to the database. Any other failure is one.
-            if (1044 !== (int) $e->getErrorCode()) {
+            if (1044 !== (int) $e->getCode()) {
                 throw $e;
             }
             $this->markTestSkipped('The database user may not create another database: ' . $e->getMessage());

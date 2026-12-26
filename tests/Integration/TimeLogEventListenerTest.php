@@ -26,6 +26,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use App\Service\ShiftFreeLogService;
 
 /**
  * The time log listener is the cycle accounting of the cooperative: what it
@@ -565,7 +566,7 @@ class TimeLogEventListenerTest extends KernelTestCase
         // in the cycle of the day before the cycle end, as the listener counts them
         $shift = ShiftBuilder::aShift()->startingAt((clone $cycleStart)->modify('+2 days 09:00'))->build();
         static::persist($shift->getJob(), $shift);
-        $freeLog = static::$kernel->getContainer()->get('shift_free_log_service')->initShiftFreeLog($shift, $member->getMainBeneficiary());
+        $freeLog = static::getContainer()->get(ShiftFreeLogService::class)->initShiftFreeLog($shift, $member->getMainBeneficiary());
         static::persist($freeLog);
         // The entity stamps its creation date itself.
         static::entityManager()->getConnection()->update(

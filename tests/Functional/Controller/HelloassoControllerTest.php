@@ -91,7 +91,8 @@ class HelloassoControllerTest extends FunctionalTestCase
         });
         static::logIn($client, $this->aFinanceManager());
 
-        $client->request('POST', '/helloasso/manualPaimentAdd/1', ['formType' => 'Membership', 'slug' => 'adhesion']);
+        // the button of the campaign page posts to this URL: both values are in the query string
+        $client->request('POST', '/helloasso/manualPaimentAdd/1?formType=Membership&slug=adhesion');
 
         $this->assertTrue($client->getResponse()->isRedirect('/helloasso/browser/Membership/adhesion'));
         $this->assertSame(['Impossible de récupérer les informations depuis helloasso'], static::flashes($client)['error']);
@@ -181,7 +182,7 @@ class HelloassoControllerTest extends FunctionalTestCase
         $member = $this->aMember(true);
         static::logIn($client, $member);
 
-        $client->request('GET', $this->mailedLink('helloasso_confirm_resolve_orphan', $payment, 'payer@example.org'));
+        $client->request('POST', $this->mailedLink('helloasso_confirm_resolve_orphan', $payment, 'payer@example.org'), ['_token' => static::csrfToken($client, 'helloasso_confirm_resolve_orphan')]);
 
         $this->assertTrue($client->getResponse()->isRedirect('/'));
         $this->assertSame(['Merci !'], static::flashes($client)['success']);

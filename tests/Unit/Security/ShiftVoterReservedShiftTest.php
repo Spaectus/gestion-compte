@@ -9,7 +9,6 @@ use App\Security\ShiftVoter;
 use App\Service\ShiftService;
 use App\Tests\Support\Builder\BeneficiaryBuilder;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
@@ -28,7 +27,7 @@ class ShiftVoterReservedShiftTest extends TestCase
      */
     public function testTheLinkOfTheMailAsksForALogin(string $attribute): void
     {
-        $this->assertSame(VoterInterface::ACCESS_DENIED, $this->voteAs('anon.', $this->aReservedShift(), $attribute));
+        $this->assertSame(VoterInterface::ACCESS_DENIED, $this->voteAs(null, $this->aReservedShift(), $attribute));
     }
 
     /**
@@ -80,13 +79,11 @@ class ShiftVoterReservedShiftTest extends TestCase
     }
 
     /**
-     * @param string|User $user  'anon.' for someone who is not logged in
-     * @param string[]    $roles
+     * @param null|User $user  null for someone who is not logged in
+     * @param string[]  $roles
      */
-    private function voteAs($user, Shift $shift, string $attribute, array $roles = []): int
+    private function voteAs(?User $user, Shift $shift, string $attribute, array $roles = []): int
     {
-        $container = $this->createMock(ContainerInterface::class);
-        $container->method('get')->willReturn($this->createMock(ShiftService::class));
         $manager = $this->createMock(AccessDecisionManagerInterface::class);
         $manager->method('decide')->willReturnCallback(function ($token, array $attributes) use ($roles) {
             return [] !== array_intersect($attributes, $roles);
@@ -94,6 +91,6 @@ class ShiftVoterReservedShiftTest extends TestCase
         $tokenOfTheUser = $this->createMock(TokenInterface::class);
         $tokenOfTheUser->method('getUser')->willReturn($user);
 
-        return (new ShiftVoter($container, $manager))->vote($tokenOfTheUser, $shift, [$attribute]);
+        return (new ShiftVoter($this->createMock(ShiftService::class), $manager))->vote($tokenOfTheUser, $shift, [$attribute]);
     }
 }

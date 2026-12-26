@@ -193,7 +193,7 @@ class EventMemberFlowsTest extends FunctionalTestCase
         $giver = static::aMembership();
         $client = $this->clientOf($giver);
 
-        $client->request('POST', '/events/' . $event->getId() . '/proxy/give', ['form' => ['_token' => static::csrfToken($client, 'form')]]);
+        $client->request('POST', '/events/' . $event->getId() . '/proxy/give', ['_token' => static::csrfToken($client, 'event_proxy_give_anonymous')]);
 
         $this->assertTrue($client->getResponse()->isRedirect('/'));
         $this->assertSame(1, static::entityManager()->getRepository(Proxy::class)->count(['event' => $event]), 'The waiting proxy is completed, not duplicated.');
@@ -208,7 +208,7 @@ class EventMemberFlowsTest extends FunctionalTestCase
         $giver = static::aMembership();
         $client = $this->clientOf($giver);
 
-        $client->request('POST', '/events/' . $event->getId() . '/proxy/give', ['form' => ['_token' => static::csrfToken($client, 'form')]]);
+        $client->request('POST', '/events/' . $event->getId() . '/proxy/give', ['_token' => static::csrfToken($client, 'event_proxy_give_anonymous')]);
 
         $proxy = static::entityManager()->getRepository(Proxy::class)->findOneBy(['event' => $event]);
         $this->assertNotNull($proxy);
@@ -223,11 +223,11 @@ class EventMemberFlowsTest extends FunctionalTestCase
         $proxy = $this->aProxy($event, static::aMembership(), $owner->getMainBeneficiary());
 
         $stranger = $this->clientOf(static::aMembership());
-        $stranger->request('GET', sprintf('/events/%d/proxy/%d/remove', $event->getId(), $proxy->getId()));
+        $stranger->request('POST', sprintf('/events/%d/proxy/%d/remove', $event->getId(), $proxy->getId()), ['_token' => static::csrfToken($stranger, 'event_proxy_lite_delete')]);
         $this->assertSame(1, static::entityManager()->getRepository(Proxy::class)->count(['event' => $event]));
 
         $holder = $this->clientOf($owner);
-        $holder->request('GET', sprintf('/events/%d/proxy/%d/remove', $event->getId(), $proxy->getId()));
+        $holder->request('POST', sprintf('/events/%d/proxy/%d/remove', $event->getId(), $proxy->getId()), ['_token' => static::csrfToken($holder, 'event_proxy_lite_delete')]);
         $this->assertSame(0, static::entityManager()->getRepository(Proxy::class)->count(['event' => $event]));
         $this->assertSame(['Ok, bien reçu'], static::flashTexts($holder, 'success'));
     }

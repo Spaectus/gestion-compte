@@ -81,9 +81,9 @@ class AdminEventFormsTest extends FunctionalTestCase
 
         yield 'no title' => [$this->eventFields('', '2031-05-04', '19:30', '', ''), 'Cette valeur ne doit pas être vide.'];
 
-        yield 'start date that is no date' => [$this->eventFields('AG', 'next friday', '19:30', '', ''), "Cette valeur n'est pas valide."];
+        yield 'start date that is no date' => [$this->eventFields('AG', 'next friday', '19:30', '', ''), "Cette valeur n'est pas une date/heure valide."];
 
-        yield 'start time that is no time' => [$this->eventFields('AG', '2031-05-04', 'noon', '', ''), "Cette valeur n'est pas valide."];
+        yield 'start time that is no time' => [$this->eventFields('AG', '2031-05-04', 'noon', '', ''), "Cette valeur n'est pas une date/heure valide."];
 
         yield 'no start' => [$this->eventFields('AG', '', '', '', ''), 'Cette valeur ne doit pas être nulle.'];
     }
@@ -116,12 +116,12 @@ class AdminEventFormsTest extends FunctionalTestCase
         $proxy->setGiver(static::aMembership());
         static::persist($proxy);
         $manager = static::aClientWithRoles('ROLE_PROCESS_MANAGER');
-        $manager->request('DELETE', '/admin/events/' . $event->getId(), ['form' => ['_token' => static::csrfToken($manager, 'form')]]);
+        $manager->request('DELETE', '/admin/events/' . $event->getId(), ['_token' => static::csrfToken($manager, 'admin_event_delete')]);
         $this->assertSame(403, $manager->getResponse()->getStatusCode());
         $this->assertNotNull(static::entityManager()->find(Event::class, $event->getId()));
 
         $admin = static::aClientWithRoles('ROLE_ADMIN');
-        $admin->request('DELETE', '/admin/events/' . $event->getId(), ['form' => ['_token' => static::csrfToken($admin, 'form')]]);
+        $admin->request('DELETE', '/admin/events/' . $event->getId(), ['_token' => static::csrfToken($admin, 'admin_event_delete')]);
 
         $this->assertTrue($admin->getResponse()->isRedirect('/admin/events/'));
         $this->assertSame(0, static::entityManager()->getRepository(Event::class)->count(['id' => $event->getId()]));
@@ -176,11 +176,11 @@ class AdminEventFormsTest extends FunctionalTestCase
         static::persist($first, $second);
         $client = static::aClientWithRoles('ROLE_SUPER_ADMIN');
 
-        try {
-            static::postForm($client, sprintf('/admin/events/%d/proxies/%d', $event->getId(), $second->getId()), 'App_proxy', ['giver' => $giver->getId(), 'owner' => '']);
-        } catch (\Error $e) {
-            $this->assertStringContainsString('getFirstname', $e->getMessage());
-            $this->markTestIncomplete('PHP8-B3 open: refusing a second proxy from the same giver crashes instead of flashing the refusal (' . $e->getMessage() . ').');
+        static::postForm($client, sprintf('/admin/events/%d/proxies/%d', $event->getId(), $second->getId()), 'App_proxy', ['giver' => $giver->getId(), 'owner' => '']);
+        if (500 === $client->getResponse()->getStatusCode()) {
+            // Since Symfony 6 the kernel turns the \Error into a 500 page instead of letting it reach the test.
+            $this->assertStringContainsString('getFirstname', (string) $client->getResponse()->getContent());
+            $this->markTestIncomplete('PHP8-B3 open: refusing a second proxy from the same giver crashes instead of flashing the refusal.');
         }
 
         $this->assertStringContainsString('donne déjà une procuration', implode(' ', static::flashTexts($client, 'error')));
@@ -238,11 +238,11 @@ class AdminEventFormsTest extends FunctionalTestCase
         $proxy->setGiver(static::aMembership());
         static::persist($proxy);
         $admin = static::aClientWithRoles('ROLE_ADMIN');
-        $admin->request('DELETE', sprintf('/admin/events/%d/proxies/%d', $event->getId(), $proxy->getId()), ['form' => ['_token' => static::csrfToken($admin, 'form')]]);
+        $admin->request('DELETE', sprintf('/admin/events/%d/proxies/%d', $event->getId(), $proxy->getId()), ['_token' => static::csrfToken($admin, 'admin_event_proxy_delete')]);
         $this->assertSame(403, $admin->getResponse()->getStatusCode(), 'A plain admin is not enough.');
 
         $super = static::aClientWithRoles('ROLE_SUPER_ADMIN');
-        $super->request('DELETE', sprintf('/admin/events/%d/proxies/%d', $event->getId(), $proxy->getId()), ['form' => ['_token' => static::csrfToken($super, 'form')]]);
+        $super->request('DELETE', sprintf('/admin/events/%d/proxies/%d', $event->getId(), $proxy->getId()), ['_token' => static::csrfToken($super, 'admin_event_proxy_delete')]);
 
         $this->assertTrue($super->getResponse()->isRedirect('/admin/events/' . $event->getId() . '/proxies'));
         $this->assertSame(0, static::entityManager()->getRepository(Proxy::class)->count(['event' => $event->getId()]));

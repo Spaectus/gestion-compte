@@ -43,7 +43,7 @@ class AccountEmailSecurityTest extends FunctionalTestCase
             'fos_user_resetting_form[plainPassword][first]' => 'a-new-password',
             'fos_user_resetting_form[plainPassword][second]' => 'a-new-password',
         ]));
-        $token = $visitor->getContainer()->get('session')->get('_security_main');
+        $token = $visitor->getRequest()->getSession()->get('_security_main');
         $this->assertNotNull($token, 'Precondition: the reset link logs its user in.');
         $this->assertContains('ROLE_SUPER_ADMIN', unserialize($token)->getRoleNames(), 'Precondition: with the roles of the account.');
 

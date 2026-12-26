@@ -83,7 +83,7 @@ class BeneficiaryControllerTest extends FunctionalTestCase
         $second = $this->secondBeneficiaryOf($membership);
         static::logIn($client, $this->anAdmin());
 
-        $client->request('GET', sprintf('/beneficiary/%d/set_main', $second->getId()));
+        $client->request('POST', sprintf('/beneficiary/%d/set_main', $second->getId()), ['_token' => static::csrfToken($client, 'beneficiary_set_main')]);
 
         $this->assertSame(['Le changement de bénéficiaire principal a été effectué'], static::flashes($client)['success'] ?? []);
         $reloaded = static::reloaded($membership);
@@ -99,7 +99,7 @@ class BeneficiaryControllerTest extends FunctionalTestCase
         $me = static::aMembership();
         static::logIn($client, $me->getMainBeneficiary()->getUser());
 
-        $client->request('GET', sprintf('/beneficiary/%d/set_main', $second->getId()));
+        $client->request('POST', sprintf('/beneficiary/%d/set_main', $second->getId()), ['_token' => static::csrfToken($client, 'beneficiary_set_main')]);
 
         $this->assertSame(403, $client->getResponse()->getStatusCode());
         $this->assertNotSame($second->getId(), static::reloaded($other)->getMainBeneficiary()->getId());
@@ -113,7 +113,7 @@ class BeneficiaryControllerTest extends FunctionalTestCase
         $id = $second->getId();
         static::logIn($client, $this->anAdmin());
 
-        $client->request('DELETE', '/beneficiary/' . $id, ['form' => ['_token' => static::csrfToken($client, 'form')]]);
+        $client->request('DELETE', '/beneficiary/' . $id, ['_token' => static::csrfToken($client, 'beneficiary_delete')]);
 
         $this->assertTrue($client->getResponse()->isRedirect(sprintf('/member/%d/show', $membership->getMemberNumber())));
         $this->assertNull(static::entityManager()->find(Beneficiary::class, $id));
@@ -128,7 +128,7 @@ class BeneficiaryControllerTest extends FunctionalTestCase
         $me = static::aMembership();
         static::logIn($client, $me->getMainBeneficiary()->getUser());
 
-        $client->request('DELETE', '/beneficiary/' . $second->getId(), ['form' => ['_token' => static::csrfToken($client, 'form')]]);
+        $client->request('DELETE', '/beneficiary/' . $second->getId(), ['_token' => static::csrfToken($client, 'beneficiary_delete')]);
 
         $this->assertSame(403, $client->getResponse()->getStatusCode());
         $this->assertNotNull(static::entityManager()->find(Beneficiary::class, $second->getId()));

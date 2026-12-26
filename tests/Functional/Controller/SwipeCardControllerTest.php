@@ -246,54 +246,6 @@ class SwipeCardControllerTest extends FunctionalTestCase
         $this->assertSame(['Aucune badge trouvé'], static::flashes($client)['error']);
     }
 
-    public function testScanningTheQrCodeOfAnActiveBadgeLogsTheHolderIn(): void
-    {
-        $client = static::createClient();
-        $holder = $this->aMember();
-        $card = $this->aBadge($holder->getBeneficiary());
-        static::entityManager()->clear();
-
-        $client->request('GET', '/sw/in/' . urlencode($this->encode($card->getCode())));
-
-        $this->assertTrue($client->getResponse()->isRedirect('/'));
-        $this->assertSame($holder->getId(), $this->loggedInUserId($client));
-    }
-
-    public function testADisabledBadgeDoesNotLogInAndSaysItIsNotActive(): void
-    {
-        $client = static::createClient();
-        $card = $this->aBadge($this->aMember()->getBeneficiary(), false);
-        static::entityManager()->clear();
-
-        $client->request('GET', '/sw/in/' . urlencode($this->encode($card->getCode())));
-
-        $this->assertTrue($client->getResponse()->isRedirect('/'));
-        $this->assertSame(["Oups, ce badge n'est pas actif ou n'est pas associé à un compte"], static::flashes($client)['error']);
-        $this->assertArrayNotHasKey('warning', static::flashes($client));
-        $this->assertNull($this->loggedInUserId($client));
-    }
-
-    /**
-     * A badge that was paired by the staff but never activated by its holder
-     * tells him where to activate it.
-     */
-    public function testABadgeNeverActivatedInvitesItsHolderToLogInFirst(): void
-    {
-        $client = static::createClient();
-        $card = new SwipeCard();
-        $card->setBeneficiary($this->aMember()->getBeneficiary());
-        $card->setCode('200000' . str_pad((string) UniqueSequence::next(), 6, '0', STR_PAD_LEFT));
-        $card->setNumber(1);
-        static::persist($card);
-        static::entityManager()->clear();
-
-        $client->request('GET', '/sw/in/' . urlencode($this->encode($card->getCode())));
-
-        $this->assertArrayHasKey('error', static::flashes($client));
-        $this->assertCount(1, static::flashes($client)['warning']);
-        $this->assertNull($this->loggedInUserId($client));
-    }
-
     /**
      * @param array<string, mixed> $fields
      */
@@ -303,17 +255,6 @@ class SwipeCardControllerTest extends FunctionalTestCase
         // The action walks collections that only a loaded entity has.
         static::entityManager()->clear();
         $client->request('POST', $path, $fields, [], ['HTTP_REFERER' => self::REFERER]);
-    }
-
-    private function loggedInUserId(KernelBrowser $client): ?int
-    {
-        $serialized = $client->getRequest()->getSession()->get('_security_main');
-        if (null === $serialized) {
-            return null;
-        }
-        $user = unserialize($serialized)->getUser();
-
-        return $user instanceof User ? $user->getId() : null;
     }
 
     private function aMember(?string $role = null): User

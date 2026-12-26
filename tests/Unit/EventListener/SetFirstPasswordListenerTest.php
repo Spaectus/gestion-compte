@@ -144,7 +144,7 @@ class SetFirstPasswordListenerTest extends TestCase
             $request->attributes->set('_route', $route);
         }
 
-        return new RequestEvent($this->createMock(HttpKernelInterface::class), $request, HttpKernelInterface::MASTER_REQUEST);
+        return new RequestEvent($this->createMock(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST);
     }
 
     private function persisting(Beneficiary $beneficiary): LifecycleEventArgs

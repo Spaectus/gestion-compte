@@ -20,12 +20,13 @@ use KnpU\OAuth2ClientBundle\Client\OAuth2Client;
 use League\OAuth2\Client\Token\AccessToken;
 use Stevenmaguire\OAuth2\Client\Provider\KeycloakResourceOwner;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\RouterInterface;
-use Symfony\Component\Security\Core\User\UserProviderInterface;
+use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 
 /**
  * Single sign-on: what the Keycloak login creates or updates in the database
- * (KeycloakAuthenticator::getUser). The remote side is a stub: the identity
+ * (KeycloakAuthenticator::authenticate). The remote side is a stub: the identity
  * provider answers with the claims the test chooses, everything else (entity
  * manager, event dispatcher, attribute map of .env.test) is the real one.
  *
@@ -462,13 +463,16 @@ class KeycloakAuthenticatorTest extends KernelTestCase
     }
 
     /**
-     * Runs getUser() of the authenticator with the given claims.
+     * Runs the authenticator with the given claims, up to the user it loads.
      *
      * @param array<string, mixed> $claims
      */
     private function login(array $claims): ?User
     {
         $client = $this->createMock(OAuth2Client::class);
+        $accessToken = $this->createMock(AccessToken::class);
+        $accessToken->method('getToken')->willReturn('token-' . $claims['sub']);
+        $client->method('getAccessToken')->willReturn($accessToken);
         $client->method('fetchUserFromToken')->willReturn(new KeycloakResourceOwner($claims));
         $registry = $this->createMock(ClientRegistry::class);
         $registry->method('getClient')->with('keycloak')->willReturn($client);
@@ -481,7 +485,14 @@ class KeycloakAuthenticatorTest extends KernelTestCase
             static::getContainer()
         );
 
-        return $authenticator->getUser($this->createMock(AccessToken::class), $this->createMock(UserProviderInterface::class));
+        try {
+            $user = $authenticator->authenticate(new Request())->getUser();
+        } catch (UserNotFoundException $e) {
+            return null;
+        }
+        \assert($user instanceof User);
+
+        return $user;
     }
 
     /**

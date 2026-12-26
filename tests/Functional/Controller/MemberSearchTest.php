@@ -492,9 +492,8 @@ class MemberSearchTest extends FunctionalTestCase
     }
 
     /**
-     * Posts the search form and returns the rows of the CSV it streams. The
-     * response is streamed straight to the output, which is captured here
-     * (an exception raised by the callback propagates).
+     * Posts the search form and returns the rows of the CSV it streams (the
+     * test client keeps what a streamed response writes).
      *
      * @param array<string, mixed> $fields
      * @param mixed                $client
@@ -503,21 +502,12 @@ class MemberSearchTest extends FunctionalTestCase
      */
     private function postForCsv($client, string $url, array $fields): array
     {
-        $level = ob_get_level();
-        ob_start();
+        $this->postSearch($client, $url, $fields);
+        $content = (string) $client->getInternalResponse()->getContent();
 
-        try {
-            $this->postSearch($client, $url, $fields);
-            $content = ob_get_contents();
-        } finally {
-            while (ob_get_level() > $level) {
-                ob_end_clean();
-            }
-        }
-
-        $this->assertSame(200, $client->getInternalResponse()->getStatus());
+        $this->assertSame(200, $client->getInternalResponse()->getStatusCode());
         $this->assertNotSame('', $content, 'The CSV was streamed.');
 
-        return array_map('str_getcsv', array_filter(explode("\n", $content), 'strlen'));
+        return array_map('str_getcsv', array_filter(explode("\n", $content), static fn(string $line): bool => '' !== $line));
     }
 }

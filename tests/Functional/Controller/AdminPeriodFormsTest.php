@@ -144,14 +144,12 @@ class AdminPeriodFormsTest extends FunctionalTestCase
         $position = $this->aPositionOf($period);
         $manager = static::aClientWithRoles('ROLE_SHIFT_MANAGER');
 
-        $formName = 'positions_delete_forms_' . $position->getId();
-
-        $manager->request('DELETE', $this->positionUrl($period, $position), [$formName => ['_token' => static::csrfToken($manager, $formName)]]);
+        $manager->request('DELETE', $this->positionUrl($period, $position), ['_token' => static::csrfToken($manager, 'admin_periodposition_delete')]);
         $this->assertSame(403, $manager->getResponse()->getStatusCode());
         $this->assertSame(1, static::entityManager()->getRepository(PeriodPosition::class)->count(['period' => $period]));
 
         $admin = static::aClientWithRoles('ROLE_ADMIN');
-        $admin->request('DELETE', $this->positionUrl($period, $position), [$formName => ['_token' => static::csrfToken($admin, $formName)]]);
+        $admin->request('DELETE', $this->positionUrl($period, $position), ['_token' => static::csrfToken($admin, 'admin_periodposition_delete')]);
 
         $this->assertTrue($admin->getResponse()->isRedirect('/admin/period/' . $period->getId() . '/edit'));
         $this->assertSame(0, static::entityManager()->getRepository(PeriodPosition::class)->count(['period' => $period]));
@@ -175,8 +173,7 @@ class AdminPeriodFormsTest extends FunctionalTestCase
         $this->assertNotNull($booked->getBooker());
         $this->assertNotNull($booked->getBookedTime());
 
-        $freeName = 'positions_free_forms_' . $position->getId();
-        $client->request('POST', $this->positionUrl($period, $position) . '/free', [$freeName => ['_token' => static::csrfToken($client, $freeName)]]);
+        $client->request('POST', $this->positionUrl($period, $position) . '/free', ['_token' => static::csrfToken($client, 'admin_periodposition_free')]);
 
         $freed = static::reloaded($position);
         $this->assertNull($freed->getShifter());
@@ -237,12 +234,12 @@ class AdminPeriodFormsTest extends FunctionalTestCase
         $period = $this->aPeriod('09:00', '12:00');
         $this->aPositionOf($period);
         $manager = static::aClientWithRoles('ROLE_SHIFT_MANAGER');
-        $manager->request('DELETE', '/admin/period/' . $period->getId(), ['form' => ['_token' => static::csrfToken($manager, 'form')]]);
+        $manager->request('DELETE', '/admin/period/' . $period->getId(), ['_token' => static::csrfToken($manager, 'admin_period_delete')]);
         $this->assertSame(403, $manager->getResponse()->getStatusCode());
         $this->assertNotNull(static::entityManager()->find(Period::class, $period->getId()));
 
         $admin = static::aClientWithRoles('ROLE_ADMIN');
-        $admin->request('DELETE', '/admin/period/' . $period->getId(), ['form' => ['_token' => static::csrfToken($admin, 'form')]]);
+        $admin->request('DELETE', '/admin/period/' . $period->getId(), ['_token' => static::csrfToken($admin, 'admin_period_delete')]);
 
         $this->assertTrue($admin->getResponse()->isRedirect('/admin/period/'));
         $this->assertSame(0, static::entityManager()->getRepository(Period::class)->count(['id' => $period->getId()]));

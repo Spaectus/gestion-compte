@@ -142,7 +142,7 @@ class MailControllerSendTest extends FunctionalTestCase
 
         $this->send($client, ['Sonia Queue'], ['template' => (string) $template->getId(), 'message' => 'Bonjour **{{ beneficiary.firstname }}**']);
 
-        $body = static::$container->get('doctrine')->getConnection()->fetchOne("SELECT body FROM email_log WHERE subject = 'Hello queue'");
+        $body = static::getContainer()->get('doctrine')->getConnection()->fetchOne("SELECT body FROM email_log WHERE subject = 'Hello queue'");
         $this->assertStringContainsString('<strong>Sonia</strong>', $body);
         $this->assertStringContainsString('<p>À bientôt Sonia</p>', $body);
         $this->assertStringNotContainsString('{{', $body);
