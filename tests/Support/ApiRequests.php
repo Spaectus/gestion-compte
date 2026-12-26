@@ -35,7 +35,7 @@ trait ApiRequests
      * An access token of the user, written in the database: by default the one
      * of a tool that asked for every scope of the API.
      */
-    protected function aTokenFor(User $user, string $scope = 'api_shifts_read'): string
+    protected function aTokenFor(User $user, string $scope = 'api_shifts_read api_shifts_write'): string
     {
         $client = new Client();
         $client->setRedirectUris(['https://tool.example.test/callback']);

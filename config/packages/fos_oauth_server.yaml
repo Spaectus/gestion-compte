@@ -22,4 +22,4 @@ fos_oauth_server:
         storage: App\Security\ScopedOAuthStorage
         user_provider: fos_user.user_provider.username
         options:
-            supported_scopes: oauth_login api_shifts_read
+            supported_scopes: oauth_login api_shifts_read api_shifts_write

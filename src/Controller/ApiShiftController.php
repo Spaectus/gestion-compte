@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Shift;
 use App\Repository\ShiftRepository;
+use App\Service\ShiftBookingService;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -97,6 +98,61 @@ class ApiShiftController extends AbstractApiController
         }
 
         return new JsonResponse($this->normalize($shift));
+    }
+
+    /**
+     * Record that the shifter of the shift was there or not.
+     *
+     * Body: {"wasCarriedOut": true}. The time log follows, as when a manager
+     * validates the shift in the application.
+     *
+     * @Route("/shifts/{id}/validate", name="api_v1_shift_validate", methods={"POST"}, requirements={"id"="\d{1,10}"})
+     *
+     * @Security("is_granted('ROLE_SHIFT_MANAGER') and is_granted('ROLE_API_SHIFTS_WRITE')")
+     */
+    public function validateAction(int $id, Request $request, ShiftBookingService $bookingService): JsonResponse
+    {
+        $shift = $this->findShift($id);
+        if (null === $shift) {
+            return $this->error(404, 'shift_not_found', 'No shift with this id.');
+        }
+
+        $body = $this->readJsonBody($request);
+        $wasCarriedOut = $body['wasCarriedOut'] ?? null;
+        if (null === $body || !is_bool($wasCarriedOut)) {
+            return $this->error(422, 'invalid_body', 'The body must be a JSON object with a boolean "wasCarriedOut".');
+        }
+
+        if (null === $shift->getShifter()) {
+            return $this->error(409, 'no_shifter', 'Nobody is booked on this shift.');
+        }
+        // The entity has no "absent" state apart from "not validated": an absence can always be recorded.
+        if ($wasCarriedOut && $shift->getWasCarriedOut()) {
+            return $this->error(409, 'already_validated', 'The participation was already validated.');
+        }
+
+        $bookingService->setParticipation($shift, $wasCarriedOut);
+
+        return new JsonResponse($this->normalize($shift));
+    }
+
+    private function findShift(int $id): ?Shift
+    {
+        $shift = $this->getDoctrine()->getRepository(Shift::class)->find($id);
+
+        return $shift instanceof Shift ? $shift : null;
+    }
+
+    /**
+     * The body of the request as an array (a JSON object), or null.
+     *
+     * @return null|array<string, mixed>
+     */
+    private function readJsonBody(Request $request): ?array
+    {
+        $decoded = json_decode($request->getContent(), true);
+
+        return is_array($decoded) && ([] === $decoded || array_keys($decoded) !== range(0, count($decoded) - 1)) ? $decoded : null;
     }
 
     /**
