@@ -52,14 +52,9 @@ class ShiftVoter extends Voter
     {
         $user = $token->getUser();
 
-        // in most cases, the user must be logged in
-        // exceptions for accept and reject: can be done without login
+        // the user must be logged in
         if (!$user instanceof User) {
-            if (!in_array($attribute, [self::REJECT, self::ACCEPT])) {
-                return false;
-            }
-
-            $user = null;
+            return false;
         }
 
         // ROLE_SUPER_ADMIN can do anything! The power!
