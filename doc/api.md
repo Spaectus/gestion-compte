@@ -100,3 +100,24 @@ Un créneau, au même format que ci-dessus. `{id}` est un entier positif de dix 
 
 `404` avec le code `shift_not_found` si aucun créneau ne porte cet identifiant. Un identifiant qui n'a pas ce format ne
 correspond à aucune route : la réponse est le `404` `not_found` commun.
+
+## Utilisateur du jeton
+
+### `GET /api/v1/me`
+
+Rôle requis : `ROLE_USER` (tout utilisateur), portée `api_me_read`. Dit à qui appartient le jeton : un outil qui connecte un membre avec le
+grant `password` appelle cette route pour savoir qui il est et ce qu'il a le droit de faire. Seules les coordonnées de
+l'utilisateur du jeton sont données.
+
+```json
+{
+  "userId": 7,
+  "username": "camille",
+  "email": "camille@example.org",
+  "roles": ["ROLE_USER"],
+  "beneficiary": {"id": 16, "firstname": "Camille", "lastname": "DURAND"},
+  "membership": {"memberNumber": 1234, "withdrawn": false, "frozen": false}
+}
+```
+
+`beneficiary` et `membership` valent `null` pour un compte sans adhésion.
