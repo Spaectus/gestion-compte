@@ -2,17 +2,14 @@
 
 namespace App\Tests\Functional\Controller;
 
-use App\Entity\AccessToken;
-use App\Entity\Client;
 use App\Entity\Job;
 use App\Entity\Shift;
-use App\Entity\User;
 use App\Tests\Functional\FunctionalTestCase;
+use App\Tests\Support\ApiRequests;
 use App\Tests\Support\Builder\BeneficiaryBuilder;
 use App\Tests\Support\Builder\MembershipBuilder;
 use App\Tests\Support\Builder\ShiftBuilder;
 use App\Tests\Support\Builder\UserBuilder;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
  * GET /api/v1/shifts and /api/v1/shifts/{id}: the read access to the shifts
@@ -25,6 +22,8 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
  */
 class ApiShiftControllerTest extends FunctionalTestCase
 {
+    use ApiRequests;
+
     private const DAY = '2031-03-10';
 
     public function testAShiftManagerListsTheShiftsOfAPeriod(): void
@@ -321,23 +320,6 @@ class ApiShiftControllerTest extends FunctionalTestCase
     }
 
     /**
-     * @param array<string, string> $query
-     *
-     * @return array<string, mixed> the decoded JSON body
-     */
-    private function get(KernelBrowser $client, string $token, string $path, array $query = []): array
-    {
-        // As in production, where the entities come from the database and not from the test
-        static::entityManager()->clear();
-
-        $client->request('GET', $path, $query, [], ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
-
-        $decoded = json_decode($client->getResponse()->getContent(), true);
-
-        return is_array($decoded) ? $decoded : [];
-    }
-
-    /**
      * A shift of the test day, booked by a new member when $role is given.
      *
      * @param null|string $role a role, to book the shift for a member
@@ -361,32 +343,5 @@ class ApiShiftControllerTest extends FunctionalTestCase
         static::persist($shift->getJob(), $shift);
 
         return $shift;
-    }
-
-    private function aUser(string $role): User
-    {
-        return static::persist(
-            MembershipBuilder::aMembership()
-                ->withMainBeneficiary(BeneficiaryBuilder::aBeneficiary()->withUser(UserBuilder::aUser()->withRoles($role)))
-                ->build()
-        )->getMainBeneficiary()->getUser();
-    }
-
-    private function aTokenFor(User $user, string $scope = 'api_shifts_read'): string
-    {
-        $client = new Client();
-        $client->setRedirectUris(['https://tool.example.test/callback']);
-        $client->setAllowedGrantTypes(['authorization_code']);
-        static::persist($client);
-
-        $token = new AccessToken();
-        $token->setClient($client);
-        $token->setUser($user);
-        $token->setToken(bin2hex(random_bytes(16)));
-        $token->setExpiresAt(time() + 3600);
-        $token->setScope($scope);
-        static::persist($token);
-
-        return $token->getToken();
     }
 }
