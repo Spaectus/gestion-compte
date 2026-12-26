@@ -111,7 +111,7 @@ class UpdateIgloohomeCodeCommandTest extends FunctionalTestCase
     private function execute(IgloohomeClient $client): CommandTester
     {
         $em = static::entityManager();
-        $container = static::$container;
+        $container = static::getContainer();
         $command = new UpdateIgloohomeCodeCommand(
             $em,
             $container->get('parameter_bag'),
@@ -135,7 +135,7 @@ class UpdateIgloohomeCodeCommandTest extends FunctionalTestCase
     private function theSuperAdmin()
     {
         static::entityManager();
-        $username = static::$container->getParameter('super_admin.username');
+        $username = static::getContainer()->getParameter('super_admin.username');
 
         return static::persist(UserBuilder::aUser()->withUsername($username)->withRoles('ROLE_SUPER_ADMIN')->build());
     }

@@ -56,7 +56,7 @@ class DefaultControllerReregistrationMessageTest extends FunctionalTestCase
         // more than a month, so that the days are not those left over a number of months
         $member = static::persist(MembershipBuilder::aMembership()->registeredOn(new \DateTime('-1 year -40 days'))->build());
 
-        $lastDay = static::$container->get(MembershipService::class)->getExpire($member);
+        $lastDay = static::getContainer()->get(MembershipService::class)->getExpire($member);
         $before = $this->wholeDaysUntil($lastDay);
         $page = $this->homePageOf($client, $member);
 
@@ -73,7 +73,7 @@ class DefaultControllerReregistrationMessageTest extends FunctionalTestCase
         $member->setFrozenChange(true);
         static::persist($member);
 
-        $lastDay = static::$container->get(MembershipService::class)->getEndOfCycle($member);
+        $lastDay = static::getContainer()->get(MembershipService::class)->getEndOfCycle($member);
 
         $before = $this->wholeDaysUntil($lastDay);
         $page = $this->homePageOf($client, $member);

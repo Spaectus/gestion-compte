@@ -132,7 +132,7 @@ class SetFirstPasswordListenerTest extends TestCase
     private function aLoggedInUserHoldingTheRole(bool $holdsTheRole)
     {
         $user = UserBuilder::aUser()->withRoles(...($holdsTheRole ? [SetFirstPasswordListener::ROLE_PASSWORD_TO_SET] : []))->build();
-        $this->storage->setToken(new UsernamePasswordToken($user, null, 'main', $user->getRoles()));
+        $this->storage->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
 
         return $user;
     }

@@ -2,6 +2,8 @@
 
 namespace App\Tests\Support\Kernel;
 
+use Symfony\Component\HttpKernel\KernelInterface;
+
 /**
  * For KernelTestCase classes: boots FakeRemoteServicesKernel instead of the
  * application kernel, and forgets what the fakes were told after each test.
@@ -10,7 +12,7 @@ namespace App\Tests\Support\Kernel;
  */
 trait UsesFakeRemoteServices
 {
-    protected static function createKernel(array $options = [])
+    protected static function createKernel(array $options = []): KernelInterface
     {
         $configured = static::$class;
         static::$class = FakeRemoteServicesKernel::class;

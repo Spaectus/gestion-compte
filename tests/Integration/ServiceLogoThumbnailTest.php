@@ -29,7 +29,7 @@ class ServiceLogoThumbnailTest extends KernelTestCase
         ('image' . $format)($image);
         $logo = ob_get_clean();
 
-        $thumbnail = static::$container->get('liip_imagine.filter.manager')
+        $thumbnail = static::getContainer()->get('liip_imagine.filter.manager')
             ->applyFilter(new Binary($logo, 'image/' . $format, $format), 'service_logo')
         ;
 

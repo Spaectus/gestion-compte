@@ -25,7 +25,7 @@ class HelloassoPaymentHandlerTest extends KernelTestCase
     protected function setUp(): void
     {
         static::bootKernel();
-        $this->handler = static::$container->get(HelloassoPaymentHandler::class);
+        $this->handler = static::getContainer()->get(HelloassoPaymentHandler::class);
     }
 
     /**
@@ -58,7 +58,7 @@ class HelloassoPaymentHandlerTest extends KernelTestCase
     public function testAPaymentAlreadyKnownIsNotSavedNorAnnouncedAgain(): void
     {
         $announced = [];
-        static::$container->get('event_dispatcher')->addListener(HelloassoEvent::PAYMENT_AFTER_SAVE, function (HelloassoEvent $event) use (&$announced) {
+        static::getContainer()->get('event_dispatcher')->addListener(HelloassoEvent::PAYMENT_AFTER_SAVE, function (HelloassoEvent $event) use (&$announced) {
             $announced[] = $event->getPayment()->getPaymentId();
         });
 
@@ -78,7 +78,7 @@ class HelloassoPaymentHandlerTest extends KernelTestCase
     public function testTheEventIsSentOnceThePaymentHasAnIdentifier(): void
     {
         $ids = [];
-        static::$container->get('event_dispatcher')->addListener(HelloassoEvent::PAYMENT_AFTER_SAVE, function (HelloassoEvent $event) use (&$ids) {
+        static::getContainer()->get('event_dispatcher')->addListener(HelloassoEvent::PAYMENT_AFTER_SAVE, function (HelloassoEvent $event) use (&$ids) {
             $ids[] = $event->getPayment()->getId();
         });
 

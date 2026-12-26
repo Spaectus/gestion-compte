@@ -277,7 +277,7 @@ class ImportUsersCommandTest extends CommandTestCase
      */
     private function import(string $file, array $options = [], array $answers = [], bool $askTheMapping = false): CommandTester
     {
-        $kernel = null !== static::$container ? static::$kernel : static::bootKernel();
+        $kernel = static::$booted ? static::$kernel : static::bootKernel();
         $application = new Application($kernel);
         $application->setAutoExit(false);
         $tester = new CommandTester($application->find('app:import:users'));

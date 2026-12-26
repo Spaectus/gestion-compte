@@ -177,7 +177,7 @@ class DataWrittenBeforePhp8Test extends FunctionalTestCase
         $signature = hash_hmac(
             'sha256',
             implode(':', [$class, $user->getUsername(), $expires, $user->getPassword()]),
-            static::$container->getParameter('kernel.secret')
+            static::getContainer()->getParameter('kernel.secret')
         );
         $value = base64_encode(implode(':', [$class, base64_encode($user->getUsername()), $expires, $signature]));
 

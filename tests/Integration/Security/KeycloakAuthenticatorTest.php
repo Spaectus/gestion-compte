@@ -435,7 +435,7 @@ class KeycloakAuthenticatorTest extends KernelTestCase
      */
     private function claims(string $sub, array $attributes = []): array
     {
-        $map = static::$container->getParameter('oidc_user_attributes_map');
+        $map = static::getContainer()->getParameter('oidc_user_attributes_map');
         $attributes += [
             'email' => $sub . '@example.test',
             'firstname' => 'Jane',
@@ -476,9 +476,9 @@ class KeycloakAuthenticatorTest extends KernelTestCase
         $authenticator = new KeycloakAuthenticator(
             $registry,
             static::entityManager(),
-            static::$container->get(RouterInterface::class),
-            static::$container->get('event_dispatcher'),
-            static::$container
+            static::getContainer()->get(RouterInterface::class),
+            static::getContainer()->get('event_dispatcher'),
+            static::getContainer()
         );
 
         return $authenticator->getUser($this->createMock(AccessToken::class), $this->createMock(UserProviderInterface::class));

@@ -25,7 +25,7 @@ class FakeRemoteServicesKernel extends Kernel
         return \dirname(__DIR__, 3) . '/src';
     }
 
-    protected function build(ContainerBuilder $container)
+    protected function build(ContainerBuilder $container): void
     {
         parent::build($container);
 

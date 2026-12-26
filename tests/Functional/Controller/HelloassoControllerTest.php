@@ -375,9 +375,9 @@ class HelloassoControllerTest extends FunctionalTestCase
      */
     private function mailedLink(string $route, HelloassoPayment $payment, string $email): string
     {
-        return static::$container->get('router')->generate($route, [
+        return static::getContainer()->get('router')->generate($route, [
             'id' => $payment->getId(),
-            'code' => urlencode(static::$container->get(SwipeCard::class)->vigenereEncode($email)),
+            'code' => urlencode(static::getContainer()->get(SwipeCard::class)->vigenereEncode($email)),
         ]);
     }
 }

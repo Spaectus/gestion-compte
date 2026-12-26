@@ -44,7 +44,7 @@ class UntrustedHostTest extends WebTestCase
         Request::setTrustedHosts($trustedHosts);
 
         $exceptionEvents = 0;
-        static::$container->get('event_dispatcher')->addListener(
+        static::getContainer()->get('event_dispatcher')->addListener(
             KernelEvents::EXCEPTION,
             static function (ExceptionEvent $event) use (&$exceptionEvents): void {
                 // Without the fix the recursion is unbounded: cut it short, so

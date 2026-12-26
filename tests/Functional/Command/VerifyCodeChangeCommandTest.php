@@ -37,7 +37,7 @@ class VerifyCodeChangeCommandTest extends CommandTestCase
         // The link of the mail carries the registrar and the code to confirm.
         $this->assertSame(1, preg_match('~href="([^"]*/codes/close_all\?token=([^"]+))"~', $email->getHtmlBody(), $found), 'the confirmation link is in the mail');
         $this->assertStringStartsWith('http', $found[1]);
-        $decoded = static::$container->get(SwipeCard::class)->vigenereDecode(urldecode(html_entity_decode($found[2])));
+        $decoded = static::getContainer()->get(SwipeCard::class)->vigenereDecode(urldecode(html_entity_decode($found[2])));
         $this->assertStringStartsWith('last-admin,code:' . $newest->getId() . ',ts:', $decoded);
     }
 

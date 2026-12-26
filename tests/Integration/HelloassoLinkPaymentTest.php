@@ -153,7 +153,7 @@ class HelloassoLinkPaymentTest extends KernelTestCase
 
     private function announce(HelloassoPayment $payment): void
     {
-        static::$container->get('event_dispatcher')->dispatch(new HelloassoEvent($payment, null), HelloassoEvent::PAYMENT_AFTER_SAVE);
+        static::getContainer()->get('event_dispatcher')->dispatch(new HelloassoEvent($payment, null), HelloassoEvent::PAYMENT_AFTER_SAVE);
     }
 
     private function registrationOf(HelloassoPayment $payment): ?Registration

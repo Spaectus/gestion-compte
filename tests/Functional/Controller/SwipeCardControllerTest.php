@@ -366,6 +366,6 @@ class SwipeCardControllerTest extends FunctionalTestCase
 
     private function encode(string $code): string
     {
-        return static::$container->get(SwipeCardHelper::class)->vigenereEncode($code);
+        return static::getContainer()->get(SwipeCardHelper::class)->vigenereEncode($code);
     }
 }
