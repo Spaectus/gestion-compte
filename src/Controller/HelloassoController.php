@@ -236,10 +236,14 @@ class HelloassoController extends AbstractController
     /**
      * resolve orphan payment.
      *
+     * The code is the coded email, url-encoded by the caller: it may hold a
+     * "%2F", which the URL generator reads as a "/" when it checks the
+     * requirement of the parameter. Hence '.+' on the three routes of the link.
+     *
      * @param mixed $code
      */
     #[IsGranted('ROLE_USER')]
-    #[Route(path: '/payment/{id}/resolve_orphan/{code}', name: 'helloasso_resolve_orphan', methods: ['GET'])]
+    #[Route(path: '/payment/{id}/resolve_orphan/{code}', name: 'helloasso_resolve_orphan', methods: ['GET'], requirements: ['code' => '.+'])]
     public function resolveOrphan(HelloassoPayment $payment, $code, SwipeCardHelper $swipeCardHelper)
     {
         $code = urldecode($code);
@@ -266,7 +270,7 @@ class HelloassoController extends AbstractController
      * @param mixed $code
      */
     #[IsGranted('ROLE_USER')]
-    #[Route(path: '/payment/{id}/confirm_resolve_orphan/{code}', name: 'helloasso_confirm_resolve_orphan', methods: ['POST'])]
+    #[Route(path: '/payment/{id}/confirm_resolve_orphan/{code}', name: 'helloasso_confirm_resolve_orphan', methods: ['POST'], requirements: ['code' => '.+'])]
     #[IsCsrfTokenValid('helloasso_confirm_resolve_orphan', tokenKey: '_token')]
     public function confirmOrphan(HelloassoPayment $payment, $code, EventDispatcherInterface $event_dispatcher, SwipeCardHelper $swipeCardHelper, #[CurrentUser] User $current_user)
     {
@@ -293,7 +297,7 @@ class HelloassoController extends AbstractController
      * @param mixed $code
      */
     #[IsGranted('ROLE_USER')]
-    #[Route(path: '/payment/{id}/orphan_exit_and_back/{code}', name: 'helloasso_orphan_exit_and_back', methods: ['POST'])]
+    #[Route(path: '/payment/{id}/orphan_exit_and_back/{code}', name: 'helloasso_orphan_exit_and_back', methods: ['POST'], requirements: ['code' => '.+'])]
     #[IsCsrfTokenValid('helloasso_orphan_exit_and_back', tokenKey: '_token')]
     public function orphanExitAndConfirm(Request $request, HelloassoPayment $payment, $code)
     {

@@ -266,7 +266,7 @@ class SwipeCardController extends AbstractController
      * @return Response A Response instance
      */
     #[IsGranted('ROLE_USER')]
-    #[Route(path: '/{code}/br.png', name: 'swipe_br', methods: ['GET'])]
+    #[Route(path: '/{code}/br.png', name: 'swipe_br', methods: ['GET'], requirements: ['code' => '.+'])]
     public function brAction(Request $request, $code)
     {
         $code = urldecode($code);
