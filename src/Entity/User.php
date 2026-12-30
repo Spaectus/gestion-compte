@@ -73,6 +73,24 @@ class User extends BaseUser
 
     }
 
+    /**
+     * The roles of the account and those of the formations of its beneficiary.
+     *
+     * FOSUserBundle 2 added the roles of the groups (here the formations) by
+     * itself; FOSUserBundle 4 has no groups any more.
+     *
+     * @return string[]
+     */
+    public function getRoles(): array
+    {
+        $roles = parent::getRoles();
+        foreach ($this->getGroups() as $formation) {
+            $roles = array_merge($roles, $formation->getRoles());
+        }
+
+        return array_values(array_unique($roles));
+    }
+
     public function __get($property)
     {
         if (property_exists($this, $property)) {
