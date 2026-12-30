@@ -336,6 +336,15 @@ Ne continuer que si `CONSTRUCTION OK` s'affiche. Les deux commandes sont chaîn�
 
 **Mises à jour avec ces images** : `docker compose pull` ne trouve rien (les images n'existent que sur ce serveur) et Compose propose `docker compose build` : ne pas le lancer, il construirait avec un contexte qui n'est pas la copie du dépôt. À la place, avant l'étape 2 de [Mettre à jour](#mettre-à-jour), indiquer la nouvelle `APP_VERSION` dans `.env` (étape 1), mettre à jour la copie (`sudo git -C /opt/gestion-compte-src fetch --tags && sudo git -C /opt/gestion-compte-src checkout v<VERSION>` : `/opt` appartient à root), reconstruire les deux images au nouveau tag avec les commandes ci-dessus, puis, dans la chaîne de l'étape 2 : prendre `compose.yaml` dans cette copie (`sudo cp /opt/gestion-compte-src/.docker/prod/compose.yaml compose.yaml`, à la place du `curl`) et **retirer `docker compose pull`**.
 
+### Images publiées par un fork
+
+Sur un fork, le workflow « Images Docker » publie sous le nom du fork : `ghcr.io/<compte>/<dépôt>` et `ghcr.io/<compte>/<dépôt>-web` (en minuscules). GitHub Actions doit être activé sur le fork.
+
+* Un push sur `main` publie l'étiquette `edge`.
+* Pour une autre branche : onglet « Actions », workflow « Images Docker », « Run workflow », en choisissant la branche. Les images portent le nom de la branche, les `/` remplacés par des `-` (`feat/ma-branche` donne `feat-ma-branche`).
+
+Dans `.env`, indiquer alors `APP_IMAGE=ghcr.io/<compte>/<dépôt>`, `WEB_IMAGE=ghcr.io/<compte>/<dépôt>-web` et `APP_VERSION` (l'étiquette). Si les images sont privées (réglage du paquet sur GitHub), `docker login ghcr.io` est nécessaire avant `docker compose pull`.
+
 ## Sécurité
 
 * PHP-FPM et la base ne sont accessibles que depuis les conteneurs de la stack ; seul Caddy publie des ports. La base est sur un réseau sans accès à Internet.

@@ -6,7 +6,12 @@
 # - release vX.Y.Z: X.Y.Z, X.Y and latest. release-please.yml calls this
 #   workflow (its tags, pushed with GITHUB_TOKEN, trigger no workflow); a
 #   tag pushed by hand triggers it directly.
-# - workflow_dispatch: on main or on a release tag only
+# - workflow_dispatch: on main or on a release tag as above; on another
+#   branch, images tagged with the name of the branch ("/" becomes "-"), to
+#   try a branch before it is merged
+#
+# The images are named after the repository (ghcr.io/<owner>/<repository> and
+# ...-web, in lower case): a fork publishes under its own name.
 #
 # Each architecture is built on a native runner (the PHP recompilation is
 # too slow under QEMU), pushed by digest, then merged into one multi-arch
@@ -37,14 +42,14 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  APP_IMAGE: ghcr.io/elefan-grenoble/gestion-compte
-  WEB_IMAGE: ghcr.io/elefan-grenoble/gestion-compte-web
+  # APP_IMAGE and WEB_IMAGE are set by the first step of the build job (an
+  # expression cannot put the name of the repository in lower case)
   PHP_BASE_IMAGE: php:8.3-fpm@sha256:a629b3a12550adb8957323a4f5169bddc2203c356afe5c06caaa73c85d584bc9
   # Commit built: the release tag when called by release-please.yml, else the
   # triggering commit (a branch ref could move between the two arch runners)
   SOURCE_REF: ${{ inputs.tag || github.sha }}
-  # Images are only published from main and release tags
-  PUBLISH: ${{ github.event_name != 'pull_request' && ((inputs.tag || '') != '' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
+  # Images are only published from main, release tags and manual runs
+  PUBLISH: ${{ github.event_name != 'pull_request' && ((inputs.tag || '') != '' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') }}
   # Tag rules (docker/metadata-action), shared by the build job (the version
   # label is derived from the first tag) and the publish job (the tags).
   # latest is explicit: a workflow_call runs on a branch ref. The version
@@ -55,6 +60,7 @@ env:
     type=semver,pattern={{version}},value=${{ inputs.tag }}
     type=semver,pattern={{major}}.{{minor}},value=${{ inputs.tag }}
     type=edge,branch=main,enable=${{ (inputs.tag || '') == '' }}
+    type=ref,event=branch,enable=${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
     type=raw,value=latest,enable=${{ ((inputs.tag || '') != '' || startsWith(github.ref, 'refs/tags/v')) && !contains(inputs.tag || github.ref, '-') }}
   IMAGE_DOCUMENTATION: https://github.com/elefan-grenoble/gestion-compte/blob/main/doc/install.serveur.docker.md
 
@@ -73,6 +79,12 @@ jobs:
       contents: read
       packages: write
     steps:
+      - name: Image names
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "APP_IMAGE=${image}" >> "$GITHUB_ENV"
+          echo "WEB_IMAGE=${image}-web" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ env.SOURCE_REF }}
@@ -222,7 +234,7 @@ jobs:
   publish:
     needs: build
     # Same condition as env.PUBLISH (the env context is not available here)
-    if: github.event_name != 'pull_request' && ((inputs.tag || '') != '' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    if: github.event_name != 'pull_request' && ((inputs.tag || '') != '' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -253,8 +265,8 @@ jobs:
       - name: Image name
         id: name
         env:
-          IMAGE: ${{ matrix.image == 'app' && env.APP_IMAGE || env.WEB_IMAGE }}
-        run: echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"
+          SUFFIX: ${{ matrix.image == 'web' && '-web' || '' }}
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}${SUFFIX}" >> "$GITHUB_OUTPUT"
 
       - name: Tags
         id: meta
