@@ -28,8 +28,11 @@ use Twig\Extension\SandboxExtension;
 use Twig\Loader\ArrayLoader;
 use Twig\Node\Expression\AssignNameExpression;
 use Twig\Node\Expression\ConstantExpression;
+use Twig\Node\Expression\FilterExpression;
+use Twig\Node\Expression\FunctionExpression;
 use Twig\Node\Expression\GetAttrExpression;
 use Twig\Node\Expression\NameExpression;
+use Twig\Node\Expression\Test\TrueTest;
 use Twig\Node\Expression\TestExpression;
 use Twig\Node\Node;
 use Twig\Sandbox\SecurityNotAllowedFilterError;
@@ -74,6 +77,13 @@ class EditableText
 
     /** Functions of Twig. */
     private const CORE_FUNCTIONS = ['cycle', 'date', 'max', 'min', 'random', 'range'];
+
+    /**
+     * "attribute(a, 'b')" reads a member like "a.b", under the same lists; the
+     * sandbox of Twig 3 lets it through whatever the policy says, and asks to
+     * have it listed before Twig 4.
+     */
+    private const ATTRIBUTE_FUNCTION = 'attribute';
 
     /** Functions of the application. */
     private const APP_FUNCTIONS = ['absolute_url', 'asset', 'path', 'url', 'week_cycle_index', 'week_cycle_letter'];
@@ -246,15 +256,16 @@ class EditableText
             ]);
             $environment->addExtension(new SandboxExtension(new SecurityPolicy(
                 self::TAGS,
-                array_merge(self::CORE_FILTERS, self::APP_FILTERS),
+                $this->filters(),
                 self::METHODS,
                 self::PROPERTIES,
-                array_merge(self::CORE_FUNCTIONS, self::APP_FUNCTIONS)
+                $this->functions()
             ), true));
             $environment->addFilter($this->joinOfLists());
-            // The "spaceless" of Twig 2 marks its result as safe without escaping
-            // what it receives: "{{ name|spaceless }}" would print the HTML of a name.
-            $environment->addFilter(new TwigFilter('spaceless', 'twig_spaceless', ['pre_escape' => 'html', 'is_safe' => ['html']]));
+            // "spaceless" marks its result as safe: what it receives is escaped first,
+            // or "{{ name|spaceless }}" would print the HTML of a name. Declared here
+            // so that the rule does not depend on the version of Twig.
+            $environment->addFilter(new TwigFilter('spaceless', $this->twig->getFilter('spaceless')->getCallable(), ['pre_escape' => 'html', 'is_safe' => ['html']]));
             foreach (self::APP_FILTERS as $name) {
                 if ($filter = $this->twig->getFilter($name)) {
                     $environment->addFilter(new TwigFilter($name, $this->detached($filter->getCallable())));
@@ -285,13 +296,31 @@ class EditableText
      */
     private function joinOfLists(): TwigFilter
     {
-        return new TwigFilter('join', static function ($value, $glue = '', $and = null) {
+        $join = $this->twig->getFilter('join')->getCallable();
+
+        return new TwigFilter('join', static function ($value, $glue = '', $and = null) use ($join) {
             if (is_object($value) && !$value instanceof \Traversable) {
                 throw new RuntimeError('le filtre « join » ne s\'applique qu\'à une liste.');
             }
 
-            return \twig_join_filter($value, $glue, $and);
+            return $join($value, $glue, $and);
         });
+    }
+
+    /**
+     * @return string[]
+     */
+    private function filters(): array
+    {
+        return array_merge(self::CORE_FILTERS, self::APP_FILTERS);
+    }
+
+    /**
+     * @return string[]
+     */
+    private function functions(): array
+    {
+        return array_merge(self::CORE_FUNCTIONS, self::APP_FUNCTIONS, [self::ATTRIBUTE_FUNCTION]);
     }
 
     /**
@@ -331,8 +360,16 @@ class EditableText
         foreach ($node as $child) {
             $this->checkNode($child);
         }
-        if ($node instanceof TestExpression && !in_array($node->getAttribute('name'), self::TESTS, true)) {
+        // Twig 3 wraps every condition ("if", "and", "?:") in a test of its own, which nobody writes.
+        if ($node instanceof TestExpression && !$node instanceof TrueTest && !in_array($node->getAttribute('name'), self::TESTS, true)) {
             throw new EditableTextException(sprintf('Le test « %s » n\'est pas disponible dans ce texte.', $node->getAttribute('name')));
+        }
+        // The sandbox of Twig 3 checks the filters and the functions when the text is rendered, not when it is loaded.
+        if ($node instanceof FilterExpression && !in_array($node->getAttribute('name'), $this->filters(), true)) {
+            throw new EditableTextException(sprintf('Le filtre « %s » n\'est pas disponible dans ce texte.', $node->getAttribute('name')));
+        }
+        if ($node instanceof FunctionExpression && !in_array($node->getAttribute('name'), $this->functions(), true)) {
+            throw new EditableTextException(sprintf('La fonction « %s » n\'est pas disponible dans ce texte.', $node->getAttribute('name')));
         }
         if ($node instanceof NameExpression && !$node instanceof AssignNameExpression && in_array($node->getAttribute('name'), $this->withheldVariables, true)) {
             throw new EditableTextException(sprintf('La variable « %s » n\'est pas disponible dans ce texte.', $node->getAttribute('name')));
