@@ -229,8 +229,8 @@ class BeneficiaryController extends AbstractController
                 'label' => $loggedIn ? 'Le prénom' : 'Mon prénom',
                 'attr' => ['placeholder' => 'babar'],
                 'constraints' => [
-                    new NotBlank(['message' => self::FIRSTNAME_TOO_SHORT]),
-                    new Regex(['pattern' => '/\pL.*\pL/us', 'message' => self::FIRSTNAME_TOO_SHORT]),
+                    new NotBlank(message: self::FIRSTNAME_TOO_SHORT),
+                    new Regex(pattern: '/\pL.*\pL/us', message: self::FIRSTNAME_TOO_SHORT),
                 ],
             ])
             // The results already show this letter: it only tells namesakes apart.
@@ -238,7 +238,7 @@ class BeneficiaryController extends AbstractController
                 'label' => $loggedIn ? "L'initiale du nom (facultatif)" : "L'initiale de mon nom (facultatif)",
                 'required' => false,
                 'attr' => ['maxlength' => 1],
-                'constraints' => [new Regex(['pattern' => '/^\pL$/u', 'message' => 'Indique une seule lettre.'])],
+                'constraints' => [new Regex(pattern: '/^\pL$/u', message: 'Indique une seule lettre.')],
             ])
             ->add('find', SubmitType::class, ['label' => $loggedIn ? 'Trouver le numéro' : 'Trouver mon numéro'])
             ->getForm()

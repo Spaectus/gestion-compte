@@ -10,7 +10,6 @@ use Monolog\Logger;
 use Symfony\Component\DependencyInjection\Container;
 use App\Entity\DynamicContent;
 use App\Twig\EditableText;
-use Twig\Environment;
 
 class MattermostEventListener
 {
@@ -18,7 +17,7 @@ class MattermostEventListener
     protected $logger;
     protected $container;
 
-    public function __construct(EntityManagerInterface $entityManager, Logger $logger, Container $container, private readonly Environment $twig)
+    public function __construct(EntityManagerInterface $entityManager, Logger $logger, Container $container, private readonly EditableText $editableText)
     {
         $this->em = $entityManager;
         $this->logger = $logger;
@@ -39,7 +38,7 @@ class MattermostEventListener
 
         if ($alerts && $event->getMattermostHookUrl()) {
             $dynamicContent = $this->em->getRepository(DynamicContent::class)->findOneByCode($event->getTemplate());
-            $content = $this->container->get(EditableText::class)->renderContent(
+            $content = $this->editableText->renderContent(
                 $dynamicContent,
                 'markdown/shift_alerts_default.md.twig',
                 ['alerts' => $alerts, 'date' => $date]

@@ -28,6 +28,7 @@ use App\Event\ShiftReservedEvent;
 use App\EventListener\EmailingEventListener;
 use App\Helper\SwipeCard;
 use App\Service\MembershipService;
+use App\Twig\EditableText;
 use App\Tests\Support\Builder\BeneficiaryBuilder;
 use App\Tests\Support\Builder\MembershipBuilder;
 use App\Tests\Support\Builder\ShiftBuilder;
@@ -595,7 +596,8 @@ class EmailingEventListenerTest extends KernelTestCase
             static::getContainer()->get(SwipeCard::class),
             static::getContainer()->get('twig'),
             static::getContainer()->get('router'),
-            static::getContainer()->get(MembershipService::class)
+            static::getContainer()->get(MembershipService::class),
+            static::getContainer()->get(EditableText::class)
         );
     }
 

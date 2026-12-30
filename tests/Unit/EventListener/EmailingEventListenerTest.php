@@ -10,6 +10,7 @@ use App\Event\HelloassoEvent;
 use App\EventListener\EmailingEventListener;
 use App\Helper\SwipeCard;
 use App\Service\MembershipService;
+use App\Twig\EditableText;
 use App\Tests\Support\Builder\BeneficiaryBuilder;
 use App\Tests\Support\Builder\MembershipBuilder;
 use Doctrine\ORM\EntityManagerInterface;
@@ -145,7 +146,8 @@ class EmailingEventListenerTest extends TestCase
             new SwipeCard('secret'),
             $services['twig'] ?? $this->createMock(Environment::class),
             $services['router'] ?? $this->createMock(UrlGeneratorInterface::class),
-            $services['membership_service'] ?? $this->createMock(MembershipService::class)
+            $services['membership_service'] ?? $this->createMock(MembershipService::class),
+            $this->createMock(EditableText::class)
         );
     }
 

@@ -56,7 +56,8 @@ class EmailingEventListener
         SwipeCard $swipeCardHelper,
         private readonly Environment $twig,
         private readonly UrlGeneratorInterface $router,
-        private readonly MembershipService $membershipService
+        private readonly MembershipService $membershipService,
+        private readonly EditableText $editableText
     ) {
         $this->swipeCardHelper = $swipeCardHelper;
         $this->em = $entityManager;
@@ -421,7 +422,7 @@ class EmailingEventListener
 
         $dynamicContent = $this->em->getRepository(DynamicContent::class)->findOneByCode('SHIFT_REMINDER_EMAIL');
         // the coop may have deleted it
-        $dynamicContent = $this->container->get(EditableText::class)->renderContent($dynamicContent, null, ['beneficiary' => $beneficiary]);
+        $dynamicContent = $this->editableText->renderContent($dynamicContent, null, ['beneficiary' => $beneficiary]);
 
         // send a reminder e-mail to the beneficiary
         if ($beneficiary) {
@@ -504,7 +505,7 @@ class EmailingEventListener
                 ->from(new Address($this->shift_email['address'], $this->shift_email['from_name']))
                 ->to(...$emailTo)
                 ->html(
-                    $this->container->get(EditableText::class)->renderContent(
+                    $this->editableText->renderContent(
                         $dynamicContent,
                         'emails/shift_alerts_default.html.twig',
                         ['alerts' => $alerts, 'date' => $date]
