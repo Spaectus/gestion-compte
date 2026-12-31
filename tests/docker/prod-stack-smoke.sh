@@ -118,8 +118,8 @@ pass "the stack starts and becomes healthy"
 
 # --- Image -------------------------------------------------------------------
 
-check "PHP is the patched 7.4.33" \
-    dc exec -T php php -r 'exit(PHP_VERSION === "7.4.33" ? 0 : 1);'
+check "PHP is 8.3" \
+    dc exec -T php php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 3 ? 0 : 1);'
 check "php-fpm carries the CVE-2026-109618/109619 fix" \
     dc exec -T php grep -q zend_new_array_singleton /usr/local/sbin/php-fpm
 check "session upload progress is disabled" \
